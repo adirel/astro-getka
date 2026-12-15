@@ -1,4 +1,4 @@
-const CACHE = "astro-getka-v3";
+const CACHE = "astro-getka-v4";
 const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg", "/assets/app.js", "/assets/index.css"];
 
 self.addEventListener("install", (event) => {

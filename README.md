@@ -41,7 +41,7 @@ The interface is in Hebrew and laid out right-to-left. The game is built for tou
 | Star health | Level × a random integer from 1 to 10 |
 | Time limit | 60 seconds |
 | Slingshot health | 100 |
-| Star kill reward | Star's maximum health × 10 points, and the same number of coins |
+| Star kill reward | 10 points and 1 coin per point of the star's maximum health |
 | Clear-time bonus | Remaining seconds × 10 × level |
 | Accuracy bonus | Hit ratio × 50 × level |
 | No-damage bonus | 100 × level |
@@ -50,6 +50,8 @@ The interface is in Hebrew and laid out right-to-left. The game is built for tou
 ### 🛒 Space shop
 
 Unlocked projectiles stay yours. Upgrade a projectile to increase its damage by 10% per upgrade; upgrade prices rise with each purchase.
+
+On impact, the projectile shatters and damages nearby stars. More expensive projectiles have a wider, stronger blast, and each upgrade increases both damage and blast radius. Splash damage falls with distance; a direct hit takes direct damage only.
 
 | Projectile | Damage | Price |
 | --- | ---: | ---: |

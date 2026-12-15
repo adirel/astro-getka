@@ -1,4 +1,7 @@
 import "./style.css";
+import { impactStats, splashDamage } from "./blast";
+import { BURST_DURATION, createBurst, drawBurst } from "./shatter";
+import type { Burst } from "./shatter";
 
 type WeaponId = "rock" | "chicken" | "fridge" | "car" | "arrow" | "arrowPlus" | "patriot" | "flipflop";
 type Screen = "menu" | "about" | "scores" | "intro" | "game" | "summary";
@@ -10,6 +13,8 @@ interface Weapon {
   emoji: string;
   damage: number;
   price: number;
+  blastRadius: number;
+  blastRatio: number;
 }
 
 interface ScoreEntry {
@@ -61,14 +66,14 @@ interface Missile {
 }
 
 const WEAPONS: Weapon[] = [
-  { id: "rock", name: "אבן", emoji: "🪨", damage: 3, price: 0 },
-  { id: "chicken", name: "תרנגול", emoji: "🐓", damage: 10, price: 30 },
-  { id: "fridge", name: "מקרר", emoji: "🧊", damage: 20, price: 150 },
-  { id: "car", name: "אוטו", emoji: "🚗", damage: 30, price: 400 },
-  { id: "arrow", name: "טיל חץ", emoji: "🚀", damage: 100, price: 1500 },
-  { id: "arrowPlus", name: "חץ משודרג", emoji: "🛰️", damage: 150, price: 3000 },
-  { id: "patriot", name: "פטריוט", emoji: "💥", damage: 200, price: 5000 },
-  { id: "flipflop", name: "כפכף", emoji: "🩴", damage: 300, price: 8000 },
+  { id: "rock", name: "אבן", emoji: "🪨", damage: 3, price: 0, blastRadius: 28, blastRatio: .25 },
+  { id: "chicken", name: "תרנגול", emoji: "🐓", damage: 10, price: 30, blastRadius: 38, blastRatio: .30 },
+  { id: "fridge", name: "מקרר", emoji: "🧊", damage: 20, price: 150, blastRadius: 48, blastRatio: .34 },
+  { id: "car", name: "אוטו", emoji: "🚗", damage: 30, price: 400, blastRadius: 58, blastRatio: .38 },
+  { id: "arrow", name: "טיל חץ", emoji: "🚀", damage: 100, price: 1500, blastRadius: 70, blastRatio: .40 },
+  { id: "arrowPlus", name: "חץ משודרג", emoji: "🛰️", damage: 150, price: 3000, blastRadius: 82, blastRatio: .44 },
+  { id: "patriot", name: "פטריוט", emoji: "💥", damage: 200, price: 5000, blastRadius: 94, blastRatio: .48 },
+  { id: "flipflop", name: "כפכף", emoji: "🩴", damage: 300, price: 8000, blastRadius: 108, blastRatio: .50 },
 ];
 
 const COLORS = ["#ff8b89", "#8be3ff", "#d9a1ff", "#ffe185", "#94f0c5", "#ffae6e"];
@@ -95,6 +100,8 @@ let damageTaken = false;
 let stars: Star[] = [];
 let projectiles: Projectile[] = [];
 let missiles: Missile[] = [];
+let bursts: Burst[] = [];
+let clearing = false;
 let slingshotDrag: { x: number; y: number } | null = null;
 let lastFrame = 0;
 let lastMissileAt = 0;
@@ -255,6 +262,8 @@ function startLevel(): void {
   });
   projectiles = [];
   missiles = [];
+  bursts = [];
+  clearing = false;
   accuracyHits = 0;
   shotsFired = 0;
   damageTaken = false;
@@ -295,7 +304,7 @@ function renderGameScreen(): void {
       <div class="weapon-bar">${WEAPONS.map((weapon) => {
         const selected = weapon.id === activeWeapon;
         const unlocked = owned.includes(weapon.id);
-        const damage = Math.floor(weapon.damage * (1 + 0.1 * (upgrades[weapon.id] ?? 0)));
+        const { direct: damage } = impactStats(weapon, upgrades[weapon.id] ?? 0);
         return `<button class="weapon ${selected ? "active" : ""} ${unlocked ? "" : "locked"}" data-weapon="${weapon.id}" ${unlocked ? "" : "disabled"}><span class="emoji">${weapon.emoji}</span>${weapon.name}<br>${unlocked ? `💥 ${damage}` : "🔒"}</button>`;
       }).join("")}</div>
       <p class="hint">מותחים את האבן לאחור ומשחררים כדי לשגר · כוכבים: ${alive}</p>
@@ -337,7 +346,7 @@ function slingAnchor(): { x: number; y: number } {
 }
 
 function onPointerDown(event: PointerEvent): void {
-  if (!gameCanvas) return;
+  if (!gameCanvas || clearing) return;
   const point = pointerPosition(event);
   const anchor = slingAnchor();
   if (point.y > anchor.y - 44 && point.y < anchor.y + 120) {
@@ -450,12 +459,48 @@ function drawStar(ctx: CanvasRenderingContext2D, x: number, y: number, radius: n
   ctx.restore();
 }
 
+function starPosition(star: Star, width: number, height: number) {
+  return {
+    x: star.x * width + Math.sin(star.phase * 1.1) * 5,
+    y: star.y * height + Math.cos(star.phase * 1.3) * 3,
+  };
+}
+
+function resolveImpact(projectile: Projectile, weapon: Weapon, directTarget: Star | undefined, width: number, height: number): void {
+  const { direct, radius, peak } = impactStats(weapon, upgrades[weapon.id] ?? 0);
+  bursts.push(createBurst(projectile.x, projectile.y, radius, projectile.radius * 2.7, weapon.emoji));
+  let damaged = false;
+  let earned = 0;
+  let destroyed = 0;
+  for (const star of stars) {
+    if (!star.alive) continue;
+    const position = starPosition(star, width, height);
+    const distance = Math.hypot(projectile.x - position.x, projectile.y - position.y);
+    const damage = star === directTarget ? direct : splashDamage(distance, radius, peak);
+    if (!damage) continue;
+    damaged = true;
+    star.hp = Math.max(0, star.hp - damage);
+    if (star.hp === 0) {
+      star.alive = false;
+      earned += star.maxHp;
+      destroyed += 1;
+    }
+  }
+  if (damaged) accuracyHits += 1;
+  if (destroyed) {
+    score += earned * 10;
+    coins += earned;
+    renderHud();
+    showToast(`${destroyed === 1 ? "כוכב התפוצץ!" : `${destroyed} כוכבים התפוצצו!`} +${earned * 10} נק׳ · +${earned} מטבעות`);
+  }
+}
+
 function drawGame(dt: number): void {
   if (!gameCanvas || !gameContext || !gameCanvasBox) return;
   const ctx = gameContext;
   const { width, height } = resizeGameCanvas();
   if (!width || !height) return;
-  stageElapsed += dt;
+  if (!clearing) stageElapsed += dt;
   const now = performance.now();
   const anchor = { x: width / 2, y: height * 0.79 };
 
@@ -479,8 +524,7 @@ function drawGame(dt: number): void {
     star.phase += dt;
     star.x += star.drift * dt;
     if (star.x < 0.08 || star.x > 0.92) star.drift *= -1;
-    const x = star.x * width + Math.sin(star.phase * 1.1) * 5;
-    const y = star.y * height + Math.cos(star.phase * 1.3) * 3;
+    const { x, y } = starPosition(star, width, height);
     drawStar(ctx, x, y, star.radius, star.color, star.phase);
     ctx.fillStyle = "#11142a";
     ctx.beginPath();
@@ -523,39 +567,32 @@ function drawGame(dt: number): void {
     ctx.shadowBlur = 12;
     ctx.fillText(weapon.emoji, 0, 0);
     ctx.restore();
-    let hit = false;
-    for (const star of stars) {
-      if (!star.alive) continue;
-      const sx = star.x * width;
-      const sy = star.y * height;
-      if (Math.hypot(projectile.x - sx, projectile.y - sy) < star.radius + projectile.radius) {
-        const damage = Math.floor(weapon.damage * (1 + 0.1 * (upgrades[weapon.id] ?? 0)));
-        star.hp -= damage;
-        accuracyHits += 1;
-        hit = true;
-        if (star.hp <= 0) {
-          star.alive = false;
-          score += star.maxHp * 10;
-          coins += star.maxHp;
-          renderHud();
-          showToast(`כוכב התפוצץ! +${star.maxHp * 10} נק׳ · +${star.maxHp} מטבעות`);
-        }
-        break;
+    const directTarget = stars.find((star) => {
+      if (!star.alive) return false;
+      const { x, y } = starPosition(star, width, height);
+      return Math.hypot(projectile.x - x, projectile.y - y) < star.radius + projectile.radius;
+    });
+    const intercepted = directTarget ? -1 : missiles.findIndex((missile) =>
+      Math.hypot(projectile.x - missile.x, projectile.y - missile.y) < projectile.radius + missile.radius + 4,
+    );
+    const hit = Boolean(directTarget) || intercepted !== -1;
+    if (hit) {
+      if (intercepted !== -1) {
+        missiles.splice(intercepted, 1);
+        showToast("יירוט מוצלח! ✨");
       }
-    }
-    if (!hit) {
-      for (let j = missiles.length - 1; j >= 0; j -= 1) {
-        if (Math.hypot(projectile.x - missiles[j].x, projectile.y - missiles[j].y) < projectile.radius + missiles[j].radius + 4) {
-          missiles.splice(j, 1);
-          hit = true;
-          showToast("יירוט מוצלח! ✨");
-          break;
-        }
-      }
+      resolveImpact(projectile, weapon, directTarget, width, height);
     }
     if (hit || projectile.life <= 0 || projectile.x < -30 || projectile.x > width + 30 || projectile.y < -30 || projectile.y > height + 30) {
       projectiles.splice(i, 1);
     }
+  }
+
+  if (!clearing && stars.every((star) => !star.alive)) {
+    clearing = true;
+    slingshotDrag = null;
+    projectiles = [];
+    missiles = [];
   }
 
   for (let i = missiles.length - 1; i >= 0; i -= 1) {
@@ -591,8 +628,14 @@ function drawGame(dt: number): void {
   }
 
   drawSlingshot(ctx, anchor.x, anchor.y, slingshotDrag, activeWeapon);
-  if (stars.every((star) => !star.alive)) {
-    finishLevel("clear");
+  bursts = bursts.filter((burst) => {
+    burst.age += dt;
+    if (burst.age >= BURST_DURATION) return false;
+    drawBurst(ctx, burst);
+    return true;
+  });
+  if (clearing) {
+    if (!bursts.length) finishLevel("clear");
     return;
   }
   if (health <= 0) {
@@ -690,11 +733,12 @@ function renderSummary(): void {
   const shop = WEAPONS.map((weapon) => {
     const unlocked = owned.includes(weapon.id);
     const upgradeCount = upgrades[weapon.id] ?? 0;
+    const { direct, radius, peak } = impactStats(weapon, upgradeCount);
     const cost = upgradeCost(weapon.id);
     const upgradeButton = unlocked
       ? `<button class="buy" data-action="upgrade" data-id="${weapon.id}" ${coins < cost ? "disabled" : ""}>שדרוג ${cost}🪙</button>`
       : `<button class="buy" data-action="buy" data-id="${weapon.id}" ${coins < weapon.price ? "disabled" : ""}>${weapon.price}🪙</button>`;
-    return `<div class="shop-item"><span class="shop-icon">${weapon.emoji}</span><span class="shop-desc">${weapon.name}<small>${unlocked ? `נזק ${Math.floor(weapon.damage * (1 + .1 * upgradeCount))} · שדרוגים ${upgradeCount}` : `נזק ${weapon.damage}`}</small></span>${weapon.id === "rock" ? `<button class="buy" data-action="upgrade" data-id="rock" ${coins < cost ? "disabled" : ""}>${cost}🪙</button>` : upgradeButton}</div>`;
+    return `<div class="shop-item"><span class="shop-icon">${weapon.emoji}</span><span class="shop-desc">${weapon.name}<small>נזק ${direct}${unlocked ? ` · שדרוגים ${upgradeCount}` : ""}<br>נזק היקפי עד ${Math.round(peak)} · רדיוס ${radius}</small></span>${weapon.id === "rock" ? `<button class="buy" data-action="upgrade" data-id="rock" ${coins < cost ? "disabled" : ""}>${cost}🪙</button>` : upgradeButton}</div>`;
   }).join("");
 
   shell(`
