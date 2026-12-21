@@ -67,7 +67,11 @@ On impact, the projectile shatters and damages nearby stars. More expensive proj
 
 ## ✨ Features
 
-- Animated starfield and flaming asteroids.
+- Painted, procedurally generated worlds (nebula, lava, ice, candy) that change every three levels, with a glowing sun, ringed planets, and a cratered planet surface.
+- Interactive background: drifting rocky asteroids you can push, click, and smash, plus floating embers.
+- A cheerful astronaut next to a wooden slingshot who aims, cheers, sulks, and flinches as you play.
+- Fiery explosions with smoke, sparks, debris, screen shake, floating damage numbers, and coins that fly into the HUD.
+- Candy-style buttons and HUD badges using the rounded Varela Round font (bundled for offline play).
 - Canvas-based slingshot gameplay with touch and mouse input.
 - Hebrew RTL menus, player name entry, and animated podium for the top three scores.
 - Level summaries, a projectile shop, permanent unlocks, damage upgrades, and health potions.

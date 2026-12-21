@@ -11,5 +11,8 @@
   "devDependencies": {
     "typescript": "^5.8.3",
     "vite": "^6.3.5"
+  },
+  "dependencies": {
+    "@fontsource/varela-round": "^5.3.1"
   }
 }
