@@ -110,7 +110,7 @@ function paintSun(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
     ctx.arc(x + Math.cos(angle) * distance, y + Math.sin(angle) * distance, r * (0.02 + random() * 0.06), 0, Math.PI * 2);
     ctx.fill();
   }
-  ctx.strokeStyle = withAlpha(theme.sun[2], 0.35);
+  ctx.strokeStyle = withAlpha(theme.sun[2], 0.18);
   ctx.lineWidth = Math.max(1, r * 0.015);
   for (let i = 0; i < 14; i += 1) {
     const sx = x + (random() - 0.5) * r * 1.6;
@@ -122,13 +122,19 @@ function paintSun(ctx: CanvasRenderingContext2D, x: number, y: number, r: number
   }
   ctx.restore();
   ctx.globalCompositeOperation = "lighter";
-  ctx.strokeStyle = withAlpha(theme.sun[1], 0.4);
-  ctx.lineWidth = Math.max(1, r * 0.025);
-  for (let i = 0; i < 6; i += 1) {
+  ctx.lineCap = "round";
+  for (let i = 0; i < 5; i += 1) {
     const angle = random() * Math.PI * 2;
-    ctx.beginPath();
-    ctx.arc(x + Math.cos(angle) * r, y + Math.sin(angle) * r, r * (0.12 + random() * 0.14), angle - Math.PI * 0.9, angle + Math.PI * 0.9);
-    ctx.stroke();
+    const loop = r * (0.07 + random() * 0.08);
+    const cx = x + Math.cos(angle) * r * 0.98;
+    const cy = y + Math.sin(angle) * r * 0.98;
+    for (const [width, alpha] of [[0.09, 0.12], [0.04, 0.28]]) {
+      ctx.strokeStyle = withAlpha(theme.sun[1], alpha);
+      ctx.lineWidth = r * width;
+      ctx.beginPath();
+      ctx.arc(cx, cy, loop, angle - Math.PI * 0.75, angle + Math.PI * 0.75);
+      ctx.stroke();
+    }
   }
   ctx.restore();
 }

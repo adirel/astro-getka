@@ -639,7 +639,7 @@ function drawGame(dt: number): void {
   const now = performance.now();
   const anchor = { x: width / 2, y: height * 0.79 };
   const theme = themeForLevel(level);
-  const groundTop = Math.round(anchor.y + 66);
+  const groundTop = Math.round(Math.min(anchor.y + 66, height - 40));
 
   ctx.clearRect(0, 0, width, height);
   ctx.drawImage(gameBackdrop(width, height, pixelRatio(), groundTop, theme), 0, 0, width, height);
