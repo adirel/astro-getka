@@ -297,6 +297,7 @@ interface Rock {
   spin: number;
   size: number;
   sprite: HTMLCanvasElement;
+  squeeze: number;
 }
 
 interface Ember {
@@ -310,12 +311,49 @@ interface Ember {
   phase: number;
 }
 
+const SQUEEZE_TIME = 0.4;
+
+function drawRockEyes(ctx: CanvasRenderingContext2D, rock: Rock): void {
+  const size = rock.size;
+  const gap = size * 0.13;
+  const y = -size * 0.04;
+  const eye = Math.max(1.5, size * 0.065);
+  ctx.save();
+  if (rock.squeeze > 0) {
+    ctx.strokeStyle = "#17110d";
+    ctx.lineWidth = Math.max(1.2, size * 0.035);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      ctx.moveTo(side * (gap + eye), y - eye);
+      ctx.lineTo(side * (gap - eye * 0.6), y);
+      ctx.lineTo(side * (gap + eye), y + eye);
+      ctx.stroke();
+    }
+  } else {
+    for (const side of [-1, 1]) {
+      ctx.fillStyle = "#17110d";
+      ctx.beginPath();
+      ctx.arc(side * gap, y, eye, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(side * gap - eye * 0.3, y - eye * 0.3, eye * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  ctx.restore();
+}
+
 export interface FieldOptions {
   rocks: number;
   embers: number;
   minSize: number;
   maxSize: number;
   alpha: number;
+  /** Draws dot eyes on rocks that squeeze shut when struck. */
+  faces?: boolean;
 }
 
 /** Drifting asteroids and embers that react to pointers, projectiles, and shockwaves. */
@@ -346,7 +384,7 @@ export class SpaceField {
     const sprites = asteroidSprites();
     const vx = (Math.random() - 0.5) * 22;
     const vy = (Math.random() - 0.2) * 12;
-    return { x, y, vx, vy, baseVx: vx, baseVy: vy, angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.7, size, sprite: sprites[Math.floor(Math.random() * sprites.length)] };
+    return { x, y, vx, vy, baseVx: vx, baseVy: vy, angle: Math.random() * Math.PI * 2, spin: (Math.random() - 0.5) * 0.7, size, sprite: sprites[Math.floor(Math.random() * sprites.length)], squeeze: 0 };
   }
 
   update(dt: number): void {
@@ -359,6 +397,7 @@ export class SpaceField {
       rock.x += rock.vx * dt;
       rock.y += rock.vy * dt;
       rock.angle += rock.spin * dt;
+      rock.squeeze = Math.max(0, rock.squeeze - dt);
       rock.spin += (Math.sign(rock.spin) * 0.25 - rock.spin) * settle * 0.5;
       const margin = rock.size;
       if (rock.x < -margin) rock.x = width + margin;
@@ -391,8 +430,11 @@ export class SpaceField {
     for (const rock of this.rocks) {
       ctx.save();
       ctx.translate(rock.x, rock.y);
+      ctx.save();
       ctx.rotate(rock.angle);
       ctx.drawImage(rock.sprite, -rock.size / 2, -rock.size / 2, rock.size, rock.size);
+      ctx.restore();
+      if (this.options.faces) drawRockEyes(ctx, rock);
       ctx.restore();
     }
     ctx.globalCompositeOperation = "lighter";
@@ -421,6 +463,7 @@ export class SpaceField {
       body.vx += (dx / distance) * force;
       body.vy += (dy / distance) * force;
       if ("spin" in body) body.spin += (Math.random() - 0.5) * force * 0.03;
+      if ("squeeze" in body && strength * (1 - distance / radius) >= 40) body.squeeze = SQUEEZE_TIME;
     }
   }
 
@@ -438,6 +481,7 @@ export class SpaceField {
         piece.vx = rock.vx + (-ny * side * 70 + nx * 35);
         piece.vy = rock.vy + (nx * side * 70 + ny * 35);
         piece.spin = side * (1.5 + Math.random() * 2);
+        piece.squeeze = SQUEEZE_TIME;
         this.rocks.push(piece);
       }
     }

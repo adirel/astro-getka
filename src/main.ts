@@ -1,9 +1,11 @@
 import "@fontsource/varela-round/hebrew-400.css";
 import "@fontsource/varela-round/latin-400.css";
 import "./style.css";
-import { asteroidSprites, glowSprite, pixelRatio } from "./art";
+import { asteroidSprites, glowSprite, pixelRatio, prefersReducedMotion } from "./art";
 import { impactStats, splashDamage } from "./blast";
 import { Effects, flyCoins } from "./effects";
+import { blinkLength, drawFace, moodPriority, themeIdleFor, visibleMoods } from "./faces";
+import type { FaceLook, Persona, StarMood, ThemeIdle } from "./faces";
 import { Astronaut, drawSlingshot } from "./hero";
 import { SpaceField, THEMES, gameBackdrop, spaceBackdrop, themeForLevel } from "./scenery";
 import type { Theme } from "./scenery";
@@ -54,6 +56,21 @@ interface Star {
   color: string;
   alive: boolean;
   flash: number;
+  // Runtime-only personality state; never saved.
+  mood: StarMood;
+  moodTimer: number;
+  lookX: number;
+  lookY: number;
+  sweat: boolean;
+  persona: Persona;
+  partner: Star | null;
+  blink: number;
+  blinkTimer: number;
+  nudgeX: number;
+  nudgeY: number;
+  protecting: Star | null;
+  protectTimer: number;
+  sheltered: boolean;
 }
 
 interface Projectile {
@@ -65,6 +82,7 @@ interface Projectile {
   weapon: WeaponId;
   life: number;
   trail: { x: number; y: number }[];
+  grazed: Set<Star>;
 }
 
 interface Missile {
@@ -93,7 +111,7 @@ const backgroundCanvas = document.querySelector<HTMLCanvasElement>("#space")!;
 const backgroundContext = backgroundCanvas.getContext("2d")!;
 const toastElement = document.querySelector<HTMLElement>("#toast")!;
 const CANVAS_FONT = '"Varela Round", system-ui, sans-serif';
-const backgroundField = new SpaceField({ rocks: 7, embers: 45, minSize: 18, maxSize: 58, alpha: 0.95 });
+const backgroundField = new SpaceField({ rocks: 7, embers: 45, minSize: 18, maxSize: 58, alpha: 0.95, faces: true });
 const backgroundEffects = new Effects();
 const gameField = new SpaceField({ rocks: 5, embers: 30, minSize: 14, maxSize: 34, alpha: 0.85 });
 const effects = new Effects();
@@ -121,6 +139,10 @@ let clearing = false;
 let slingshotDrag: { x: number; y: number } | null = null;
 let lastFrame = 0;
 let lastMissileAt = 0;
+let chargingStar: Star | null = null;
+let chargeTimer = 0;
+let lastNearMissToastAt = 0;
+let pairGlanceTimer = 0;
 let lastRenderAt = 0;
 let gameCanvas: HTMLCanvasElement | null = null;
 let gameContext: CanvasRenderingContext2D | null = null;
@@ -192,7 +214,7 @@ function go(next: Screen): void {
 function renderMenu(): void {
   const saved = readJson<SavedGame | null>(STORAGE.save, null);
   shell(`
-    <h1 class="brand">ASTRO<span>־</span><br>גטקה</h1>
+    <h1 class="brand">אסטרו<span>-</span><br>גטקה</h1>
     <p class="tagline">הרפתקה קטנה בחלל. שיגרו, פגעו, והצילו את הגלקסיה ✨</p>
     <div class="panel menu-buttons">
       ${button("🚀　מתחילים לשחק", "start", true)}
@@ -262,9 +284,11 @@ function freshRun(name: string): void {
 
 function startLevel(): void {
   const count = 5 + Math.floor(Math.random() * 6);
-  stars = Array.from({ length: count }, (_, index) => {
-    const hp = level * (1 + Math.floor(Math.random() * 10));
+  stars = Array.from({ length: count }, (_, index): Star => {
+    const roll = 1 + Math.floor(Math.random() * 10);
+    const hp = level * roll;
     const y = 0.12 + Math.random() * 0.36;
+    const persona: Persona = roll <= 3 ? "baby" : roll >= 8 ? "elder" : "normal";
     return {
       x: 0.1 + ((index + 0.5) / count) * 0.8,
       y,
@@ -277,8 +301,31 @@ function startLevel(): void {
       color: COLORS[Math.floor(Math.random() * COLORS.length)],
       alive: true,
       flash: 0,
+      mood: "neutral",
+      moodTimer: 0,
+      lookX: 0,
+      lookY: 0,
+      sweat: false,
+      persona,
+      partner: null,
+      blink: 0,
+      blinkTimer: 1 + Math.random() * 4,
+      nudgeX: 0,
+      nudgeY: 0,
+      protecting: null,
+      protectTimer: 0,
+      sheltered: false,
     };
   });
+  if (count >= 6) {
+    const first = Math.floor(Math.random() * (count - 1));
+    stars[first].partner = stars[first + 1];
+    stars[first + 1].partner = stars[first];
+  }
+  chargingStar = null;
+  chargeTimer = 0;
+  lastNearMissToastAt = 0;
+  pairGlanceTimer = 3;
   projectiles = [];
   missiles = [];
   bursts = [];
@@ -413,6 +460,7 @@ function onPointerUp(event: PointerEvent): void {
     weapon: activeWeapon,
     life: 3,
     trail: [],
+    grazed: new Set(),
   });
   shotsFired += 1;
 }
@@ -560,6 +608,84 @@ function starPosition(star: Star, width: number, height: number) {
   };
 }
 
+const GRAZE_RING = 18;
+const CHARGE_TIME = 0.6;
+const MISSILE_INTERVAL = 2800;
+
+/** Overwrites a star's mood only with an equal-or-higher-priority one. */
+function setMood(star: Star, mood: StarMood, seconds: number, sweat = false, lookX = 0, lookY = 0): void {
+  const active: StarMood = star.moodTimer > 0 ? star.mood : "neutral";
+  if (moodPriority(mood) < moodPriority(active)) return;
+  star.mood = mood;
+  star.moodTimer = seconds;
+  star.sweat = sweat;
+  star.lookX = lookX;
+  star.lookY = lookY;
+}
+
+function wantedLook(star: Star, idle: ThemeIdle): FaceLook {
+  let look: FaceLook = star.moodTimer > 0 ? star.mood : "neutral";
+  const consider = (candidate: FaceLook): void => {
+    if (moodPriority(candidate) > moodPriority(look)) look = candidate;
+  };
+  if (star.flash > 0) consider("hurt");
+  if (star === chargingStar) consider("charging");
+  if (star.hp / star.maxHp < 0.3) consider("scared");
+  // Theme idle comes and goes per star, so neighbours take turns instead of all acting at once.
+  if (look === "neutral" && idle && Math.sin(star.phase * 0.8) > 0.55) look = "theme";
+  return look;
+}
+
+function nearMiss(star: Star): void {
+  setMood(star, "happy", 0.5);
+  const now = performance.now();
+  if (now - lastNearMissToastAt > 4000) {
+    lastNearMissToastAt = now;
+    showToast("כמעט! הכוכב התחמק 😜");
+  }
+}
+
+function updateProtectors(dt: number, width: number, height: number, anchor: { x: number; y: number }): void {
+  for (const ward of stars) {
+    if (!ward.alive || ward.sheltered || ward.hp / ward.maxHp >= 0.3) continue;
+    ward.sheltered = true;
+    const wardPosition = starPosition(ward, width, height);
+    const wardSize = ward.radius * depthScale(ward.depth);
+    let protector: Star | null = null;
+    let closest = width * 0.4;
+    for (const star of stars) {
+      if (!star.alive || star === ward || star.protecting || star.radius * depthScale(star.depth) <= wardSize) continue;
+      const position = starPosition(star, width, height);
+      const distance = Math.hypot(position.x - wardPosition.x, position.y - wardPosition.y);
+      if (distance < closest) {
+        closest = distance;
+        protector = star;
+      }
+    }
+    if (protector) {
+      protector.protecting = ward;
+      protector.protectTimer = 3;
+    }
+  }
+  for (const star of stars) {
+    const ward = star.protecting;
+    if (!ward) continue;
+    star.protectTimer -= dt;
+    if (!star.alive || !ward.alive || star.protectTimer <= 0) {
+      star.protecting = null;
+      continue;
+    }
+    const wardPosition = starPosition(ward, width, height);
+    const dx = anchor.x - wardPosition.x;
+    const dy = anchor.y - wardPosition.y;
+    const length = Math.hypot(dx, dy) || 1;
+    const gap = (ward.radius * depthScale(ward.depth) + star.radius * depthScale(star.depth)) * 1.15;
+    const step = Math.min(1, dt * 3);
+    star.x += ((wardPosition.x + (dx / length) * gap) / width - star.x) * step;
+    star.y += ((wardPosition.y + (dy / length) * gap) / height - star.y) * step;
+  }
+}
+
 function resolveImpact(projectile: Projectile, weapon: Weapon, directTarget: Star | undefined, width: number, height: number): void {
   const { direct, radius, peak } = impactStats(weapon, upgrades[weapon.id] ?? 0);
   bursts.push(createBurst(projectile.x, projectile.y, radius, projectile.radius * 2.7, weapon.emoji));
@@ -567,9 +693,13 @@ function resolveImpact(projectile: Projectile, weapon: Weapon, directTarget: Sta
   gameField.shockwave(projectile.x, projectile.y, radius * 2.4, 160);
   const box = gameCanvas?.getBoundingClientRect();
   const coinBadge = document.querySelector<HTMLElement>('[data-hud="coins"]');
+  const calm = prefersReducedMotion();
+  const hitStars = new Set<Star>();
+  const deaths: { x: number; y: number }[] = [];
   let damaged = false;
   let earned = 0;
   let destroyed = 0;
+  let chargeKill = false;
   for (const star of stars) {
     if (!star.alive) continue;
     const position = starPosition(star, width, height);
@@ -577,6 +707,7 @@ function resolveImpact(projectile: Projectile, weapon: Weapon, directTarget: Sta
     const damage = star === directTarget ? direct : splashDamage(distance, radius, peak);
     if (!damage) continue;
     damaged = true;
+    hitStars.add(star);
     star.hp = Math.max(0, star.hp - damage);
     star.flash = 1;
     const top = position.y - star.radius * depthScale(star.depth) - 16;
@@ -585,18 +716,43 @@ function resolveImpact(projectile: Projectile, weapon: Weapon, directTarget: Sta
       star.alive = false;
       earned += star.maxHp;
       destroyed += 1;
+      deaths.push(position);
+      if (star === chargingStar) {
+        chargeKill = true;
+        chargingStar = null;
+        lastMissileAt = performance.now();
+      }
       effects.explosion(position.x, position.y, star.radius * 2.4, star.color);
       effects.text(position.x, position.y + 10, `+${star.maxHp * 10}`, "#7af2d1", 18);
       if (box) flyCoins(box.left + position.x, box.top + position.y, coinBadge, Math.min(6, Math.max(2, Math.ceil(star.maxHp / 8))));
     }
   }
+  for (const star of stars) {
+    if (!star.alive) continue;
+    const position = starPosition(star, width, height);
+    if (star.partner && hitStars.has(star.partner) && !hitStars.has(star)) setMood(star, "hurt", 0.35);
+    for (const death of deaths) {
+      if (Math.hypot(death.x - position.x, death.y - position.y) < width * 0.3) setMood(star, "glance", 0.8, true, death.x, death.y);
+    }
+    const dx = position.x - projectile.x;
+    const dy = position.y - projectile.y;
+    const distance = Math.hypot(dx, dy);
+    if (calm || distance >= radius) continue;
+    const speed = Math.hypot(projectile.vx, projectile.vy) || 1;
+    const [nx, ny] = distance > 1 ? [dx / distance, dy / distance] : [projectile.vx / speed, projectile.vy / speed];
+    const push = 170 * (1 - distance / radius);
+    star.nudgeX += (nx * push) / width;
+    star.nudgeY += (ny * push) / height;
+  }
   if (damaged) accuracyHits += 1;
   if (destroyed) {
+    const bonus = chargeKill ? level * 2 : 0;
     score += earned * 10;
-    coins += earned;
+    coins += earned + bonus;
     astronaut.feel("cheer", 1.3);
     renderHud();
-    showToast(`${destroyed === 1 ? "כוכב התפוצץ!" : `${destroyed} כוכבים התפוצצו!`} +${earned * 10} נק׳ · +${earned} מטבעות`);
+    const message = `${destroyed === 1 ? "כוכב התפוצץ!" : `${destroyed} כוכבים התפוצצו!`} +${earned * 10} נק׳ · +${earned} מטבעות`;
+    showToast(bonus ? `עצרת אותו בזמן! +${bonus} מטבעות בונוס · ${message}` : message);
   }
 }
 
@@ -650,32 +806,123 @@ function drawGame(dt: number): void {
   gameField.update(dt);
   gameField.draw(ctx, theme.ember);
 
-  stars.forEach((star) => {
-    if (!star.alive) return;
+  const calm = prefersReducedMotion();
+  const idle = themeIdleFor(theme.name);
+  if (chargingStar && !chargingStar.alive) chargingStar = null;
+  if (level >= 6 && !clearing && !chargingStar && now - lastMissileAt > MISSILE_INTERVAL - CHARGE_TIME * 1000) {
+    const candidates = stars.filter((star) => star.alive);
+    if (candidates.length) {
+      chargingStar = candidates[Math.floor(Math.random() * candidates.length)];
+      chargeTimer = CHARGE_TIME;
+    }
+  }
+  if (chargingStar) {
+    chargeTimer -= dt;
+    if (chargeTimer <= 0) {
+      const { x: sx, y: sy } = starPosition(chargingStar, width, height);
+      const dx = anchor.x - sx;
+      const dy = anchor.y - sy;
+      const length = Math.hypot(dx, dy) || 1;
+      missiles.push({ x: sx, y: sy, vx: (dx / length) * 125, vy: (dy / length) * 125, radius: 7 });
+      lastMissileAt = now;
+      chargingStar = null;
+    }
+  }
+
+  pairGlanceTimer -= dt;
+  if (pairGlanceTimer <= 0) {
+    pairGlanceTimer = 4 + Math.random() * 2.5;
+    const first = stars.find((star) => star.alive && star.partner?.alive);
+    if (first?.partner) {
+      const a = starPosition(first, width, height);
+      const b = starPosition(first.partner, width, height);
+      setMood(first, "glance", 0.8, false, b.x, b.y);
+      setMood(first.partner, "glance", 0.8, false, a.x, a.y);
+    }
+  }
+  updateProtectors(dt, width, height, anchor);
+
+  const living = stars.filter((star) => star.alive);
+  const shown = visibleMoods(living.map((star) => wantedLook(star, idle)));
+  living.forEach((star, index) => {
     star.phase += dt;
     star.flash = Math.max(0, star.flash - dt * 4);
-    star.x += star.drift * dt;
-    if (star.x < 0.08 || star.x > 0.92) star.drift *= -1;
+    star.moodTimer = Math.max(0, star.moodTimer - dt);
+    if (star.moodTimer === 0) star.mood = "neutral";
+    star.blink = Math.max(0, star.blink - dt);
+    star.blinkTimer -= dt;
+    if (star.blinkTimer <= 0) {
+      star.blink = blinkLength(star.persona);
+      star.blinkTimer = (star.persona === "elder" ? 3.5 : 2) + Math.random() * 3.5;
+    }
+    star.x += (star.drift + star.nudgeX) * dt;
+    star.y += star.nudgeY * dt;
+    const decay = Math.exp(-dt * 8);
+    star.nudgeX *= decay;
+    star.nudgeY *= decay;
+    if (star.x < 0.08) star.drift = Math.abs(star.drift);
+    if (star.x > 0.92) star.drift = -Math.abs(star.drift);
+    star.x = Math.max(0.04, Math.min(0.96, star.x));
+    star.y = Math.max(0.06, Math.min(0.6, star.y));
     const { x, y } = starPosition(star, width, height);
     const scale = depthScale(star.depth);
+    const look = shown[index];
+    const swell = star === chargingStar ? 1 + 0.1 * Math.min(1, 1 - chargeTimer / CHARGE_TIME) : 1;
+    const radius = star.radius * scale * swell;
+    let offsetX = 0;
+    let offsetY = 0;
+    if (!calm) {
+      if (look === "happy") offsetY = -Math.sin(Math.PI * Math.min(1, star.moodTimer / 0.5)) * 6 * scale;
+      if (look === "scared") offsetX = Math.sin(star.phase * 55) * 1.3 * scale;
+      if (look === "theme" && idle === "shiver") offsetX = Math.sin(star.phase * 70) * 0.9 * scale;
+      if (look === "theme" && idle === "giddy") offsetY = -Math.abs(Math.sin(star.phase * 7)) * 3 * scale;
+    }
+    let target: { x: number; y: number } | null = null;
+    if (look === "glance") target = { x: star.lookX, y: star.lookY };
+    else if (look === "charging") target = anchor;
+    else if (slingshotDrag) target = slingshotDrag;
+    else {
+      let closest = Infinity;
+      for (const projectile of projectiles) {
+        const distance = Math.hypot(projectile.x - x, projectile.y - y);
+        if (distance < closest) {
+          closest = distance;
+          target = projectile;
+        }
+      }
+    }
+    let gazeX = 0;
+    let gazeY = 0;
+    if (target) {
+      const distance = Math.hypot(target.x - x, target.y - y) || 1;
+      gazeX = (target.x - x) / distance;
+      gazeY = (target.y - y) / distance;
+    }
+    const squash = 1 + star.flash * 0.22;
+    const blinkLen = blinkLength(star.persona);
     ctx.fillStyle = "#0007";
     ctx.beginPath();
     ctx.ellipse(x + 3 * scale, y + star.radius * scale * 0.72, star.radius * scale * 0.9, star.radius * scale * 0.24, 0, 0, Math.PI * 2);
     ctx.fill();
-    drawStar(ctx, x, y, star.radius * scale, star.color, star.phase, 1 + star.flash * 0.22);
+    drawStar(ctx, x + offsetX, y + offsetY, radius, star.color, star.phase, squash);
+    ctx.save();
+    ctx.translate(x + offsetX, y + offsetY);
+    ctx.scale(squash, 2 - squash);
+    drawFace(ctx, {
+      radius,
+      look,
+      persona: star.persona,
+      themeIdle: idle,
+      blink: star.blink > 0 ? Math.sin(Math.PI * (1 - star.blink / blinkLen)) : 0,
+      gazeX,
+      gazeY,
+      sweat: star.sweat,
+      charge: star === chargingStar ? 1 - chargeTimer / CHARGE_TIME : 0,
+      simple: radius < 13,
+    });
+    ctx.restore();
     drawStarBadge(ctx, star, x, y, scale);
   });
-
-  if (level >= 6 && now - lastMissileAt > 2800 && stars.some((star) => star.alive)) {
-    const source = stars.filter((star) => star.alive)[Math.floor(Math.random() * stars.filter((star) => star.alive).length)];
-    const sx = source.x * width;
-    const sy = source.y * height;
-    const dx = anchor.x - sx;
-    const dy = anchor.y - sy;
-    const length = Math.hypot(dx, dy) || 1;
-    missiles.push({ x: sx, y: sy, vx: (dx / length) * 125, vy: (dy / length) * 125, radius: 7 });
-    lastMissileAt = now;
-  }
 
   for (let i = projectiles.length - 1; i >= 0; i -= 1) {
     const projectile = projectiles[i];
@@ -727,7 +974,17 @@ function drawGame(dt: number): void {
       }
       resolveImpact(projectile, weapon, directTarget, width, height);
     }
-    if (hit || projectile.life <= 0 || projectile.x < -30 || projectile.x > width + 30 || projectile.y < -30 || projectile.y > height + 30) {
+    const outOfPlay = projectile.life <= 0 || projectile.x < -30 || projectile.x > width + 30 || projectile.y < -30 || projectile.y > height + 30;
+    if (!hit && !outOfPlay) {
+      for (const star of stars) {
+        if (!star.alive) continue;
+        const { x, y } = starPosition(star, width, height);
+        const inside = Math.hypot(projectile.x - x, projectile.y - y) < star.radius * depthScale(star.depth) + GRAZE_RING;
+        if (inside) projectile.grazed.add(star);
+        else if (projectile.grazed.delete(star)) nearMiss(star);
+      }
+    }
+    if (hit || outOfPlay) {
       projectiles.splice(i, 1);
       if (!hit && !clearing) astronaut.feel("sad", 1.1);
     }

@@ -1,0 +1,164 @@
+---
+topic: Expressive stars
+goal: Give the stars personality through their visual design, eyes, emotions, and reactions during play.
+mode: autonomous
+created: 2026-12-23T13:01
+status: complete
+---
+
+- (idea) Give stars eyes and emotions so they have personality.
+- (direction) Focus on redesigning the stars. Explore how their personalities come through as they move, shoot, and interact.
+- (technique) Planned order: Provocation Technique; Question Storming; Emergent Thinking; Guerrilla Gardening Ideas; Emotion Orchestra; Backcasting; Three Rounds of Stupid; TRIZ Contradiction; Five-Pixel Audition; Freeze-Frame Switch; Two-Star Silent Scene; Crowd Readability Trial; Alien Anthropologist; Persona Journey.
+- (technique) Five-Pixel Audition: describe how a star expresses one personality when its face has room for only five visible marks.
+- (technique) Freeze-Frame Switch: picture a frame before and a frame after the star reacts; describe only what visibly changed.
+- (technique) Two-Star Silent Scene: imagine an exchange between two stars, then remove the words and find what still makes their connection clear.
+- (technique) Crowd Readability Trial: describe what a player notices about one star in one glance during the busiest part of a level.
+- (technique) started Provocation Technique
+- (insight) Players should be able to read a star's emotions from its eyes.
+- (direction) Explore a visible reaction when a shot narrowly misses a star.
+- (idea) A star feels happy when a shot narrowly misses it.
+- (direction) The user asked for a best-guess design and implementation plan rather than more brainstorming prompts.
+- (insight) The proposed prototype connects the player action to the face: when a shot narrowly misses, the star briefly shows two happy curved eyes, then returns to neutral. Test visual readability before changing how stars move, fire, or interact.
+- (decision) User said "do your best to guess and plan": coach switches to Ideate-for-me and runs every remaining agreed technique, then converges and plans.
+- (idea by coach) Provocation: stars are terrible actors - before firing they squint and puff cheeks, a 0.6s tell the player can learn and punish.
+- (idea by coach) Provocation: a star that is about to dodge glances sideways first; the eyes point to where it will move.
+- (idea by coach) Provocation: near miss -> eyes curve into happy arcs (^ ^) for 0.4s, then back to neutral (from user: happy on near miss).
+- (idea by coach) Provocation: a star whose HP drops below 30% sweats a single droplet and its pupils shrink - fear reads as "finish me now".
+- (idea by coach) Provocation: stars track the loaded projectile with their pupils while the player drags the slingshot, so aiming feels watched.
+- (idea by coach) Provocation: a star stares at the projectile type - widens eyes at the flip-flop, yawns at the rock.
+- (idea by coach) Provocation: the star that just fired a missile winks smugly.
+- (idea by coach) Provocation: stars blink in sync when calm; desync signals something is about to happen.
+- (idea by coach) Provocation: a hit star squeezes eyes shut (> <) during the existing flash frame.
+- (idea by coach) Provocation: absurd truth - stars are scared of the astronaut; cowering stars become lower-risk targets worth fewer coins.
+- (technique) started Question Storming
+- (question) What should a player feel first when stars get faces: cute, threatened, or guilty?
+- (question) Does a crying star make a kid stop shooting? Should death stay playful (pop + sparkles) rather than sad?
+- (question) How small can a face be on a 16px-radius star on a phone and still read?
+- (question) Which emotions actually change player decisions, and which are pure decoration?
+- (question) Should emotion be per-star personality (grumpy star) or per-moment state (scared now)?
+- (question) Does a face change hitbox perception - do players aim at the eyes?
+- (question) Is emotion tied to HP, to proximity of shots, to level, or to other stars?
+- (question) Should the face replace the HP bar label eventually, or always sit alongside it?
+- (question) How do faces work during the busy missile phase after level 6 without visual noise?
+- (question) Do stars remember the player between levels (saved personality), and does that break old saves?
+- (question) Can stars interact with each other without new collision or physics systems?
+- (question) What is the smallest change that proves faces are worth it?
+- (insight) Question Storming surfaced the real problem: emotions must be readable on tiny stars mid-action and must change at least one player decision; otherwise they are decoration.
+- (technique) started Emergent Thinking
+- (idea by coach) Emergent: stars already bob on sin/cos phases - let eyes lag the bob slightly so they look alive for free.
+- (idea by coach) Emergent: the existing hit flash already squashes the star; pair it with a flinch face so the squash becomes an emotion.
+- (idea by coach) Emergent: drift already bounces off edges - at a bounce the star looks surprised (o o) as if it bumped a wall.
+- (idea by coach) Emergent: missile firing already picks a random star; make that star visibly the angry one so the pattern becomes a character.
+- (idea by coach) Emergent: stars already have random colors - map color to temperament (red hot-headed, blue calm, purple sly).
+- (idea by coach) Emergent: when one star dies, neighbours that survive glance toward the explosion - grief/fear spreads without new rules.
+- (idea by coach) Emergent: the last surviving star is naturally the tense moment; give it a panicked face and faster drift.
+- (idea by coach) Emergent: depth already scales stars; far stars get simpler faces (dots only), near stars full expressions.
+- (idea by coach) Emergent: splash damage already hits groups - clustered stars could huddle for courage, which also makes them splash targets.
+- (idea by coach) Emergent: themes change every 3 levels - stars could adopt theme moods (ice: shivering, lava: sweaty, candy: giddy).
+- (technique) started Guerrilla Gardening Ideas
+- (idea by coach) Guerrilla: plant tiny faces on the main-menu background asteroids first - personality appears before gameplay changes.
+- (idea by coach) Guerrilla: the summary screen shows the surviving stars mocking or the defeated ones dizzy - emotion outside the arena.
+- (idea by coach) Guerrilla: the HP label "12 heart" becomes a mood emoji next to the number.
+- (idea by coach) Guerrilla: the load button icon peeks with star eyes when a save exists.
+- (idea by coach) Guerrilla: the trophy podium has star spectators cheering the top player.
+- (idea by coach) Guerrilla: missiles themselves get tiny angry eyebrows so threats read instantly.
+- (idea by coach) Guerrilla: coins flying to the HUD are little star tears or star sparkles of the defeated star.
+- (idea by coach) Guerrilla: the PWA icon blinks a star face - personality at install time.
+- (idea by coach) Guerrilla: toast messages in Hebrew written in star voice ("פספסת אותי!") on a near miss.
+- (idea by coach) Guerrilla: the astronaut and stars exchange looks - when the astronaut cheers, nearby stars pout.
+- (technique) started Emotion Orchestra
+- (idea by coach) Rage: a star hit twice in a row turns red-browed and fires the next missile early (only from level 6).
+- (idea by coach) Rage: angry stars drift toward the slingshot a little, making them bigger but riskier targets.
+- (idea by coach) Rage: a star that witnessed a neighbour die gets angry and gains a short charge-up glow.
+- (idea by coach) Joy: happy squint and a little hop on a near miss (user idea, primary).
+- (idea by coach) Joy: stars cheer (bounce + sparkles) when a missile hits the slingshot.
+- (idea by coach) Joy: when the timer runs out, surviving stars do a victory wiggle on the summary screen.
+- (idea by coach) Fear: low-HP stars tremble and drift away from the slingshot, making the kill shot harder and more satisfying.
+- (idea by coach) Fear: stars flinch (close eyes) when the player starts dragging the slingshot, reading as anticipation.
+- (idea by coach) Fear: the giant flip-flop makes every star gasp at once when selected.
+- (idea by coach) Hope: a dying star with 1 HP gives a pleading look - pure flavour, no mechanic.
+- (idea by coach) Hope: a lonely last star looks for friends, moving toward where others died.
+- (idea by coach) Harmony: one emotion state machine per star - neutral, happy, scared, angry, hurt - with priorities hurt > angry > scared > happy > neutral.
+- (insight) Emotion Orchestra suggests a small priority-based mood state per star; rage and fear can carry mechanics (fire timing, drift), joy and hope stay cosmetic.
+- (technique) started Backcasting
+- (idea by coach) Backcast future: a kid playing level 8 says "that red one is angry, shoot it first!" - stars read as characters with intent.
+- (idea by coach) Backcast step 4: varied star archetypes with distinct movement and attack patterns.
+- (idea by coach) Backcast step 3: stars telegraph their missile with a visible wind-up face before firing.
+- (idea by coach) Backcast step 2: a mood state per star driven by hits, near misses, and HP.
+- (idea by coach) Backcast step 1 (first move): draw neutral eyes plus one happy-on-near-miss reaction and playtest readability on a phone.
+- (technique) started Three Rounds of Stupid
+- (idea by coach) Stupid 1: stars wear sunglasses and refuse to be hit while cool.
+- (idea by coach) Stupid 2: sunglasses stars throw their sunglasses at the slingshot as a missile.
+- (idea by coach) Stupid 3 (serious kernel): a visible accessory/state marks a star as shielded for a short window - a readable invulnerability cue.
+- (idea by coach) Stupid 1: stars sing; the missile is a high note.
+- (idea by coach) Stupid 2: the whole sky sings a choir and missiles are the chorus.
+- (idea by coach) Stupid 3 (serious kernel): a rhythm - stars pulse on a shared beat and fire on a predictable bar, so timing becomes learnable.
+- (idea by coach) Stupid 1: stars sneeze when hit by the chicken projectile.
+- (idea by coach) Stupid 2: the sneeze blows other stars around.
+- (idea by coach) Stupid 3 (serious kernel): a hit pushes neighbouring stars slightly, so splash shots visibly scatter a cluster.
+- (idea by coach) Stupid 1: stars hold hands.
+- (idea by coach) Stupid 2: holding hands makes a giant star chain that whips across the sky.
+- (idea by coach) Stupid 3 (serious kernel): linked pairs share damage - hit one, the partner flinches and takes a small portion.
+- (technique) started TRIZ Contradiction
+- (insight) Core contradiction: more expressive faces improve personality but add visual clutter on small stars and busy screens; also, emotional stars are cuter but shooting cute things can feel mean.
+- (idea by coach) TRIZ separation in time: show expressions only for short beats (0.3-0.6s), neutral otherwise - clutter only when it matters.
+- (idea by coach) TRIZ separation in space: full faces for the nearest/biggest stars, dot eyes for far stars.
+- (idea by coach) TRIZ separation by condition: emotions intensify only after level 3, so early levels stay clean for learning.
+- (idea by coach) TRIZ resolve cuteness vs mean: stars are mischievous, not victims - they tease, pop with confetti, and reappear as stars in the background.
+- (idea by coach) TRIZ use existing resource: reuse star flash, squash, and phase timers to drive face animation - zero new timers.
+- (idea by coach) TRIZ inversion: the HP badge shrinks when a face shows the same information (scared = low HP).
+- (technique) started Five-Pixel Audition
+- (idea by coach) Five marks happy: two upward arcs + one small curved mouth.
+- (idea by coach) Five marks scared: two tiny dots + two raised brow ticks + a small o mouth.
+- (idea by coach) Five marks angry: two dots + two inward-slanted brows + a flat line mouth.
+- (idea by coach) Five marks hurt: two > < chevrons + a wavy mouth.
+- (idea by coach) Five marks sleepy/far: two horizontal lines only - used for distant or idle stars.
+- (idea by coach) Five marks charging: two narrowed eyes + a glowing dot between them showing the missile wind-up.
+- (technique) started Freeze-Frame Switch
+- (idea by coach) Freeze-frame near miss: before - neutral eyes looking at projectile; after - arcs plus 3px hop upward.
+- (idea by coach) Freeze-frame hit: before - neutral; after - chevrons, squash already present, eyes return after flash fades.
+- (idea by coach) Freeze-frame about to fire: before - neutral; after - brows down and star swells 10% for 0.6s, then the missile leaves.
+- (idea by coach) Freeze-frame neighbour dies: before - looking forward; after - pupils snap toward the explosion and a sweat drop appears.
+- (idea by coach) Freeze-frame slingshot drag starts: before - idle blink; after - all pupils lock onto the loaded projectile.
+- (technique) started Two-Star Silent Scene
+- (idea by coach) Silent scene: one star looks at another, the other looks back - they are a pair; the player learns pairs share fate.
+- (idea by coach) Silent scene: a big star drifts in front of a small scared one, shielding it - protector behaviour, hit the big one first.
+- (idea by coach) Silent scene: two stars nod in turn and the second fires right after the first - coordinated volley telegraph.
+- (idea by coach) Silent scene: one star giggles when its neighbour is hit - teasing that makes the giggler a satisfying next target.
+- (idea by coach) Silent scene: a star passes a sparkle to a hurt neighbour and the neighbour regains a little HP - healer archetype (later).
+- (technique) started Crowd Readability Trial
+- (idea by coach) Crowd glance: the only thing that must read mid-chaos is "this star is about to fire" - make the charge face high contrast.
+- (idea by coach) Crowd glance: use eye whites with a dark outline so faces survive any background theme.
+- (idea by coach) Crowd glance: limit simultaneous non-neutral faces to 2-3 so the screen does not become noise.
+- (idea by coach) Crowd glance: scale face line width with depthScale so near and far stars both read.
+- (idea by coach) Crowd glance: never animate faces faster than ~4 changes per second per star.
+- (technique) started Alien Anthropologist
+- (idea by coach) Anthropologist: stars form a society - a crowned "queen star" appears every 5 levels; others protect her.
+- (idea by coach) Anthropologist: stars have a ritual - when the timer passes 10s left they all grin, because they think they won.
+- (idea by coach) Anthropologist: stars greet a newly arrived star with a blink wave across the row.
+- (idea by coach) Anthropologist: stars sleep on level start and wake one by one, giving the player a free opening shot.
+- (idea by coach) Anthropologist: stars are curious about coins - they glance at flying coins and get jealous.
+- (idea by coach) Anthropologist: stars mourn by dimming briefly when a neighbour pops - a readable 0.3s pause in their firing.
+- (idea by coach) Anthropologist: shy stars hide behind bigger ones when the slingshot is drawn.
+- (idea by coach) Anthropologist: show-off stars do loops when a shot misses everything.
+- (idea by coach) Anthropologist: elder stars (high max HP) have slow, heavy blinks and bushy brows - HP readable by look.
+- (idea by coach) Anthropologist: baby stars (low HP) have big eyes and bounce more - easy coins, players learn to sweep them.
+- (technique) started Persona Journey
+- (idea by coach) Persona Noa, 7, touch: needs huge, simple emotions and no scary crying - happy, surprised, dizzy only for her early levels.
+- (idea by coach) Persona Noa: a star that laughs at her miss must be playful, not mocking - pair it with an encouraging Hebrew toast.
+- (idea by coach) Persona Dad, mouse, casual: wants to learn a tell and exploit it - the charge-up face is the feature he notices.
+- (idea by coach) Persona teen, speedrunner: wants archetypes with patterns - dodger, shooter, shielder, healer - to plan shot order.
+- (idea by coach) Persona teen: rewards for reading emotion - bonus coins for killing a star during its charge-up.
+- (idea by coach) Persona returning player: old saves keep loading; moods are per-level runtime state, never saved.
+- (idea by coach) Persona offline commuter: all faces drawn procedurally in Canvas, no image assets, so the offline cache is unaffected.
+- (idea by coach) Persona low-end phone: faces are a few arcs per star, skipped when more than N stars are on screen if frame time spikes.
+- (idea by coach) Persona accessibility: emotions also shown by motion (hop, tremble) not only by eye shape, for players who miss small details.
+- (idea by coach) Persona parent: an option-free design - no settings toggle needed if the default is gentle.
+- (technique) started convergence: Affinity Clustering then MoSCoW
+- (decision) Clusters: (A) Face kit - eyes/brows/mouth in five marks, depth-scaled; (B) Mood state machine - hurt > angry > scared > happy > neutral, short beats; (C) Telegraphs - charge-up face before missiles, glances before dodges; (D) Star-to-star social - pairs, protectors, mourning, teasing; (E) Archetypes - baby, elder, dodger, shielder, healer, queen; (F) Emotion outside the arena - menu, summary, toasts, missiles with brows.
+- (decision) MUST (first build): neutral eyes on every star; happy squint + hop on near miss; hurt chevrons during existing hit flash; scared face + tremble below 30% HP; pupils track the loaded projectile while dragging.
+- (decision) SHOULD (second build): charge-up angry face 0.6s before a star fires (level 6+); neighbours glance at an explosion; cap visible non-neutral faces at 3; Hebrew star-voice toast on a near miss.
+- (decision) COULD (later): baby/elder looks by max HP; pairs that share flinch; protector star drifting in front of a scared one; bonus coins for kills during charge-up; theme moods; menu asteroids with faces.
+- (decision) WONT this time: saved personalities across levels, healer and queen archetypes, rhythm-synced firing, shields - each needs new rules or save fields.
+- (decision) Constraints carried: faces drawn procedurally in Canvas (offline-safe, no assets); moods are runtime-only so old saves are untouched; Hebrew for any new text; touch and mouse equal; bump CACHE in public/sw.js when it ships.
+- (insight) Synthesis: the near-miss happy squint (user idea), the charge-up tell, and the low-HP fear are one system wearing three hats - a tiny mood state per star that turns existing events (miss, hit, fire, low HP) into readable faces. Faces should first be cosmetic and earn mechanics only where they telegraph something the player can act on (fire timing). Three Rounds of Stupid quietly produced the best interaction: hits nudge neighbours, which makes splash weapons visibly satisfying. Plan: build MUST tier, playtest readability on a phone, then SHOULD.
