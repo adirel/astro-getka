@@ -11,9 +11,13 @@
   <img alt="Canvas 2D" src="https://img.shields.io/badge/Canvas-2D-ff6b8a?style=for-the-badge">
   <img alt="PWA" src="https://img.shields.io/badge/PWA-Offline_ready-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white">
   <img alt="Hebrew RTL" src="https://img.shields.io/badge/UI-Hebrew_RTL-20a889?style=for-the-badge">
+  <a href="https://github.com/adirel/astro-getka/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/adirel/astro-getka?style=for-the-badge&color=ffb347"></a>
+  <img alt="Free to play" src="https://img.shields.io/badge/Price-Free-2ecc71?style=for-the-badge">
 </p>
 
-**A mobile-first, installable browser game. No account, no backend — just you and the stars.**
+**A free, mobile-first, installable browser game. No account, no backend — just you and the stars.**
+
+**משחק חינמי בעברית לילדים ולכל המשפחה · עובד בנייד ובמחשב · אפשר להתקין ולשחק גם בלי אינטרנט**
 
 </div>
 
@@ -25,6 +29,8 @@ Pull back the slingshot and launch space objects at the stars before the 60-seco
 
 The interface is in Hebrew and laid out right-to-left. The game is built for touch screens, works on desktop too, and can be installed as a Progressive Web App.
 
+**בעברית:** אסטרו-גטקה הוא משחק רוגטקה בחלל. מותחים את הרוגטקה ומשגרים על הכוכבים אבנים, תרנגולים, אבטיחים, מקררים, מכוניות, ברווזי גומי, טילים, כפכפים וברקים. כל נשק נשמע אחרת ומתפוצץ אחרת, ולכל אחד יש כוח מיוחד. מפוצצים את כל הכוכבים לפני שנגמר הזמן, אוספים מטבעות, קונים ומשדרגים נשק, ונלחמים בבוסים, בכוכבי זהב ובמטר מטאורים. בחנוכה, בפורים ובל״ג בעומר מקבלים נשק חג מיוחד: סביבון, רעשן ומדורה.
+
 ## 🎮 How to play
 
 1. Choose a name and tap **קדימה!** (“Let’s go!”).
@@ -32,6 +38,7 @@ The interface is in Hebrew and laid out right-to-left. The game is built for tou
 3. Hit every star before time runs out. Each star has its own health bar.
 4. Spend your coins on permanent projectile unlocks, damage upgrades, and health potions.
 5. From level 6 onward, stars fire missiles at your slingshot. Shoot the missiles down—or take the hit.
+6. Some weapons have a special power you can trigger early: tap the sky while they're in flight.
 
 ### Level rules
 
@@ -53,24 +60,49 @@ Unlocked projectiles stay yours. Upgrade a projectile to increase its damage by 
 
 On impact, the projectile shatters and damages nearby stars. More expensive projectiles have a wider, stronger blast, and each upgrade increases both damage and blast radius. Splash damage falls with distance; a direct hit takes direct damage only.
 
-| Projectile | Damage | Price |
-| --- | ---: | ---: |
-| 🪨 Rock | 3 | Starter item |
-| 🐓 Chicken | 10 | 30 coins |
-| 🧊 Fridge | 20 | 150 coins |
-| 🚗 Car | 30 | 400 coins |
-| 🚀 Arrow missile | 100 | 1,500 coins |
-| 🛰️ Upgraded arrow | 150 | 3,000 coins |
-| 💥 Patriot missile | 200 | 5,000 coins |
-| 🩴 Flip-flop | 300 | 8,000 coins |
-| 🧪 Health potion | Restores health to 100 | 10 × current level |
+| Projectile | Damage | Price | Special power |
+| --- | ---: | ---: | --- |
+| 🪨 Rock | 3 | Starter item | Tap mid-flight to split into bouncing pebbles |
+| 🐓 Chicken | 10 | 30 coins | Lays an exploding egg (tap mid-flight to drop it early) |
+| 🍉 Watermelon | 8 | 60 coins | Sprays seeds; wet stars conduct lightning |
+| 🧊 Fridge | 20 | 150 coins | Freezes stars; hitting a frozen star shatters it for extra damage |
+| 🚗 Car | 30 | 400 coins | Leaves burning skid marks that set stars on fire |
+| 🦆 Rubber duck | 45 | 600 coins | Bounces from star to star |
+| 🚀 Arrow missile | 100 | 1,500 coins | Shockwave that pushes stars away |
+| 🛰️ Upgraded arrow | 150 | 3,000 coins | Splits into homing mini-rockets |
+| 💥 Patriot missile | 200 | 5,000 coins | Steers toward enemy missiles |
+| 🩴 Flip-flop | 300 | 8,000 coins | Stuns stars and flies back for a second hit |
+| ⚡ Lightning | 220 | 9,000 coins | Chains between stars, twice as far through wet stars |
+| 🧪 Health potion | Restores health to 100 | 10 × current level | — |
+
+### 🕎 Holiday weapons
+
+During the holiday week, a free holiday weapon joins your arsenal. It is never kept after the holiday.
+
+| Holiday | Weapon | Special power |
+| --- | --- | --- |
+| Hanukkah | 🌀 Dreidel | Lands on נ (freeze), ג (hit every star), ה (double blast) or ש (bonus coins) |
+| Purim | 📢 Gragger | Stuns every star on screen |
+| Lag BaOmer | 🔥 Bonfire | Sets stars on fire |
+
+### ☄️ Level events
+
+- **Meteor shower** (level 3+, sometimes): meteors rain down and damage stars for free.
+- **Boss star** (every 5th level): triple health and three armor plates that drop coins as they break.
+- **Golden star** (level 3+, sometimes): zigzags across the sky and pays a big bonus, but escapes after 8 seconds.
 
 ## ✨ Features
 
+- Every weapon has its own sound, trail, explosion shape, comic-style Hebrew sound word, and special power.
+- Bigger weapons hit harder on screen too: screen shake, a zoom punch, a brief freeze on impact, and slow motion on the final kill (all off when the device asks for reduced motion).
+- Synthesized sound effects with a mute button, plus vibration on supported phones.
+- Shop previews that show each weapon in action before you buy it.
+- Expressive stars with faces and moods: they blink, glance, get scared, protect each other, and react to near misses.
+- Combos, element interactions (freeze + shatter, wet + lightning, fire on the lava world), bosses, golden stars, and meteor showers.
 - Painted, procedurally generated worlds (nebula, lava, ice, candy) that change every three levels, with a glowing sun, ringed planets, and a cratered planet surface.
 - Interactive background: drifting rocky asteroids you can push, click, and smash, plus floating embers.
 - A cheerful astronaut next to a wooden slingshot who aims, cheers, sulks, and flinches as you play.
-- Fiery explosions with smoke, sparks, debris, screen shake, floating damage numbers, and coins that fly into the HUD.
+- Fiery explosions with smoke, sparks, debris, floating damage numbers, and coins that fly into the HUD.
 - Candy-style buttons and HUD badges using the rounded Varela Round font (bundled for offline play).
 - Canvas-based slingshot gameplay with touch and mouse input.
 - Hebrew RTL menus, player name entry, and animated podium for the top three scores.
@@ -82,7 +114,13 @@ On impact, the projectile shatters and damages nearby stars. More expensive proj
 
 ## 🏷️ Tags
 
-`space-game` · `browser-game` · `slingshot-game` · `typescript` · `vite` · `canvas-2d` · `pwa` · `offline-first` · `mobile-first` · `hebrew` · `rtl`
+`space-game` · `browser-game` · `html5-game` · `web-game` · `slingshot-game` · `arcade-game` · `casual-game` · `physics-game` · `kids-game` · `family-game` · `free-game` · `typescript` · `vite` · `canvas-2d` · `game-development` · `web-audio` · `pwa` · `progressive-web-app` · `offline-first` · `mobile-first` · `touch` · `no-dependencies` · `hebrew` · `rtl` · `israel` · `jewish-holidays` · `bmad-method`
+
+### 🔎 Search terms
+
+**English:** Hebrew space game, free slingshot game, browser game for kids, offline HTML5 game, installable PWA game, Angry Birds–style space shooter, Hanukkah game, Purim game, Lag BaOmer game.
+
+**עברית:** משחק חלל בעברית, משחק רוגטקה, משחקים לילדים בחינם, משחק אונליין בעברית, משחק בלי אינטרנט, משחק לנייד, משחק חנוכה, משחק פורים, משחק ל״ג בעומר, אסטרו גטקה, אסטרוגטקה.
 
 ## 🧰 Built with
 
