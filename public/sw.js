@@ -1,4 +1,4 @@
-const CACHE = "astro-getka-v9";
+const CACHE = "astro-getka-v10";
 // Relative to this script, so the cache works at a domain root or under a sub-path.
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./assets/app.js", "./assets/index.css"];
 

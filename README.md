@@ -48,9 +48,9 @@ The interface is in Hebrew and laid out right-to-left. The game is built for tou
 
 | Rule | Value |
 | --- | --- |
-| Stars per level | Randomly 5–10 |
-| Star health | Level × a random integer from 1 to 10 |
-| Time limit | 60 seconds |
+| Stars per level | Randomly 5–10 (bonus levels: one boss) |
+| Star health | Level × a random integer from 1 to 10 (bonus boss: level × 40 × (1 + 0.1 × tier), where tier is 0 at level 10, 1 at level 20, and so on) |
+| Time limit | 60 seconds (120 on bonus boss levels) |
 | Slingshot health | 100 |
 | Star kill reward | 10 points and 1 coin per point of the star's maximum health |
 | Clear-time bonus | Remaining seconds × 10 × level |
@@ -94,6 +94,12 @@ During the holiday week, a free holiday weapon joins your arsenal. It is never k
 - **Meteor shower** (level 3+, sometimes): meteors rain down and damage stars for free.
 - **Boss star** (every 5th level): triple health and three armor plates that drop coins as they break.
 - **Golden star** (level 3+, sometimes): zigzags across the sky and pays a big bonus, but escapes after 8 seconds.
+- **Bonus boss** (every 10th level): one giant cosmic boss — Saturn, the Sun, Jupiter, Mars, a black hole or a comet — fights back for 120 seconds. Shoot its small shots out of the air to send them back. When it charges a big attack, tap the astronaut (or the **קפוץ!** button) to jump, then tap again when the parry meter is in the green to strike it back; a perfect hit sends back more. Miss and the slingshot takes the hit. If time runs out, the boss flees and the run continues without a trophy.
+
+### 🏆 Trophy powers and daily gifts
+
+- Beating a bonus boss gives a trophy power charge (Saturn's ring, sun ray, Jupiter storm, Mars rain, black-hole bomb or atom bomb). Each power holds up to 3 charges; a win at the cap pays level × 20 coins instead. Tap a power button during any level to use it.
+- The first level you clear each day shows a gift box on the summary screen. Returning on consecutive days builds a 7-day streak calendar with growing gifts (coins, a full heal, a free upgrade, and more); missing two or more days restarts the streak. Day 7 always includes a power charge, and other days sometimes do; if every power is already at the cap, that charge becomes level × 20 coins.
 
 ## ✨ Features
 
@@ -112,6 +118,7 @@ During the holiday week, a free holiday weapon joins your arsenal. It is never k
 - Hebrew RTL menus, player name entry, and animated podium for the top three scores.
 - Level summaries, a projectile shop, permanent unlocks, damage upgrades, and health potions.
 - Missile attacks and player-controlled missile interception from level 6.
+- Bonus boss levels every 10 levels with a jump-and-parry timing meter, trophy power charges, and a daily gift with a 7-day streak calendar.
 - Local high scores and a single completed-level save, stored in the browser.
 - Installable PWA with cached game assets for offline play after the first successful load.
 - Original SVG app icon and emoji-style illustrated projectile icons.
@@ -165,7 +172,7 @@ Every push to `main` builds the game and publishes it to GitHub Pages at https:/
 
 ## 💾 Saves and scores
 
-Scores and the latest completed-level checkpoint are kept in the current browser profile. They are **not synced between devices** and are cleared if that browser's site data is removed. Saving is available after completing a level; the main menu's **טעינה** button resumes the saved checkpoint.
+Scores and the latest completed-level checkpoint are kept in the current browser profile. They are **not synced between devices** and are cleared if that browser's site data is removed. Saving is available after completing a level; the main menu's **טעינה** button resumes the saved checkpoint. Trophy power charges and the daily-gift streak are stored separately and carry over between runs.
 
 ## 🤖 Developing with BMad
 

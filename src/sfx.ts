@@ -335,6 +335,39 @@ export function play(name: SoundName, options: PlayOptions = {}): void {
       case "toggle":
         tone(880 * p, 880 * p, 0.07, { vol: 0.12 * v });
         break;
+      case "jump":
+        tone(300 * p, 900 * p, 0.18, { type: "triangle", vol: 0.25 * v });
+        noise(0.15, "highpass", 1200, 3000, { vol: 0.12 * v });
+        break;
+      case "parry":
+        tone(1400 * p, 1350 * p, 0.35, { type: "square", vol: 0.1 * v });
+        noise(0.12, "bandpass", 3000 * p, 2200, { vol: 0.4 * v, q: 2 });
+        tone(200 * p, 90, 0.2, { type: "triangle", vol: 0.4 * v });
+        break;
+      case "perfect":
+        [0, 0.07, 0.14, 0.21, 0.3].forEach((delay, i) => tone(SCALE[Math.min(9, 2 + i * 2)] * p, SCALE[Math.min(9, 2 + i * 2)] * p, 0.2, { type: "square", vol: 0.08 * v, delay }));
+        noise(0.12, "bandpass", 3200 * p, 2400, { vol: 0.45 * v, q: 2 });
+        break;
+      case "bossIntro":
+        tone(110 * p, 55 * p, 1.2, { type: "sawtooth", vibrato: [5, 4], vol: 0.12 * v });
+        tone(165 * p, 82 * p, 1.2, { type: "triangle", vol: 0.2 * v, delay: 0.15 });
+        boom(0.7 * p, 0.4, 0.5 * v);
+        break;
+      case "bossThrow":
+        noise(0.18, "bandpass", 500 * p, 1400 * p, { vol: 0.2 * v, q: 1.5 });
+        break;
+      case "bossBig":
+        tone(90 * p, 300 * p, 0.6, { type: "sawtooth", vibrato: [18, 20], vol: 0.12 * v });
+        noise(0.7, "bandpass", 300 * p, 1800 * p, { vol: 0.3 * v, q: 1.2 });
+        break;
+      case "gift":
+        noise(0.2, "bandpass", 1800 * p, 900, { vol: 0.3 * v });
+        [0.1, 0.18, 0.26, 0.34].forEach((delay, i) => tone(SCALE[i * 2 + 1] * p, SCALE[i * 2 + 1] * p, 0.25, { type: "triangle", vol: 0.15 * v, delay }));
+        break;
+      case "power":
+        tone(220 * p, 880 * p, 0.4, { type: "sawtooth", vol: 0.1 * v });
+        boom(0.9 * p, 0.25, 0.7 * v);
+        break;
     }
   } catch (error) {
     console.error(`Could not play sound ${name}`, error);

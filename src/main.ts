@@ -7,6 +7,9 @@ import { Effects, flyCoins } from "./effects";
 import { blinkLength, drawFace, moodPriority, themeIdleFor, visibleMoods } from "./faces";
 import type { FaceLook, Persona, StarMood, ThemeIdle } from "./faces";
 import { Astronaut, drawSlingshot } from "./hero";
+import { BOSSES, POWERS, POWER_IDS, ROSTER, drawBigAttack, drawPlanet } from "./bosses";
+import type { BigLook, BossId, PowerId } from "./bosses";
+import { GIFT_DAYS, addCharge, giftDayIndex, giftHasPower, grantDailyGift, loadMeta, localDate, planGift, randomOpenPower, saveMeta } from "./gifts";
 import { activeHoliday } from "./holidays";
 import type { HolidayId } from "./holidays";
 import { closePreview, openPreview } from "./preview";
@@ -78,6 +81,8 @@ interface Star {
   plates: number;
   golden: boolean;
   goldenTimer: number;
+  /** Set only on a bonus-level boss planet. */
+  cosmic: BossId | null;
 }
 
 /** "main" is the fired weapon; the rest are children from specials and never spawn children. */
@@ -120,6 +125,46 @@ interface Missile {
   vx: number;
   vy: number;
   radius: number;
+  /** Emoji of a boss's small shot; null for an ordinary star missile. */
+  look: string | null;
+  /** A deflected boss shot flying back at the boss. */
+  returning: boolean;
+}
+
+interface BossFight {
+  id: BossId;
+  tier: number;
+  rank: number;
+  star: Star;
+  smallTimer: number;
+  bigTimer: number;
+  /** Seconds left of the glow before a big attack launches; 0 when not telegraphing. */
+  telegraph: number;
+  /** Lowers the parry threshold after failed parries; reset on success. */
+  assist: number;
+  intro: number;
+  fled: boolean;
+}
+
+interface BigAttack {
+  look: BigLook;
+  x: number;
+  y: number;
+  fromX: number;
+  fromY: number;
+  age: number;
+  travel: number;
+  /** Set once parried; the attack then flies back to the boss. */
+  returnRatio: number;
+}
+
+interface Trophy {
+  power: PowerId;
+  coins: number;
+}
+
+interface GiftResult {
+  text: string;
 }
 
 interface Track {
@@ -204,6 +249,17 @@ let slowmo = 0;
 let zoom = 0;
 let nextShot = 0;
 let holiday: HolidayId | null = null;
+let meta = loadMeta();
+let bossFight: BossFight | null = null;
+let bigAttack: BigAttack | null = null;
+/** Seconds since the astronaut jumped for a parry; null when not jumping. */
+let jumpTime: number | null = null;
+let jumpHeight = 0;
+let jumpButton: HTMLButtonElement | null = null;
+let lastTrophy: Trophy | null = null;
+let giftResult: GiftResult | null = null;
+/** The slingshot rest point of the last drawn frame. */
+let frameAnchor = { x: 0, y: 0 };
 const shotKills = new Map<number, number>();
 const shotsLanded = new Set<number>();
 /** Shot id for event damage (meteors, burns from no shot) that never counts for combos or accuracy. */
@@ -265,6 +321,7 @@ function go(next: Screen): void {
   gameCanvas = null;
   gameContext = null;
   gameCanvasBox = null;
+  jumpButton = null;
   if (next === "menu") renderMenu();
   if (next === "about") renderAbout();
   if (next === "scores") renderScores();
@@ -382,43 +439,99 @@ function makeStar(x: number, y: number, hp: number, persona: Persona): Star {
     plates: 0,
     golden: false,
     goldenTimer: 0,
+    cosmic: null,
+  };
+}
+
+function bossShotDamage(): number {
+  return 3 + Math.floor(Math.random() * 6);
+}
+
+function bigAttackInterval(tier: number): number {
+  return Math.max(6, 9 - 0.5 * tier);
+}
+
+function smallShotInterval(tier: number): number {
+  return Math.max(1.0, 2.2 - 0.15 * tier);
+}
+
+function stageLimit(): number {
+  return bossFight ? 120 : 60;
+}
+
+/** Builds the single boss planet of a bonus level (every 10th level). */
+function startBossFight(): void {
+  const index = level / 10 - 1;
+  const id = ROSTER[index % ROSTER.length];
+  const tier = index;
+  const boss = makeStar(0.5, 0.2, Math.round(level * 40 * (1 + 0.1 * tier)), "elder");
+  boss.cosmic = id;
+  boss.radius = 46;
+  // depthScale(0.345) is about 1, so the planet draws at its true radius.
+  boss.depth = 0.345;
+  boss.drift = (Math.random() < 0.5 ? -1 : 1) * 0.02;
+  boss.color = BOSSES[id].body[1];
+  stars = [boss];
+  bossFight = {
+    id,
+    tier,
+    rank: Math.floor(index / ROSTER.length),
+    star: boss,
+    smallTimer: smallShotInterval(tier),
+    bigTimer: bigAttackInterval(tier),
+    telegraph: 0,
+    assist: 0,
+    intro: 2.6,
+    fled: false,
   };
 }
 
 function startLevel(): void {
-  const count = 5 + Math.floor(Math.random() * 6);
-  stars = Array.from({ length: count }, (_, index): Star => {
-    const roll = 1 + Math.floor(Math.random() * 10);
-    const y = 0.12 + Math.random() * 0.36;
-    const persona: Persona = roll <= 3 ? "baby" : roll >= 8 ? "elder" : "normal";
-    return makeStar(0.1 + ((index + 0.5) / count) * 0.8, y, level * roll, persona);
-  });
-  if (count >= 6) {
-    const first = Math.floor(Math.random() * (count - 1));
-    stars[first].partner = stars[first + 1];
-    stars[first + 1].partner = stars[first];
-  }
   const announcements: string[] = [];
-  if (level % 5 === 0) {
-    const boss = stars[Math.floor(Math.random() * count)];
-    boss.boss = true;
-    boss.hp = boss.maxHp = boss.maxHp * 3;
-    boss.radius *= 1.6;
-    boss.plates = 3;
-    announcements.push("כוכב בוס! שברו לו את השריון 🛡️");
+  bossFight = null;
+  bigAttack = null;
+  jumpTime = null;
+  jumpHeight = 0;
+  lastTrophy = null;
+  giftResult = null;
+  if (level % 10 === 0) {
+    startBossFight();
+    const boss = BOSSES[bossFight!.id];
+    announcements.push(`שלב בונוס! ${boss.name} ${boss.verbs.arrives} ${boss.emoji}`);
+  } else {
+    const count = 5 + Math.floor(Math.random() * 6);
+    stars = Array.from({ length: count }, (_, index): Star => {
+      const roll = 1 + Math.floor(Math.random() * 10);
+      const y = 0.12 + Math.random() * 0.36;
+      const persona: Persona = roll <= 3 ? "baby" : roll >= 8 ? "elder" : "normal";
+      return makeStar(0.1 + ((index + 0.5) / count) * 0.8, y, level * roll, persona);
+    });
+    if (count >= 6) {
+      const first = Math.floor(Math.random() * (count - 1));
+      stars[first].partner = stars[first + 1];
+      stars[first + 1].partner = stars[first];
+    }
+    if (level % 5 === 0) {
+      const boss = stars[Math.floor(Math.random() * count)];
+      boss.boss = true;
+      boss.hp = boss.maxHp = boss.maxHp * 3;
+      boss.radius *= 1.6;
+      boss.plates = 3;
+      announcements.push("כוכב בוס! שברו לו את השריון 🛡️");
+    }
+    if (level >= 3 && Math.random() < 0.25) {
+      const golden = makeStar(0.5, 0.16, level * 2, "normal");
+      golden.golden = true;
+      golden.goldenTimer = 8;
+      golden.radius = 13;
+      golden.color = "#ffd34d";
+      golden.drift = (Math.random() < 0.5 ? -1 : 1) * 0.3;
+      golden.depth = 0.85;
+      stars.push(golden);
+      announcements.push("כוכב זהב! תפסו אותו מהר ✨");
+    }
   }
-  if (level >= 3 && Math.random() < 0.25) {
-    const golden = makeStar(0.5, 0.16, level * 2, "normal");
-    golden.golden = true;
-    golden.goldenTimer = 8;
-    golden.radius = 13;
-    golden.color = "#ffd34d";
-    golden.drift = (Math.random() < 0.5 ? -1 : 1) * 0.3;
-    golden.depth = 0.85;
-    stars.push(golden);
-    announcements.push("כוכב זהב! תפסו אותו מהר ✨");
-  }
-  meteorStartAt = level >= 3 && Math.random() < 0.2 ? 15 + Math.random() * 20 : -1;
+  meteorStartAt = !bossFight && level >= 3 && Math.random() < 0.2 ? 15 + Math.random() * 20 : -1;
   meteorTime = 0;
   meteors = [];
   tracks = [];
@@ -444,6 +557,7 @@ function startLevel(): void {
   lastMissileAt = performance.now();
   go("game");
   if (announcements.length) showToast(announcements.join(" · "));
+  if (bossFight) play("bossIntro");
 }
 
 function loadSavedGame(): void {
@@ -473,7 +587,7 @@ function hudValues(): Record<string, string> {
     level: String(level),
     score: score.toLocaleString("he-IL"),
     coins: coins.toLocaleString("he-IL"),
-    time: `${Math.max(0, Math.ceil(60 - stageElapsed))}`,
+    time: `${Math.max(0, Math.ceil(stageLimit() - stageElapsed))}`,
     health: String(health),
   };
 }
@@ -496,15 +610,20 @@ function renderGameScreen(): void {
         <div class="hud-item hud-time"><span class="hud-icon">⏱️</span><small>זמן</small><strong data-hud="time">${values.time}</strong></div>
         <div class="hud-item hud-health"><span class="hud-icon">❤️</span><small>חיים</small><strong data-hud="health">${values.health}</strong></div>
       </div>
-      <div class="game-canvas-wrap"><canvas id="game-canvas" aria-label="משחק רוגטקת חלל"></canvas></div>
-      <div class="weapon-bar">${barWeapons.map((weapon) => {
+      <div class="game-canvas-wrap"><canvas id="game-canvas" aria-label="משחק רוגטקת חלל"></canvas>${bossFight ? `<button class="jump-btn" data-action="jump" aria-label="קפיצה ומכה"></button>` : ""}</div>
+      <div class="weapon-bar">${POWER_IDS.filter((id) => (meta.charges[id] ?? 0) > 0).map((id) => {
+        const power = POWERS[id];
+        return `<button class="weapon power" data-power="${id}" style="--power:${power.color}"><span class="emoji">${power.emoji}</span>${power.name}<br>×${meta.charges[id]}</button>`;
+      }).join("")}${barWeapons.map((weapon) => {
         const selected = weapon.id === activeWeapon;
         const unlocked = canUse(weapon.id);
         const { direct: damage } = impactStats(weapon, upgrades[weapon.id] ?? 0);
         return `<button class="weapon ${selected ? "active" : ""} ${unlocked ? "" : "locked"} ${weapon.holiday ? "holiday" : ""}" data-weapon="${weapon.id}" ${unlocked ? "" : "disabled"}><span class="emoji">${weapon.emoji}</span>${weapon.name}<br>${unlocked ? `💥 ${damage}${weapon.holiday ? " · חג" : ""}` : "🔒"}</button>`;
       }).join("")}</div>
       <div class="game-footer">
-        <p class="hint">מותחים את האבן לאחור ומשחררים כדי לשגר · נגיעה בשמיים מפעילה כוח מיוחד · כוכבים: ${alive}</p>
+        <p class="hint">${bossFight
+          ? "מגיעה מתקפה גדולה? הקישו על האסטרונאוט או על ״קפוץ!״, ואז הקישו שוב כשהמד בירוק למעלה"
+          : `מותחים את האבן לאחור ומשחררים כדי לשגר · נגיעה בשמיים מפעילה כוח מיוחד · כוכבים: ${alive}`}</p>
         <button class="mute-btn" data-action="mute" aria-pressed="${isMuted()}">${muteLabel()}</button>
       </div>
     </div>
@@ -512,6 +631,11 @@ function renderGameScreen(): void {
   gameCanvas = document.querySelector<HTMLCanvasElement>("#game-canvas");
   gameContext = gameCanvas?.getContext("2d") ?? null;
   gameCanvasBox = document.querySelector<HTMLElement>(".game-canvas-wrap");
+  jumpButton = document.querySelector<HTMLButtonElement>(".jump-btn");
+  jumpButton?.addEventListener("pointerdown", (event) => {
+    event.preventDefault();
+    jumpOrStrike();
+  });
   if (gameCanvas && gameCanvasBox) {
     gameCanvas.addEventListener("pointerdown", onPointerDown);
     gameCanvas.addEventListener("pointermove", onPointerMove);
@@ -544,9 +668,111 @@ function slingAnchor(): { x: number; y: number } {
   return { x: width / 2, y: height * 0.79 };
 }
 
+function groundTopFor(anchorY: number, height: number): number {
+  return Math.round(Math.min(anchorY + 66, height - 40));
+}
+
+function heroXFor(anchorX: number, width: number): number {
+  return anchorX - Math.min(96, width * 0.22);
+}
+
+/** The astronaut's feet, raised while he jumps. */
+function heroFeet(): { x: number; y: number } {
+  const { width, height } = resizeGameCanvas();
+  const anchor = { x: width / 2, y: height * 0.79 };
+  return { x: heroXFor(anchor.x, width), y: groundTopFor(anchor.y, height) + 16 - jumpHeight };
+}
+
+function attackIncoming(): boolean {
+  return Boolean(bigAttack && !bigAttack.returnRatio && !clearing && currentScreen === "game");
+}
+
+function parryThreshold(): number {
+  if (!bossFight) return 0.9;
+  return Math.max(0.78, Math.min(0.94, 0.9 + 0.01 * bossFight.tier) - bossFight.assist);
+}
+
+/** Triangle wave 0..1..0 that starts at the bottom when the astronaut jumps. */
+function meterValue(): number {
+  if (jumpTime === null || !bossFight) return 0;
+  const period = Math.max(0.7, 1.4 / (1 + 0.12 * bossFight.tier));
+  const phase = (jumpTime / period) % 1;
+  return phase < 0.5 ? phase * 2 : 2 - phase * 2;
+}
+
+function startJump(): void {
+  jumpTime = 0;
+  slingshotDrag = null;
+  play("jump");
+  vibrate(10);
+}
+
+function jumpOrStrike(): void {
+  if (!attackIncoming()) return;
+  if (jumpTime === null) startJump();
+  else strike();
+}
+
+function hurtPlayer(damage: number, x: number, y: number, message: string): void {
+  health = Math.max(0, health - damage);
+  damageTaken = true;
+  effects.explosion(x, y, 36);
+  effects.text(frameAnchor.x, frameAnchor.y - 34, `-${damage} ❤`, "#ff789c", 18);
+  effects.addShake(8);
+  astronaut.feel("hurt", 0.9);
+  renderHud();
+  showToast(message);
+}
+
+/** A missed or unanswered big attack: it hits, and the next parry gets a little easier. */
+function bigAttackHits(): void {
+  if (!bossFight || !bigAttack) return;
+  const damage = 10 + 2 * bossFight.tier;
+  bossFight.assist += 0.04;
+  const { x, y } = bigAttack;
+  bigAttack = null;
+  jumpTime = null;
+  hurtPlayer(damage, x, y, `אאוץ'! המתקפה פגעה, ${damage} חיים`);
+}
+
+function strike(): void {
+  if (!bossFight || !bigAttack) return;
+  const value = meterValue();
+  jumpTime = null;
+  if (value < parryThreshold()) {
+    effects.text(bigAttack.x, bigAttack.y - 34, "פספוס!", "#ff9cb8", 22);
+    bigAttackHits();
+    return;
+  }
+  const perfect = value >= 0.98;
+  bigAttack.returnRatio = perfect ? 0.36 : 0.12;
+  bigAttack.fromX = bigAttack.x;
+  bigAttack.fromY = bigAttack.y;
+  bigAttack.age = 0;
+  bossFight.assist = 0;
+  astronaut.feel("cheer", 1.1);
+  play(perfect ? "perfect" : "parry");
+  vibrate(perfect ? 40 : 20);
+  effects.sparks(bigAttack.x, bigAttack.y, perfect ? 26 : 14, perfect ? "#ffd35c" : "#9fe8ff", 260);
+  effects.text(bigAttack.x, bigAttack.y - 40, perfect ? "מושלם!" : "הדיפה!", perfect ? "#ffd35c" : "#9fe8ff", perfect ? 30 : 22);
+  if (perfect) effects.addShake(6);
+}
+
 function onPointerDown(event: PointerEvent): void {
   if (!gameCanvas || clearing) return;
   const point = pointerPosition(event);
+  if (attackIncoming()) {
+    // While jumping, a tap anywhere strikes; otherwise only the astronaut starts a jump.
+    if (jumpTime !== null) {
+      strike();
+      return;
+    }
+    const feet = heroFeet();
+    if (Math.abs(point.x - feet.x) < 40 && point.y > feet.y - 100 && point.y < feet.y + 16) {
+      startJump();
+      return;
+    }
+  }
   const anchor = slingAnchor();
   if (point.y > anchor.y - 44 && point.y < anchor.y + 120) {
     slingshotDrag = point;
@@ -969,11 +1195,12 @@ function ignite(star: Star, source: Projectile): void {
 }
 
 /** Applies damage with element combos, boss plates, kill rewards, kill notes and combo callouts. */
-function hurtStar(star: Star, amount: number, shot: number, tally: Tally, position: { x: number; y: number }, direct = false): void {
+function hurtStar(star: Star, amount: number, shot: number, tally: Tally, position: { x: number; y: number }, direct = false, fixed = false): void {
   if (!star.alive) return;
   let damage = Math.max(1, Math.round(amount));
   const top = position.y - star.radius * depthScale(star.depth) - 16;
-  if (star.frozen > 0) {
+  // Share-of-max-HP hits (powers, parries, returned shots) stay exact, so they skip the frozen bonus.
+  if (star.frozen > 0 && !fixed) {
     damage = Math.round(damage * 1.5);
     star.frozen = 0;
     play("shatter");
@@ -1034,6 +1261,32 @@ function settleTally(tally: Tally): void {
   const message = `${tally.destroyed === 1 ? "כוכב התפוצץ!" : `${tally.destroyed} כוכבים התפוצצו!`} +${tally.earned * 10} נק׳ · +${tally.earned} מטבעות`;
   if (tally.goldenBonus) showToast(`כוכב זהב! +${tally.goldenBonus} מטבעות בונוס · ${message}`);
   else showToast(tally.chargeBonus ? `עצרת אותו בזמן! +${tally.chargeBonus} מטבעות בונוס · ${message}` : message);
+}
+
+function firePower(id: PowerId): void {
+  const charges = meta.charges[id] ?? 0;
+  if (currentScreen !== "game" || clearing || charges <= 0) return;
+  const { width, height } = resizeGameCanvas();
+  const power = POWERS[id];
+  if (charges > 1) meta.charges[id] = charges - 1;
+  else delete meta.charges[id];
+  saveMeta(meta);
+  const tally = newTally();
+  for (const star of stars) {
+    if (!star.alive) continue;
+    const position = starPosition(star, width, height);
+    // Bosses always take a fixed share so a trophy never one-shots them.
+    const damage = star.cosmic ? star.maxHp * 0.2 : star.maxHp * power.ratio;
+    effects.explosion(position.x, position.y, star.radius * 1.8, power.color);
+    hurtStar(star, damage, EVENT_SHOT, tally, position, true, true);
+  }
+  effects.ring(width / 2, height * 0.35, width * 0.7, power.color, 0.8, 8);
+  effects.text(width / 2, height * 0.3, `${power.emoji} ${power.word}`, power.color, 34);
+  play("power");
+  play(power.sound);
+  juice(4);
+  settleTally(tally);
+  renderGameScreen();
 }
 
 function chainLightning(projectile: Projectile, directTarget: Star | undefined, tally: Tally, width: number, height: number): void {
@@ -1330,8 +1583,9 @@ function drawGame(dt: number): void {
   if (!clearing) stageElapsed += dt;
   const now = performance.now();
   const anchor = { x: width / 2, y: height * 0.79 };
+  frameAnchor = anchor;
   const theme = themeForLevel(level);
-  const groundTop = Math.round(Math.min(anchor.y + 66, height - 40));
+  const groundTop = groundTopFor(anchor.y, height);
 
   ctx.clearRect(0, 0, width, height);
   ctx.drawImage(gameBackdrop(width, height, pixelRatio(), groundTop, theme), 0, 0, width, height);
@@ -1351,7 +1605,7 @@ function drawGame(dt: number): void {
 
   const idle = themeIdleFor(theme.name);
   if (chargingStar && (!chargingStar.alive || chargingStar.frozen > 0 || chargingStar.stunned > 0)) chargingStar = null;
-  if (level >= 6 && !clearing && !chargingStar && now - lastMissileAt > MISSILE_INTERVAL - CHARGE_TIME * 1000) {
+  if (!bossFight && level >= 6 && !clearing && !chargingStar && now - lastMissileAt > MISSILE_INTERVAL - CHARGE_TIME * 1000) {
     // Frozen, stunned and golden stars never fire; another star is picked instead.
     const candidates = stars.filter((star) => star.alive && !star.golden && star.frozen <= 0 && star.stunned <= 0);
     if (candidates.length) {
@@ -1366,7 +1620,7 @@ function drawGame(dt: number): void {
       const dx = anchor.x - sx;
       const dy = anchor.y - sy;
       const length = Math.hypot(dx, dy) || 1;
-      missiles.push({ x: sx, y: sy, vx: (dx / length) * 125, vy: (dy / length) * 125, radius: 7 });
+      missiles.push({ x: sx, y: sy, vx: (dx / length) * 125, vy: (dy / length) * 125, radius: 7, look: null, returning: false });
       lastMissileAt = now;
       chargingStar = null;
     }
@@ -1436,8 +1690,9 @@ function drawGame(dt: number): void {
     const decay = Math.exp(-dt * 8);
     star.nudgeX *= decay;
     star.nudgeY *= decay;
-    if (star.x < 0.08) star.drift = Math.abs(star.drift);
-    if (star.x > 0.92) star.drift = -Math.abs(star.drift);
+    const edge = star.cosmic ? 0.2 : 0.08;
+    if (star.x < edge) star.drift = Math.abs(star.drift);
+    if (star.x > 1 - edge) star.drift = -Math.abs(star.drift);
     star.x = Math.max(0.04, Math.min(0.96, star.x));
     star.y = Math.max(0.06, Math.min(0.6, star.y));
     const { x, y } = starPosition(star, width, height);
@@ -1502,7 +1757,9 @@ function drawGame(dt: number): void {
       ctx.drawImage(glowSprite("#ffd34d"), x - glow, y - glow, glow * 2, glow * 2);
       ctx.restore();
     }
-    drawStar(ctx, x + offsetX, y + offsetY, radius, star.color, star.phase, squash);
+    const telegraph = star.cosmic && bossFight ? (bossFight.telegraph > 0 ? 1 - bossFight.telegraph : 0) : 0;
+    if (star.cosmic) drawPlanet(ctx, star.cosmic, x + offsetX, y + offsetY, radius * squash, star.phase, telegraph > 0 ? 0.6 + Math.sin(now / 70) * 0.4 : star.flash * 0.6);
+    else drawStar(ctx, x + offsetX, y + offsetY, radius, star.color, star.phase, squash);
     if (star.boss) {
       ctx.save();
       ctx.lineCap = "round";
@@ -1530,7 +1787,7 @@ function drawGame(dt: number): void {
       gazeX,
       gazeY,
       sweat: star.sweat,
-      charge: star === chargingStar ? 1 - chargeTimer / CHARGE_TIME : 0,
+      charge: star === chargingStar ? 1 - chargeTimer / CHARGE_TIME : telegraph,
       simple: radius < 13,
     });
     ctx.restore();
@@ -1546,7 +1803,7 @@ function drawGame(dt: number): void {
       }
       ctx.restore();
     }
-    drawStarBadge(ctx, star, x, y, scale);
+    if (!star.cosmic) drawStarBadge(ctx, star, x, y, scale);
   });
 
   tracks = tracks.filter((track) => {
@@ -1610,6 +1867,7 @@ function drawGame(dt: number): void {
       let nearest: Missile | null = null;
       let best = 90;
       for (const missile of missiles) {
+        if (missile.returning) continue;
         const distance = Math.hypot(missile.x - projectile.x, missile.y - projectile.y);
         if (distance < best) {
           best = distance;
@@ -1619,6 +1877,18 @@ function drawGame(dt: number): void {
       if (nearest) steer(projectile, nearest.x, nearest.y, Math.hypot(projectile.vx, projectile.vy), dt * 7);
     }
     if (projectile.returning) steer(projectile, anchor.x, anchor.y, 520, dt * 4);
+    const pullingBoss = bossFight && BOSSES[bossFight.id].pull > 0 && bossFight.star.alive ? bossFight.star : null;
+    if (pullingBoss && projectile.kind === "main") {
+      const center = starPosition(pullingBoss, width, height);
+      const dx = center.x - projectile.x;
+      const dy = center.y - projectile.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      if (distance < 220) {
+        const pull = BOSSES[bossFight!.id].pull * dt;
+        projectile.vx += (dx / distance) * pull;
+        projectile.vy += (dy / distance) * pull;
+      }
+    }
     projectile.vy += projectile.gravity * dt;
     projectile.x += projectile.vx * dt;
     projectile.y += projectile.vy * dt;
@@ -1692,10 +1962,16 @@ function drawGame(dt: number): void {
       return Math.hypot(projectile.x - x, projectile.y - y) < star.radius * depthScale(star.depth) + hitRadius;
     });
     const intercepted = directTarget ? -1 : missiles.findIndex((missile) =>
-      Math.hypot(projectile.x - missile.x, projectile.y - missile.y) < hitRadius + missile.radius + 4,
+      !missile.returning && Math.hypot(projectile.x - missile.x, projectile.y - missile.y) < hitRadius + missile.radius + 4,
     );
     const hit = Boolean(directTarget) || intercepted !== -1;
-    if (intercepted !== -1) {
+    if (intercepted !== -1 && missiles[intercepted].look && bossFight?.star.alive) {
+      // A boss's small shot is knocked back at the boss instead of destroyed.
+      const missile = missiles[intercepted];
+      missile.returning = true;
+      play("parry", { pitch: 1.3, volume: 0.6 });
+      effects.text(missile.x, missile.y - 20, "בחזרה!", "#9fe8ff", 20);
+    } else if (intercepted !== -1) {
       const [missile] = missiles.splice(intercepted, 1);
       play("intercept");
       effects.text(missile.x, missile.y - 20, "יירוט!", "#9fe8ff", 22);
@@ -1770,6 +2046,8 @@ function drawGame(dt: number): void {
     slingshotDrag = null;
     projectiles = [];
     missiles = [];
+    bigAttack = null;
+    jumpTime = null;
     meteors = [];
     tracks = [];
     meteorTime = 0;
@@ -1785,16 +2063,37 @@ function drawGame(dt: number): void {
 
   for (let i = missiles.length - 1; i >= 0; i -= 1) {
     const missile = missiles[i];
+    const boss = bossFight?.star;
+    if (missile.returning) {
+      if (!boss?.alive) {
+        missiles.splice(i, 1);
+        continue;
+      }
+      const target = starPosition(boss, width, height);
+      const dx = target.x - missile.x;
+      const dy = target.y - missile.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      missile.vx = (dx / distance) * 420;
+      missile.vy = (dy / distance) * 420;
+    }
     missile.x += missile.vx * dt;
     missile.y += missile.vy * dt;
     const missileScale = depthScale(depthAtY(missile.y, height));
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const glow = 16 * missileScale;
-    ctx.drawImage(glowSprite("#ff704f"), missile.x - glow, missile.y - glow, glow * 2, glow * 2);
+    ctx.drawImage(glowSprite(missile.returning ? "#7af2d1" : "#ff704f"), missile.x - glow, missile.y - glow, glow * 2, glow * 2);
     ctx.restore();
     ctx.save();
     ctx.translate(missile.x, missile.y);
+    if (missile.look) {
+      ctx.rotate(now / 160);
+      ctx.font = `${Math.round(20 * missileScale)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(missile.look, 0, 0);
+      ctx.restore();
+    } else {
     ctx.rotate(Math.atan2(missile.vy, missile.vx));
     ctx.scale(missileScale, missileScale);
     ctx.fillStyle = "#ff704f";
@@ -1812,21 +2111,38 @@ function drawGame(dt: number): void {
     ctx.lineTo(-14 - Math.random() * 7, 0);
     ctx.stroke();
     ctx.restore();
-    if (Math.hypot(missile.x - anchor.x, missile.y - anchor.y) < missile.radius + 13) {
+    }
+    if (missile.returning && boss) {
+      const position = starPosition(boss, width, height);
+      if (Math.hypot(missile.x - position.x, missile.y - position.y) < boss.radius * depthScale(boss.depth) + missile.radius) {
+        missiles.splice(i, 1);
+        const tally = newTally();
+        effects.explosion(missile.x, missile.y, 28);
+        play("crumble", { pitch: 0.8 });
+        hurtStar(boss, boss.maxHp * 0.04, EVENT_SHOT, tally, position, true, true);
+        settleTally(tally);
+      }
+    } else if (Math.hypot(missile.x - anchor.x, missile.y - anchor.y) < missile.radius + 13) {
       missiles.splice(i, 1);
-      const damage = 1 + Math.floor(Math.random() * 10);
-      health = Math.max(0, health - damage);
-      damageTaken = true;
-      effects.explosion(missile.x, missile.y, 36);
-      effects.text(anchor.x, anchor.y - 34, `-${damage} ❤`, "#ff789c", 18);
-      effects.addShake(8);
-      astronaut.feel("hurt", 0.9);
-      renderHud();
-      showToast(`פגיעה! הרוגטקה איבדה ${damage} חיים`);
+      const damage = missile.look ? bossShotDamage() : 1 + Math.floor(Math.random() * 10);
+      hurtPlayer(damage, missile.x, missile.y, `פגיעה! הרוגטקה איבדה ${damage} חיים`);
     }
   }
 
-  const heroX = anchor.x - Math.min(96, width * 0.22);
+  if (bossFight && !clearing) updateBossFight(dt, width, height, anchor);
+  if (bigAttack) {
+    const scale = depthScale(depthAtY(bigAttack.y, height));
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const glow = 40 * scale;
+    ctx.drawImage(glowSprite(bigAttack.returnRatio ? "#7af2d1" : "#ff5a3c"), bigAttack.x - glow, bigAttack.y - glow, glow * 2, glow * 2);
+    ctx.restore();
+    drawBigAttack(ctx, bigAttack.look, bigAttack.x, bigAttack.y, 22 * scale, now / 1000);
+  }
+
+  const heroX = heroXFor(anchor.x, width);
+  jumpHeight += ((jumpTime !== null ? 38 : 0) - jumpHeight) * Math.min(1, (dt || 0.016) * 14);
+  if (jumpTime !== null) jumpTime += dt;
   let lookX = anchor.x;
   let lookY = 0;
   if (slingshotDrag) {
@@ -1837,7 +2153,20 @@ function drawGame(dt: number): void {
     if (target) ({ x: lookX, y: lookY } = starPosition(target, width, height));
   }
   astronaut.update(dt);
-  astronaut.draw(ctx, heroX, groundTop + 16, Boolean(slingshotDrag), lookX, lookY);
+  const feetY = groundTop + 16 - jumpHeight;
+  if (attackIncoming() && jumpTime === null) {
+    // Pulsing ring marks the astronaut as the parry tap target.
+    ctx.save();
+    ctx.strokeStyle = "#7af2d1";
+    ctx.globalAlpha = 0.5 + Math.sin(now / 110) * 0.35;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(heroX, feetY - 42, 30 + Math.sin(now / 110) * 3, 50, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+  }
+  astronaut.draw(ctx, heroX, feetY, Boolean(slingshotDrag), bigAttack ? bigAttack.x : lookX, bigAttack ? bigAttack.y : lookY);
+  if (jumpTime !== null) drawParryMeter(ctx, heroX - 40, feetY - 6);
   drawSlingshot(ctx, anchor.x, anchor.y, slingshotDrag, getWeapon(activeWeapon).emoji, CANVAS_FONT);
   bursts = bursts.filter((burst) => {
     burst.age += dt;
@@ -1848,6 +2177,9 @@ function drawGame(dt: number): void {
   effects.update(dt);
   effects.draw(ctx, CANVAS_FONT);
   ctx.restore();
+  if (bossFight) drawBossOverlay(ctx, width);
+  jumpButton?.classList.toggle("active", attackIncoming());
+  jumpButton?.classList.toggle("striking", jumpTime !== null);
 
   if (clearing) {
     if (!bursts.length && !effects.busy && slowmo <= 0) finishLevel("clear");
@@ -1857,7 +2189,167 @@ function drawGame(dt: number): void {
     finishLevel("destroyed");
     return;
   }
-  if (stageElapsed >= 60) finishLevel("timeout");
+  if (stageElapsed >= stageLimit()) {
+    if (bossFight) bossFlees(width, height);
+    else finishLevel("timeout");
+  }
+}
+
+/** The 120 s bonus timer ran out: the boss escapes, the level still advances, no trophy. */
+function bossFlees(width: number, height: number): void {
+  // A boss killed on the last frame counts as a win, not a flee.
+  if (!bossFight || bossFight.fled || !bossFight.star.alive) return;
+  bossFight.fled = true;
+  const boss = bossFight.star;
+  boss.alive = false;
+  const position = starPosition(boss, width, height);
+  effects.sparks(position.x, position.y, 30, BOSSES[bossFight.id].body[0], 260);
+  showToast("הבוס ברח! 💨");
+}
+
+function updateBossFight(dt: number, width: number, height: number, anchor: { x: number; y: number }): void {
+  const fight = bossFight!;
+  const boss = fight.star;
+  fight.intro = Math.max(0, fight.intro - dt);
+  if (!boss.alive) return;
+  const origin = starPosition(boss, width, height);
+  fight.smallTimer -= dt;
+  if (fight.smallTimer <= 0) {
+    fight.smallTimer = smallShotInterval(fight.tier);
+    const speed = 125 * (1 + 0.08 * fight.tier);
+    const spread = (Math.random() - 0.5) * 0.25;
+    const angle = Math.atan2(anchor.y - origin.y, anchor.x - origin.x) + spread;
+    missiles.push({ x: origin.x, y: origin.y + boss.radius * 0.6, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, radius: 9, look: BOSSES[fight.id].small, returning: false });
+    play("bossThrow");
+  }
+  if (bigAttack) {
+    bigAttack.age += dt;
+    if (bigAttack.returnRatio) {
+      const p = Math.min(1, bigAttack.age / 0.45);
+      bigAttack.x = bigAttack.fromX + (origin.x - bigAttack.fromX) * p;
+      bigAttack.y = bigAttack.fromY + (origin.y - bigAttack.fromY) * p;
+      if (p >= 1) {
+        const ratio = bigAttack.returnRatio;
+        bigAttack = null;
+        const tally = newTally();
+        effects.explosion(origin.x, origin.y, boss.radius * 1.4, "#ffd35c");
+        play(ratio > 0.2 ? "doubleBoom" : "boom");
+        juice(ratio > 0.2 ? 4 : 3);
+        hurtStar(boss, boss.maxHp * ratio, EVENT_SHOT, tally, origin, true, true);
+        settleTally(tally);
+      }
+      return;
+    }
+    const p = Math.min(1, bigAttack.age / bigAttack.travel);
+    bigAttack.x = bigAttack.fromX + (anchor.x - bigAttack.fromX) * p;
+    bigAttack.y = bigAttack.fromY + (anchor.y - bigAttack.fromY) * p;
+    if (p >= 1) bigAttackHits();
+    return;
+  }
+  if (fight.telegraph > 0) {
+    fight.telegraph -= dt;
+    setMood(boss, "charging", 0.2);
+    if (fight.telegraph <= 0) {
+      fight.telegraph = 0;
+      bigAttack = {
+        look: BOSSES[fight.id].big,
+        x: origin.x,
+        y: origin.y,
+        fromX: origin.x,
+        fromY: origin.y,
+        age: 0,
+        travel: Math.max(1.8, 3 - 0.2 * fight.tier),
+        returnRatio: 0,
+      };
+      play("bossBig");
+    }
+    return;
+  }
+  fight.bigTimer -= dt;
+  if (fight.bigTimer <= 0) {
+    fight.bigTimer = bigAttackInterval(fight.tier);
+    fight.telegraph = 1;
+    showToast(`${BOSSES[fight.id].name} ${BOSSES[fight.id].verbs.prepares} מתקפה גדולה! ⚠️`);
+  }
+}
+
+function drawParryMeter(ctx: CanvasRenderingContext2D, x: number, bottom: number): void {
+  const height = 96;
+  const width = 16;
+  const top = bottom - height;
+  const threshold = parryThreshold();
+  const value = meterValue();
+  ctx.save();
+  ctx.fillStyle = "#0d0a1fd0";
+  ctx.strokeStyle = "#ffffffcc";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(x - width / 2, top, width, height, 7);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = "#3fd6a4";
+  ctx.fillRect(x - width / 2 + 2, top + 2, width - 4, (1 - threshold) * (height - 4));
+  ctx.fillStyle = "#ffd35c";
+  ctx.fillRect(x - width / 2 + 2, top + 2, width - 4, 0.02 * (height - 4));
+  const markerY = bottom - 2 - value * (height - 4);
+  ctx.fillStyle = value >= threshold ? "#b8ffe6" : "#ff789c";
+  ctx.beginPath();
+  ctx.moveTo(x - width / 2 - 8, markerY - 6);
+  ctx.lineTo(x - width / 2 - 1, markerY);
+  ctx.lineTo(x - width / 2 - 8, markerY + 6);
+  ctx.fill();
+  ctx.fillRect(x - width / 2, markerY - 2, width, 4);
+  ctx.restore();
+}
+
+/** Full-width boss HP bar with its Hebrew name, plus the bonus-level intro banner. */
+function drawBossOverlay(ctx: CanvasRenderingContext2D, width: number): void {
+  const fight = bossFight!;
+  const boss = fight.star;
+  const bossInfo = BOSSES[fight.id];
+  const ratio = Math.max(0, boss.hp / boss.maxHp);
+  const barX = 12;
+  const barY = 12;
+  const barWidth = width - 24;
+  ctx.save();
+  ctx.fillStyle = "#0d0a1fcc";
+  ctx.beginPath();
+  ctx.roundRect(barX - 2, barY - 2, barWidth + 4, 22, 10);
+  ctx.fill();
+  if (ratio > 0) {
+    const fill = ctx.createLinearGradient(barX, 0, barX + barWidth, 0);
+    fill.addColorStop(0, "#ff4f7f");
+    fill.addColorStop(1, "#ffd35c");
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.roundRect(barX + barWidth * (1 - ratio), barY, barWidth * ratio, 18, 8);
+    ctx.fill();
+  }
+  ctx.font = `14px ${CANVAS_FONT}`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 3;
+  ctx.strokeStyle = "#140c24";
+  ctx.direction = "rtl";
+  const label = `${bossInfo.emoji} ${bossInfo.name}${fight.rank ? ` ${"⭐".repeat(fight.rank)}` : ""} · ${boss.hp} ❤`;
+  ctx.strokeText(label, width / 2, barY + 9);
+  ctx.fillStyle = "#ffffff";
+  ctx.fillText(label, width / 2, barY + 9);
+  if (fight.intro > 0) {
+    const alpha = Math.min(1, fight.intro / 0.5, (2.6 - fight.intro) / 0.3 + 0.001);
+    ctx.globalAlpha = Math.max(0, alpha);
+    ctx.font = `30px ${CANVAS_FONT}`;
+    ctx.lineWidth = 6;
+    ctx.strokeText("שלב בונוס!", width / 2, 78);
+    ctx.fillStyle = "#ffd35c";
+    ctx.fillText("שלב בונוס!", width / 2, 78);
+    ctx.font = `22px ${CANVAS_FONT}`;
+    ctx.strokeText(`${bossInfo.name} ${bossInfo.emoji}`, width / 2, 112);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(`${bossInfo.name} ${bossInfo.emoji}`, width / 2, 112);
+  }
+  ctx.restore();
 }
 
 function renderHud(): void {
@@ -1872,14 +2364,22 @@ function finishLevel(result: RunResult): void {
   if (currentScreen !== "game") return;
   stageResult = result;
   if (result === "clear") {
-    const timeLeft = Math.max(0, Math.floor(60 - stageElapsed));
+    const timeLeft = Math.max(0, Math.floor(stageLimit() - stageElapsed));
     const accuracy = shotsFired ? accuracyHits / shotsFired : 0;
     score += timeLeft * 10 * level;
     score += Math.floor(accuracy * 50 * level);
     if (!damageTaken) score += level * 100;
+    if (bossFight && !bossFight.fled) {
+      const power = BOSSES[bossFight.id].power;
+      // At the charge cap a win pays coins instead.
+      const bonus = addCharge(meta, power) ? 0 : level * 20;
+      coins += bonus;
+      lastTrophy = { power, coins: bonus };
+    }
+    grantDailyGift(meta, localDate());
+    saveMeta(meta);
     level += 1;
-    const save: SavedGame = { name: playerName, level, score, coins, health, owned, upgrades, activeWeapon };
-    localStorage.setItem(STORAGE.save, JSON.stringify(save));
+    persistRun();
   } else {
     const entries = readJson<ScoreEntry[]>(STORAGE.scores, []);
     entries.push({ name: playerName, score, level, date: Date.now() });
@@ -1894,11 +2394,78 @@ function upgradeCost(id: WeaponId): number {
   return 100 * (count + 1) * (count + 1);
 }
 
+/** Writes the run checkpoint (the level after the last clear) with the current wallet and arsenal. */
+function persistRun(): void {
+  const save: SavedGame = { name: playerName, level, score, coins, health, owned, upgrades, activeWeapon };
+  localStorage.setItem(STORAGE.save, JSON.stringify(save));
+}
+
+function trophyHtml(): string {
+  if (!lastTrophy) return "";
+  const power = POWERS[lastTrophy.power];
+  const detail = lastTrophy.coins
+    ? `המלאי מלא, אז קיבלתם ${lastTrophy.coins} מטבעות במקום 🪙`
+    : `קיבלתם ${power.emoji} ${power.name} · יש לכם ${meta.charges[lastTrophy.power] ?? 0}`;
+  return `<div class="trophy-win">🏆 ${detail}</div>`;
+}
+
+function giftHtml(): string {
+  if (!meta.giftReady && !giftResult) return "";
+  const today = giftDayIndex(meta.giftStreak);
+  const calendar = GIFT_DAYS.map((day, index) => {
+    const number = index + 1;
+    const state = number < today || (number === today && giftResult) ? "done" : number === today ? "today" : "";
+    return `<div class="gift-day ${state}"><small>יום ${number}</small><span>${number < today || (number === today && giftResult) ? "✅" : day.emoji}</span><small>${day.label}</small></div>`;
+  }).join("");
+  const top = giftResult
+    ? `<div class="gift-reward">🎉 ${escapeHtml(giftResult.text)}</div>`
+    : `<button class="gift-box" data-action="gift" aria-label="פתיחת המתנה היומית">🎁</button><div class="gift-call">מתנה יומית! הקישו לפתיחה</div>`;
+  return `<div class="gift">${top}<div class="gift-streak">🔥 רצף: ${meta.giftStreak} ${meta.giftStreak === 1 ? "יום" : "ימים"}</div><div class="gift-calendar">${calendar}</div></div>`;
+}
+
+function openGift(): void {
+  if (!meta.giftReady || stageResult !== "clear" || currentScreen !== "summary") return;
+  const day = giftDayIndex(meta.giftStreak);
+  const clearedLevel = level - 1;
+  const plan = planGift(day, clearedLevel, health);
+  const parts: string[] = [];
+  if (plan.kind === "coins") {
+    coins += plan.coins;
+    parts.push(`${plan.coins} מטבעות 🪙`);
+  } else if (plan.kind === "heal") {
+    health = 100;
+    parts.push("חיים מלאים ❤️");
+  } else {
+    // Holiday weapons are never upgraded; the rock gets the gift instead.
+    const id: WeaponId = isShopWeapon(activeWeapon) ? activeWeapon : "rock";
+    upgrades[id] = (upgrades[id] ?? 0) + 1;
+    parts.push(`שדרוג חינם ל${getWeapon(id).name} ⬆️`);
+  }
+  if (giftHasPower(day)) {
+    const power = randomOpenPower(meta);
+    if (power && addCharge(meta, power)) parts.push(`${POWERS[power].emoji} ${POWERS[power].name}`);
+    else {
+      const bonus = clearedLevel * 20;
+      coins += bonus;
+      parts.push(`${bonus} מטבעות בונוס 🪙`);
+    }
+  }
+  meta.giftReady = false;
+  saveMeta(meta);
+  persistRun();
+  giftResult = { text: parts.join(" + ") };
+  play("gift");
+  vibrate(30);
+  renderSummary();
+  showToast(`🎁 קיבלתם: ${giftResult.text}`);
+}
+
 function renderSummary(): void {
   const cleared = stageResult === "clear";
   const completedLevel = cleared ? level - 1 : level;
-  const elapsed = Math.min(60, Math.floor(stageElapsed));
-  const resultTitle = cleared ? "איזה יופי! שלב הושלם 🎉" : stageResult === "timeout" ? "הזמן נגמר! ⏱️" : "הרוגטקה נשברה 💥";
+  const elapsed = Math.min(stageLimit(), Math.floor(stageElapsed));
+  const bossTitle = bossFight ? (bossFight.fled ? "הבוס ברח! 💨 ממשיכים הלאה" : `ניצחתם את ${BOSSES[bossFight.id].name}! 🏆`) : "";
+  const resultTitle = cleared ? bossTitle || "איזה יופי! שלב הושלם 🎉" : stageResult === "timeout" ? "הזמן נגמר! ⏱️" : "הרוגטקה נשברה 💥";
   const shop = WEAPONS.map((weapon) => {
     const unlocked = owned.includes(weapon.id);
     const upgradeCount = upgrades[weapon.id] ?? 0;
@@ -1914,6 +2481,7 @@ function renderSummary(): void {
     <div class="panel">
       <div class="summary-title">${resultTitle}</div>
       <p class="copy">אסטרונאוט ${escapeHtml(playerName)} · שלב ${completedLevel} · ${elapsed} שניות</p>
+      ${cleared ? trophyHtml() + giftHtml() : ""}
       <div class="summary-grid">
         <div class="summary-stat">ניקוד<strong>${score.toLocaleString("he-IL")}</strong></div>
         <div class="summary-stat">ארנק<strong>🪙 ${coins.toLocaleString("he-IL")}</strong></div>
@@ -1992,6 +2560,12 @@ screen.addEventListener("click", (event) => {
   const target = event.target as HTMLElement;
   const actionButton = target.closest<HTMLButtonElement>("[data-action]");
   const weaponButton = target.closest<HTMLButtonElement>("[data-weapon]");
+  const powerButton = target.closest<HTMLButtonElement>("[data-power]");
+  if (powerButton) {
+    const id = powerButton.dataset.power;
+    if (POWER_IDS.includes(id as PowerId)) firePower(id as PowerId);
+    return;
+  }
   if (weaponButton && canUse(weaponButton.dataset.weapon as WeaponId)) {
     activeWeapon = weaponButton.dataset.weapon as WeaponId;
     renderGameScreen();
@@ -2019,6 +2593,9 @@ screen.addEventListener("click", (event) => {
     if (!isMuted()) play("toggle");
   }
   else if (action === "save") saveProgress();
+  // Pointer presses are handled on pointerdown for timing; a click with detail 0 is a keyboard press.
+  else if (action === "jump" && (event as MouseEvent).detail === 0) jumpOrStrike();
+  else if (action === "gift") openGift();
   else if (action === "install" && installPrompt) {
     void installPrompt.prompt().then(() => installPrompt?.userChoice).then((choice) => {
       if (choice?.outcome === "accepted") showToast("המשחק הותקן בהצלחה!");

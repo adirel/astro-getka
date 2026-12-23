@@ -24,7 +24,8 @@ export type SoundName =
   | "plop" | "splat" | "squeak" | "squeakPop" | "zap" | "thunder" | "spin" | "ding"
   | "rattle" | "rattleBlast" | "crackle" | "fireWhoosh"
   | "creak" | "kill" | "combo" | "shatter" | "intercept" | "plate" | "coin" | "meteor"
-  | "golden" | "clear" | "miss" | "toggle";
+  | "golden" | "clear" | "miss" | "toggle"
+  | "jump" | "parry" | "perfect" | "bossIntro" | "bossThrow" | "bossBig" | "gift" | "power";
 export type TrailKind = "dust" | "feathers" | "frost" | "exhaust" | "smoke" | "sparkle" | "rainbow" | "seeds" | "bubbles" | "electric" | "embers" | "confetti";
 export type BurstShape = "ring" | "starburst" | "cross" | "spiral";
 export type DebrisShape = "pebble" | "feather" | "cube" | "bolt" | "seed";

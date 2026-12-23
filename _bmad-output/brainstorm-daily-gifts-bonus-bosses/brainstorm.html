@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אסטרו-גטקה · יומן סיעור מוחות: מתנות יומיות ובוסי בונוס</title>
+<style>
+:root{
+  --bg:#070a1f; --bg2:#120b33; --ink:#eef1ff; --dim:#a9b0d8;
+  --gold:#ffd25a; --pink:#ff5fa2; --cyan:#4fe3ff; --lime:#8dff6a; --orange:#ff9a3c; --violet:#a98bff; --red:#ff4d5e;
+  --user:#ffd25a; --coach:#4fe3ff;
+  --panel:rgba(20,24,64,.72); --line:rgba(150,170,255,.22);
+  --r:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;color:var(--ink);background:radial-gradient(1200px 800px at 80% -10%,#2b1a6b 0%,transparent 60%),radial-gradient(900px 700px at 0% 40%,#0c3b5e 0%,transparent 55%),linear-gradient(180deg,var(--bg),var(--bg2) 60%,#05061a);
+  font-family:"Segoe UI","Arial Hebrew","Noto Sans Hebrew",Arial,"Helvetica Neue",sans-serif;line-height:1.55;overflow-x:hidden;min-height:100vh}
+#sky{position:fixed;inset:0;z-index:0;pointer-events:none}
+main{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:0 18px 80px}
+h1,h2,h3{margin:0;line-height:1.15}
+.en{direction:ltr;unicode-bidi:isolate;font-family:Consolas,"Courier New",monospace;font-size:.92em;color:#c9f3ff}
+a{color:var(--cyan)}
+/* nav */
+nav.map{position:sticky;top:0;z-index:20;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:10px 8px;background:linear-gradient(180deg,rgba(7,10,31,.92),rgba(7,10,31,.6));backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+nav.map a{display:flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);font-weight:700;font-size:.9rem;padding:6px 12px;border-radius:999px;border:2px solid var(--line);background:rgba(255,255,255,.04);transition:transform .15s,border-color .15s}
+nav.map a:hover{transform:translateY(-2px);border-color:var(--gold)}
+nav.map a b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#1a1240;font-size:.75rem}
+/* hero */
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;padding:56px 0 30px}
+.hero h1{font-size:clamp(2.4rem,6vw,4.4rem);font-weight:900;letter-spacing:-1px;background:linear-gradient(90deg,var(--gold),var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,95,162,.35))}
+.hero .sub{font-size:1.25rem;color:var(--dim);margin:10px 0 18px}
+.hero .goal{background:var(--panel);border:2px dashed var(--line);border-radius:var(--r);padding:14px 18px}
+.hero .goal small{color:var(--dim)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{font-size:.82rem;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid var(--line)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px}
+.who{display:inline-flex;align-items:center;gap:6px;font-weight:800;font-size:.78rem;padding:3px 10px 3px 8px;border-radius:999px;white-space:nowrap}
+.who.u{background:var(--user);color:#2a1a00;box-shadow:0 0 14px rgba(255,210,90,.55)}
+.who.c{background:rgba(79,227,255,.15);color:var(--cyan);border:1px solid rgba(79,227,255,.5)}
+.who.s{background:linear-gradient(90deg,var(--user),var(--cyan));color:#1a1240}
+.hero-art{position:relative;aspect-ratio:1/1;max-width:420px;justify-self:center;width:100%}
+.hero-art svg{width:100%;height:100%;overflow:visible}
+.float{animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.spin{transform-origin:center;animation:spin 14s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* sections */
+section.zone{margin:70px 0 0;position:relative}
+.zone-head{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.lvl{flex:none;display:grid;place-items:center;width:74px;height:74px;border-radius:22px;font-weight:900;font-size:.72rem;text-align:center;line-height:1.05;color:#1a1240;background:var(--gold);box-shadow:0 8px 0 #b8861a,0 0 30px rgba(255,210,90,.4);transform:rotate(-6deg)}
+.lvl big{display:block;font-size:1.9rem}
+.zone-head h2{font-size:clamp(1.7rem,3.6vw,2.6rem);font-weight:900}
+.zone-head p{margin:4px 0 0;color:var(--dim);max-width:640px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+/* kickoff launchpad */
+.launch{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.pad{position:relative;padding:18px 16px 16px;border-radius:20px;background:linear-gradient(160deg,rgba(255,210,90,.16),rgba(255,95,162,.08));border:2px solid rgba(255,210,90,.55)}
+.pad .ico{font-size:2rem}
+.pad p{margin:8px 0 10px;font-weight:600}
+/* what-if timeline */
+.log{position:relative;padding-right:34px}
+.log:before{content:"";position:absolute;right:13px;top:4px;bottom:4px;width:4px;border-radius:4px;background:linear-gradient(var(--gold),var(--pink) 60%,var(--cyan))}
+.ev{position:relative;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:rgba(255,255,255,.045);border:1px solid var(--line)}
+.ev:before{content:"";position:absolute;right:-29px;top:16px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--gold)}
+.ev.user{border-color:rgba(255,210,90,.55);background:linear-gradient(270deg,rgba(255,210,90,.14),rgba(255,210,90,.02))}
+.ev.coach:before{border-color:var(--cyan)}
+.ev.meta{background:transparent;border-style:dashed;color:var(--dim);font-size:.92rem}
+.ev.meta:before{border-color:var(--violet)}
+.ev .top{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:4px}
+.ev .tag{font-size:.72rem;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.spark{border:2px solid var(--pink)!important;background:linear-gradient(270deg,rgba(255,95,162,.18),transparent)!important}
+.spark:before{border-color:var(--pink)!important;box-shadow:0 0 14px var(--pink)}
+.warp{margin:26px 0;padding:22px;border-radius:24px;text-align:center;position:relative;overflow:hidden;border:2px solid var(--violet);background:repeating-linear-gradient(90deg,rgba(169,139,255,.08) 0 2px,transparent 2px 22px),radial-gradient(circle at 50% 50%,rgba(169,139,255,.35),transparent 70%)}
+.warp h3{font-size:1.5rem;margin:6px 0}
+.warp .arrow{font-size:1.1rem;font-weight:900;display:flex;justify-content:center;gap:10px;align-items:center;flex-wrap:wrap}
+.warp .arrow span{padding:6px 14px;border-radius:999px}
+.warp q{display:block;font-size:1.25rem;font-weight:800;color:var(--gold);margin:10px 0 4px}
+/* parry arena */
+.arena-wrap{display:grid;grid-template-columns:1fr 120px;gap:16px;align-items:stretch}
+.arena{position:relative;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 30% 20%,#2a1e6b,#0a0c26 70%);border:2px solid var(--line);touch-action:manipulation}
+.arena canvas{display:block;width:100%;height:auto;cursor:pointer}
+.arena .msg{position:absolute;inset:auto 0 12px 0;text-align:center;font-weight:900;font-size:1.4rem;pointer-events:none;text-shadow:0 2px 10px #000}
+.bosshp{position:absolute;top:0;left:0;right:0;padding:8px 12px;background:rgba(0,0,0,.35)}
+.bosshp .bar{height:12px;border-radius:8px;background:#2b1630;overflow:hidden;border:1px solid rgba(255,255,255,.2)}
+.bosshp .bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--red),var(--orange));transition:width .3s}
+.bosshp .row{display:flex;justify-content:space-between;font-size:.85rem;font-weight:800;margin-bottom:4px}
+.meter{position:relative;border-radius:20px;background:#0b0e2a;border:2px solid var(--line);overflow:hidden;min-height:300px;cursor:pointer}
+.meter .zone{position:absolute;left:0;right:0;top:0;background:linear-gradient(180deg,rgba(141,255,106,.55),rgba(141,255,106,.25));border-bottom:2px dashed var(--lime);transition:height .3s}
+.meter .perfect{position:absolute;left:0;right:0;top:0;height:2%;background:repeating-linear-gradient(45deg,var(--gold) 0 6px,#fff3 6px 12px)}
+.meter .needle{position:absolute;left:8px;right:8px;height:8px;border-radius:6px;background:#fff;box-shadow:0 0 14px #fff,0 0 28px var(--cyan);transform:translateY(50%)}
+.meter .ticks{position:absolute;inset:0;pointer-events:none}
+.meter .ticks span{position:absolute;right:4px;font-size:.68rem;color:var(--dim);transform:translateY(-50%)}
+.meter .pct{position:absolute;bottom:8px;left:0;right:0;text-align:center;font-weight:900;font-size:1.2rem}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.btn{font:inherit;font-weight:900;border:0;border-radius:16px;padding:10px 18px;cursor:pointer;color:#1a1240;background:var(--gold);box-shadow:0 5px 0 #b8861a;transition:transform .08s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #b8861a}
+.btn.big{font-size:1.5rem;padding:14px 30px;background:var(--lime);box-shadow:0 6px 0 #4ea836}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.4);border:1px solid var(--line)}
+.btn[aria-pressed="true"]{background:var(--cyan);box-shadow:0 5px 0 #2190a8}
+.btn:disabled{opacity:.4;cursor:default}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-weight:800;font-size:.95rem}
+.stats span{background:rgba(255,255,255,.06);padding:4px 10px;border-radius:10px}
+.note{font-size:.82rem;color:var(--dim);margin-top:10px}
+.shake{animation:shake .35s}
+@keyframes shake{20%{transform:translate(6px,-3px)}40%{transform:translate(-6px,3px)}60%{transform:translate(4px,2px)}80%{transform:translate(-3px,-2px)}}
+/* power ladder */
+.ladder{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;counter-reset:rung}
+.rung{position:relative;padding:14px 14px 12px;border-radius:16px;background:linear-gradient(135deg,rgba(255,77,94,calc(var(--k)*.05)),rgba(255,255,255,.03));border:1px solid rgba(255,120,120,calc(.15 + var(--k)*.07))}
+.rung .n{font-weight:900;font-size:1.6rem;color:var(--orange)}
+.rung .pw{height:6px;border-radius:4px;background:#ffffff14;margin:6px 0 8px}
+.rung .pw i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--red));width:calc(var(--k)*11.1%)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.05);border:1px solid var(--line)}
+.card .top{margin-bottom:6px}
+.bubble{position:relative;display:inline-block;background:#fff;color:#1a1240;font-weight:900;border-radius:16px;padding:6px 12px;margin-top:6px}
+.bubble:after{content:"";position:absolute;bottom:-8px;right:18px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+/* first principles: planet core */
+.core-wrap{display:grid;grid-template-columns:380px 1fr;gap:22px;align-items:start}
+.core{position:relative;aspect-ratio:1/1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffefa8 0 9%,#ff9a3c 10% 26%,#c4402f 27% 45%,#5b2a7a 46% 66%,#25306e 67% 100%);box-shadow:inset 0 0 60px rgba(0,0,0,.6),0 0 60px rgba(255,154,60,.25)}
+.core .lab{position:absolute;width:42%;font-size:.78rem;font-weight:800;text-align:center;background:rgba(7,10,31,.78);border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.core .mid{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:900;color:#3a1200;font-size:.8rem;text-align:center}
+.strata{display:grid;gap:14px}
+.stratum h3{font-size:1.15rem;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.stratum ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.stratum li{padding:9px 12px;border-radius:12px;background:rgba(255,255,255,.045);border-right:4px solid var(--orange)}
+.stratum.boss li{border-right-color:var(--pink)}
+/* roster */
+.roster{display:flex;gap:8px;align-items:flex-end;justify-content:space-between;overflow-x:auto;padding:30px 6px 10px;position:relative}
+.roster:before{content:"";position:absolute;left:0;right:0;bottom:62px;height:3px;background:repeating-linear-gradient(90deg,var(--dim) 0 8px,transparent 8px 16px);opacity:.4}
+.planet{flex:1 0 120px;text-align:center;cursor:pointer;position:relative;padding:6px;border-radius:18px;border:2px solid transparent;transition:transform .2s,border-color .2s;background:none;color:inherit;font:inherit}
+.planet:hover,.planet.on{transform:translateY(-8px);border-color:var(--gold)}
+.planet svg{width:100%;max-width:120px;height:110px;overflow:visible}
+.planet .lv{display:inline-block;margin-top:4px;font-weight:900;background:var(--gold);color:#1a1240;border-radius:10px;padding:2px 10px}
+.planet .nm{font-weight:900;margin-top:4px}
+.planet .pj{font-size:.8rem;color:var(--dim)}
+.dossier{margin-top:12px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+table.tpl{width:100%;border-collapse:collapse;font-size:.88rem}
+table.tpl th,table.tpl td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+table.tpl th{color:var(--gold);font-weight:800}
+table.tpl td.q{color:#6b74a8}
+/* gift calendar */
+.gift-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.day{aspect-ratio:3/4;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-weight:800;font-size:.8rem;background:rgba(255,255,255,.05);border:2px solid var(--line);position:relative;text-align:center;padding:4px}
+.day .e{font-size:1.7rem}
+.day.known{border-color:var(--gold);background:linear-gradient(180deg,rgba(255,210,90,.2),rgba(255,210,90,.04))}
+.day.lit{box-shadow:0 0 0 3px var(--lime),0 0 20px rgba(141,255,106,.5)}
+.day small{font-weight:600;color:var(--dim);font-size:.68rem}
+.fire{display:flex;align-items:flex-end;gap:14px;margin-top:14px}
+.fire svg{width:130px;height:120px;flex:none}
+.box{display:grid;place-items:center;text-align:center;gap:8px}
+.giftbox{font-size:5rem;cursor:pointer;user-select:none;background:none;border:0;padding:0;line-height:1;filter:drop-shadow(0 10px 20px rgba(255,95,162,.5))}
+.giftbox.wiggle{animation:wig .5s ease-in-out infinite}
+@keyframes wig{25%{transform:rotate(-10deg) scale(1.05)}75%{transform:rotate(10deg) scale(1.05)}}
+.burst{min-height:3.2em;font-weight:800}
+.ufo{display:inline-block;animation:ufo 4s ease-in-out infinite}
+@keyframes ufo{50%{transform:translate(-14px,-8px) rotate(-6deg)}}
+.code{direction:ltr;text-align:left;font-family:Consolas,"Courier New",monospace;font-size:.82rem;background:#05071a;border:1px solid var(--line);border-radius:12px;padding:12px;color:#c9f3ff;white-space:pre-wrap;margin:0}
+.code .k{color:var(--pink)} .code .s{color:var(--lime)} .code .c{color:#6b74a8}
+/* metaphor orbits */
+.metas{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:16px}
+.meta{position:relative;padding:18px;border-radius:22px;background:rgba(255,255,255,.04);border:1px solid var(--line);overflow:hidden}
+.meta .eq{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:10px}
+.meta .eq .orb{width:70px;height:70px;border-radius:50%;display:grid;place-items:center;font-size:2rem;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.35),rgba(255,255,255,.05));border:2px solid var(--line)}
+.meta .eq .is{font-weight:900;font-size:1.1rem;color:var(--gold);padding:2px 10px;border-radius:999px;border:2px dashed var(--gold)}
+.meta h3{text-align:center;font-size:1.05rem;margin-bottom:8px}
+.meta ul{margin:6px 0 0;padding-right:18px;font-size:.92rem}
+.meta li{margin-bottom:4px}
+.meta .ring{position:absolute;inset:-40px;border:1px dashed rgba(255,255,255,.07);border-radius:50%;pointer-events:none}
+/* chaos */
+.chaos-bar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.flip{perspective:900px;min-height:190px;cursor:pointer;background:none;border:0;padding:0;font:inherit;color:inherit;text-align:right}
+.flip .in{position:relative;width:100%;height:100%;min-height:190px;transition:transform .6s;transform-style:preserve-3d}
+.flip.open .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.flip .f{background:repeating-linear-gradient(-45deg,rgba(255,77,94,.16) 0 12px,rgba(255,77,94,.06) 12px 24px);border:2px solid var(--red)}
+.flip .b{background:linear-gradient(160deg,rgba(141,255,106,.18),rgba(79,227,255,.08));border:2px solid var(--lime);transform:rotateY(180deg)}
+.flip .lab{font-size:.75rem;font-weight:900;letter-spacing:.5px}
+.flip .f .lab{color:var(--red)} .flip .b .lab{color:var(--lime)}
+.flip .t{font-weight:700;font-size:.95rem}
+.flip .no{margin-top:auto;font-size:.72rem;color:var(--dim)}
+/* convergence */
+.climax{margin-top:90px;padding:40px 0 0;position:relative}
+.climax:before{content:"";position:absolute;inset:0 -40px auto -40px;height:420px;background:radial-gradient(ellipse at 50% 0,rgba(255,210,90,.25),transparent 65%);pointer-events:none}
+.climax .zone-head .lvl{background:var(--pink);box-shadow:0 8px 0 #a3305f,0 0 40px rgba(255,95,162,.6)}
+.galaxy{position:relative;height:520px;border-radius:50%;margin:10px auto 0;max-width:820px}
+.galaxy .sunc{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:150px;height:150px;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;color:#3a1200;background:radial-gradient(circle,#fff6c9,#ffd25a 50%,#ff9a3c);box-shadow:0 0 80px rgba(255,210,90,.7);font-size:.95rem;padding:10px;z-index:2}
+.galaxy .orbit{position:absolute;left:50%;top:50%;border:1px dashed rgba(255,255,255,.14);border-radius:50%;transform:translate(-50%,-50%)}
+.cl{position:absolute;width:150px;transform:translate(-50%,-50%);text-align:center;z-index:3}
+.cl .p{width:62px;height:62px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;font-size:1.6rem;font-weight:900;color:#1a1240;box-shadow:0 0 24px currentColor}
+.cl b{display:block;font-size:.85rem;background:rgba(7,10,31,.8);border-radius:10px;padding:3px 6px}
+.moscow{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-top:30px}
+.bay{border-radius:24px;padding:18px;position:relative}
+.bay h3{display:flex;align-items:center;gap:10px;font-size:1.35rem;margin-bottom:12px}
+.bay h3 .k{font-family:Consolas,monospace;font-size:.8rem;padding:2px 8px;border-radius:8px;direction:ltr}
+.bay ol,.bay ul{margin:0;padding-right:22px}
+.bay li{margin-bottom:9px}
+.must{grid-row:span 3;background:linear-gradient(160deg,rgba(255,77,94,.22),rgba(255,154,60,.08));border:3px solid var(--red)}
+.must .k{background:var(--red);color:#fff}
+.should{background:linear-gradient(160deg,rgba(255,210,90,.2),rgba(255,210,90,.04));border:2px solid var(--gold)}
+.should .k{background:var(--gold);color:#1a1240}
+.could{background:linear-gradient(160deg,rgba(79,227,255,.18),rgba(79,227,255,.03));border:2px solid var(--cyan)}
+.could .k{background:var(--cyan);color:#1a1240}
+.wont{background:rgba(255,255,255,.03);border:2px dashed #6b74a8;color:#c3c8e8}
+.wont .k{background:#6b74a8;color:#fff}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid var(--line);font-weight:700;font-size:.9rem}
+.wont .pill{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+.insights{margin-top:50px;display:grid;gap:18px}
+.ins{position:relative;padding:24px 26px 24px 26px;border-radius:26px;background:linear-gradient(120deg,rgba(255,210,90,.16),rgba(255,95,162,.12) 50%,rgba(79,227,255,.12));border:2px solid rgba(255,210,90,.5);font-size:1.12rem;font-weight:700;box-shadow:0 0 50px rgba(255,210,90,.12)}
+.ins .st{position:absolute;top:-18px;right:22px;font-size:2rem;filter:drop-shadow(0 0 10px var(--gold))}
+.ins:first-child{font-size:1.35rem;border-width:3px;padding:32px 30px}
+footer{margin-top:70px;text-align:center;color:var(--dim);font-size:.85rem}
+@media (max-width:860px){
+  .hero,.core-wrap,.gift-grid,.dossier,.moscow{grid-template-columns:1fr}
+  .launch{grid-template-columns:1fr 1fr}
+  .must{grid-row:auto}
+  .arena-wrap{grid-template-columns:1fr 84px}
+  .galaxy{height:auto;border-radius:0;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .galaxy .sunc,.galaxy .cl{position:static;transform:none;width:auto}
+  .galaxy .sunc{grid-column:1/-1;width:150px;margin:0 auto}
+  .galaxy .orbit{display:none}
+  .cal{grid-template-columns:repeat(4,1fr)}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+
+<nav class="map" aria-label="מפת השלבים">
+  <a href="#kickoff"><b>0</b>שיגור</a>
+  <a href="#whatif"><b>1</b>מה אם</a>
+  <a href="#first"><b>2</b>עקרונות יסוד</a>
+  <a href="#meta"><b>3</b>מטפורות</a>
+  <a href="#chaos"><b>4</b>הנדסת כאוס</a>
+  <a href="#converge" style="border-color:var(--pink)"><b style="background:var(--pink)">★</b>שלב הבוס: התכנסות</a>
+</nav>
+
+<main>
+<!-- HERO -->
+<header class="hero">
+  <div>
+    <div class="chip" style="display:inline-block">יומן סיעור מוחות · 23.12.2026 · 18:08</div>
+    <h1>אסטרו-גטקה<br>מתנות ובוסים</h1>
+    <p class="sub">מזכרת מסשן סיעור מוחות: מתנה יומית, ושלב בונוס עם בוס מרחבי היקום בכל 10 שלבים.</p>
+    <div class="goal">
+      <strong>🎯 המטרה:</strong> לתת לשחקנים סיבה לחזור כל יום, ולהוסיף לשחק רגעי שיא.<br>
+      <small>❔ שאלה פתוחה מהיומן: את המטרה הסיק המאמן מהפתיחה. המשתמש עוד לא אישר אותה במפורש.</small>
+    </div>
+    <div class="chips">
+      <span class="chip">🌀 What If Scenarios</span>
+      <span class="chip">🧱 First Principles Thinking</span>
+      <span class="chip">🪐 Metaphor Mapping</span>
+      <span class="chip">💥 Chaos Engineering</span>
+      <span class="chip">🧲 Affinity Clustering → MoSCoW</span>
+    </div>
+    <div class="legend">
+      <span class="who u">🧑‍🚀 רעיון של המשתמש</span>
+      <span class="who c">🤖 רעיון של המאמן</span>
+      <span class="who s">✨ ניצוץ של המאמן שהמשתמש אימץ</span>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <svg viewBox="0 0 400 400">
+      <defs>
+        <radialGradient id="sat" cx="40%" cy="35%"><stop offset="0" stop-color="#ffe9a8"/><stop offset=".6" stop-color="#e0a24a"/><stop offset="1" stop-color="#7a4a1a"/></radialGradient>
+        <linearGradient id="ringg" x1="0" x2="1"><stop offset="0" stop-color="#ffd25a" stop-opacity=".2"/><stop offset=".5" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd25a" stop-opacity=".2"/></linearGradient>
+      </defs>
+      <g class="float">
+        <ellipse cx="200" cy="170" rx="175" ry="44" fill="none" stroke="url(#ringg)" stroke-width="14" transform="rotate(-14 200 170)"/>
+        <circle cx="200" cy="170" r="92" fill="url(#sat)"/>
+        <path d="M120 140 Q200 125 280 140" stroke="#c98a3a" stroke-width="7" fill="none" opacity=".6"/>
+        <path d="M112 185 Q200 172 288 185" stroke="#c98a3a" stroke-width="6" fill="none" opacity=".5"/>
+        <circle cx="170" cy="160" r="9" fill="#2a1240"/><circle cx="230" cy="160" r="9" fill="#2a1240"/>
+        <path d="M155 140 l26 10 M245 140 l-26 10" stroke="#2a1240" stroke-width="6" stroke-linecap="round"/>
+        <path d="M175 200 Q200 186 225 200" stroke="#2a1240" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <path d="M108 208 A175 44 -14 0 0 375 128" fill="none" stroke="url(#ringg)" stroke-width="14" transform="rotate(0)"/>
+      </g>
+      <g transform="translate(300 300)"><g class="spin">
+        <circle r="26" fill="#cfd6ff" stroke="#fff" stroke-width="2"/>
+        <g fill="#cfd6ff">
+          <path d="M0 -38 L8 -24 L-8 -24Z"/><path d="M0 38 L8 24 L-8 24Z"/><path d="M-38 0 L-24 8 L-24 -8Z"/><path d="M38 0 L24 8 L24 -8Z"/>
+          <path d="M27 -27 L24 -11 L11 -24Z"/><path d="M-27 27 L-24 11 L-11 24Z"/><path d="M-27 -27 L-11 -24 L-24 -11Z"/><path d="M27 27 L11 24 L24 11Z"/>
+        </g><circle r="7" fill="#070a1f"/></g></g>
+      <g transform="translate(90 300)">
+        <path d="M0 80 L0 20 M0 20 L-22 -14 M0 20 L22 -14" stroke="#c98a3a" stroke-width="9" stroke-linecap="round" fill="none"/>
+        <path d="M-22 -14 Q0 10 22 -14" stroke="#ff5fa2" stroke-width="4" fill="none"/>
+        <circle cx="52" cy="10" r="16" fill="#fff"/><rect x="42" y="5" width="20" height="10" rx="5" fill="#4fe3ff"/>
+        <rect x="40" y="26" width="24" height="30" rx="8" fill="#fff"/>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<!-- KICKOFF -->
+<section class="zone" id="kickoff">
+  <div class="zone-head">
+    <div class="lvl">שלב<big>0</big></div>
+    <div><h2>כן השיגור: ארבעת רעיונות הפתיחה</h2>
+    <p>הנושא נבחר, והמשתמש פתח עם ארבעה רעיונות. כל הארבעה שלו.</p></div>
+  </div>
+  <div class="launch">
+    <div class="pad"><div class="ico">🎁</div><p>מתנה יומית: פעם ביום, סיום שלב מעניק מתנה.</p><span class="who u">🧑‍🚀 המשתמש</span></div>
+    <div class="pad"><div class="ico">🪐</div><p>כל 10 שלבים: שלב בונוס עם בוס מרחבי היקום (למשל שבתאי).</p><span class="who u">🧑‍🚀 המשתמש</span></div>
+    <div class="pad"><div class="ico">📈</div><p>כל בוס בונוס חזק יותר מהקודם.</p><span class="who u">🧑‍🚀 המשתמש</span></div>
+    <div class="pad"><div class="ico">☢️</div><p>כל שלב בונוס נותן נשק מיוחד, למשל פצצת אטום.</p><span class="who u">🧑‍🚀 המשתמש</span></div>
+  </div>
+</section>
+
+<!-- WHAT IF -->
+<section class="zone" id="whatif">
+  <div class="zone-head">
+    <div class="lvl">שלב<big>1</big></div>
+    <div><h2>🌀 מה אם… <span class="en">What If Scenarios</span></h2>
+    <p>כאן נולד הלב של הפיצ׳ר. המשתמש בנה את קרב שבתאי צעד אחר צעד, עד לטבעת-מסור ומד תזמון. אחרי זה ביקש מהמאמן להמשיך לבד.</p></div>
+  </div>
+
+  <div class="panel">
+    <div class="log" id="userLog"></div>
+  </div>
+
+  <!-- PARRY METER -->
+  <div class="panel" style="margin-top:22px">
+    <h3 style="font-size:1.5rem">🎯 נסו בעצמכם: מד ההדיפה</h3>
+    <p style="color:var(--dim);margin:6px 0 14px">המכניקה של המשתמש: הבוס משגר קליע אל הקלע. מקישים על האסטרונאוט (או על כפתור <b>״קפוץ!״</b>) כדי שיקפוץ. המד עולה ויורד, וצריך להקיש כשהוא ב-<b>90% ומעלה</b> כדי להדוף את הקליע בחזרה. החטאה נחשבת פגיעה בשחקן.</p>
+    <div class="controls" style="margin:0 0 12px" id="tierBtns"></div>
+    <div class="arena-wrap">
+      <div class="arena" id="arena">
+        <div class="bosshp"><div class="row"><span id="bossName">שבתאי</span><span id="bossHpTxt"></span></div><div class="bar"><i id="bossHpBar"></i></div></div>
+        <canvas id="fight" width="720" height="380" aria-label="זירת קרב הבוס, הקשה מבצעת קפיצה"></canvas>
+        <div class="msg" id="fightMsg"></div>
+      </div>
+      <div class="meter" id="meter" role="button" aria-label="מד ההדיפה, הקשה מבצעת קפיצה">
+        <div class="zone" id="mZone"></div>
+        <div class="perfect" title="98–100%: מושלם!"></div>
+        <div class="ticks" id="mTicks"></div>
+        <div class="needle" id="needle"></div>
+        <div class="pct" id="mPct">0%</div>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="startBtn">▶ התחל קרב</button>
+      <button class="btn big" id="jumpBtn" disabled>קפוץ!</button>
+      <button class="btn ghost" id="assistBtn" aria-pressed="false">🫶 עזרה נסתרת</button>
+      <div class="stats"><span id="hearts">❤️❤️❤️</span><span id="rally">ראלי x0</span><span id="zoneTxt">אזור: 90%+</span></div>
+    </div>
+    <p class="note">ההדגמה מחברת רעיונות מהיומן: ההדיפה של המשתמש, הדיפה מושלמת (98%+) עם נזק משולש ו״מושלם!״, הבזק אזהרה של 1.2 ש׳, מונה ראלי, ועזרה נסתרת שמרחיבה את האזור ב-3% אחרי כל כישלון, עד 75%. אזורי המד (90/93/96) ו-HP של 300×N לקוחים מהיומן. שלושת הלבבות וגודל הנזק הם להדגמה בלבד. מקלדת: רווח = קפיצה.</p>
+  </div>
+
+  <h3 style="margin:34px 0 12px;font-size:1.4rem">🪜 סולם הכוח: תשע דרכים לבוס חזק יותר <span class="who c">🤖 המאמן</span></h3>
+  <p style="color:var(--dim);margin:0 0 14px">המשתמש קבע ש״כל בוס פשוט חזק יותר מהקודם״ והשאיר את הפרטים פתוחים. המאמן מילא אותם:</p>
+  <div class="ladder" id="ladder"></div>
+
+  <h3 style="margin:34px 0 12px;font-size:1.4rem">💭 עוד ״מה אם״ מהמאמן</h3>
+  <div class="cards" id="coachWhatIf"></div>
+</section>
+
+<!-- FIRST PRINCIPLES -->
+<section class="zone" id="first">
+  <div class="zone-head">
+    <div class="lvl">שלב<big>2</big></div>
+    <div><h2>🧱 קידוח אל הליבה <span class="en">First Principles Thinking</span></h2>
+    <p>חותכים את הכוכב לשניים. בליבה נמצאות עובדות היסוד, ומעליהן השכבות שנבנו מהן. כל הרעיונות כאן של המאמן <span class="who c">🤖</span>.</p></div>
+  </div>
+  <div class="core-wrap">
+    <div>
+      <div class="core" aria-label="עובדות היסוד">
+        <div class="mid">עובדות<br>היסוד</div>
+        <div class="lab" style="top:4%;left:29%">🕰️ אין שרת: ״יום״ יכול להגיע רק משעון המכשיר</div>
+        <div class="lab" style="top:40%;right:-6%">💾 השמירות הן <span class="en">localStorage</span> בלי אימות</div>
+        <div class="lab" style="bottom:4%;left:29%">🧒 השחקנים ילדים, בסשנים קצרים</div>
+        <div class="lab" style="top:40%;left:-6%">🎭 מכניקה אחת חייבת לשמש את כל הבוסים, עם עיצוב אחר לכל אחד</div>
+      </div>
+      <pre class="code" style="margin-top:16px"><span class="c">// new save fields, with defaults (old saves load fine)</span>
+lastGiftDate:  <span class="s">''</span>
+giftStreak:    <span class="k">0</span>
+bossesBeaten:  <span class="k">0</span>
+bonusCharges:  {}</pre>
+    </div>
+    <div class="strata">
+      <div class="stratum panel"><h3>🎁 שכבת המתנה היומית</h3><ul id="giftLayer"></ul></div>
+      <div class="stratum boss panel"><h3>👾 שכבת הבוסים</h3><ul id="bossLayer"></ul></div>
+    </div>
+  </div>
+
+  <!-- ROSTER -->
+  <div class="panel" style="margin-top:24px">
+    <h3 style="font-size:1.5rem">🪐 סגל הבוסים: מסדר כוכבי הלכת</h3>
+    <p style="color:var(--dim);margin:6px 0 0">השלבים 10, 20, 30… מחליפים את השלב הרגיל, והשלב שאחריהם חוזר למשחק רגיל. אחרי שלב 60 הסגל חוזר על עצמו עם דרגת כוכב נוספת. הקישו על כוכב כדי לראות את התיק שלו.</p>
+    <div class="roster" id="roster"></div>
+    <div class="dossier">
+      <div id="dossier" class="card"></div>
+      <div class="card">
+        <strong>📋 כל בוס הוא שורת נתונים אחת</strong>
+        <p style="margin:4px 0 8px;color:var(--dim);font-size:.88rem">תבנית משותפת אחת. ערך שלא הופיע ביומן מסומן ב-״—״.</p>
+        <div style="overflow-x:auto"><table class="tpl" id="tpl"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIFT CALENDAR -->
+  <div class="panel" style="margin-top:24px">
+    <h3 style="font-size:1.5rem">📅 לוח המתנות ל-7 ימים</h3>
+    <p style="color:var(--dim);margin:6px 0 14px">הלוח מוצג בעברית בסיכום השלב, כדי שהילדים יראו מה מחכה להם מחר. היומן מגדיר שלוש מדרגות: יום 1 מטבעות, יום 3 שיקוי, יום 7 קופסת מסתורין.</p>
+    <div class="gift-grid">
+      <div>
+        <div class="cal" id="cal"></div>
+        <div class="fire">
+          <svg viewBox="0 0 130 120" id="fireSvg" aria-hidden="true"></svg>
+          <div>
+            <div style="font-weight:900;font-size:1.1rem" id="fireTxt"></div>
+            <div class="controls" style="margin-top:8px">
+              <button class="btn" id="dayPlay">☀️ יום עם משחק</button>
+              <button class="btn ghost" id="daySkip">🌙 יום בלי משחק</button>
+              <button class="btn ghost" id="dayReset">↺</button>
+            </div>
+            <p class="note" style="margin-top:6px">הסימולציה משלבת שני רעיונות: אסימון ״מגן״ שסולח על יום אחד שהוחמץ, ומטפורת המדורה (החמצה של יומיים מכבה אותה, אבל נשארות גחלים, חצי מהרצף).</p>
+          </div>
+        </div>
+      </div>
+      <div class="box card">
+        <div><span class="ufo" style="font-size:2.2rem">🛸</span></div>
+        <button class="giftbox wiggle" id="giftBox" aria-label="פתיחת המתנה">🎁</button>
+        <div class="burst" id="burst">הקישו על הקופסה!</div>
+        <p class="note">הרעיון: פתיחת מתנה היא רגע. הקופסה רועדת ומתפוצצת בהקשה. מאגר המתנות לפי היומן: מטבעות, שיקוי חיים, שדרוג חינם אחד, נשק זמני לשלב אחד, סקין קוסמטי לקלע.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METAPHOR -->
+<section class="zone" id="meta">
+  <div class="zone-head">
+    <div class="lvl">שלב<big>3</big></div>
+    <div><h2>🪐 מערכת המטפורות <span class="en">Metaphor Mapping</span></h2>
+    <p>כל חלק במשחק קיבל ״כוכב תאום״ מהעולם האמיתי, ומכל זוג כזה צמחו רעיונות. כל המטפורות של המאמן <span class="who c">🤖</span>.</p></div>
+  </div>
+  <div class="metas" id="metas"></div>
+</section>
+
+<!-- CHAOS -->
+<section class="zone" id="chaos">
+  <div class="zone-head">
+    <div class="lvl">שלב<big>4</big></div>
+    <div><h2>💥 שוברים, מתקנים <span class="en">Chaos Engineering</span></h2>
+    <p>המאמן ניסה לשבור את המשחק בכוונה, ולכל שבירה מצא תיקון. הקישו על כרטיס כדי להפוך אותו מהשבירה לתיקון. כל הכרטיסים של המאמן <span class="who c">🤖</span>.</p></div>
+  </div>
+  <div class="chaos-bar">
+    <button class="btn" id="fixAll">🔧 לתקן הכול</button>
+    <button class="btn ghost" id="breakAll">💥 לשבור הכול</button>
+    <span class="stats"><span id="fixCount"></span></span>
+  </div>
+  <div class="flips" id="flips"></div>
+</section>
+
+<!-- CONVERGENCE -->
+<section class="climax" id="converge">
+  <div class="zone-head">
+    <div class="lvl">שלב<big>★</big></div>
+    <div><h2>שלב הבוס: התכנסות</h2>
+    <p>מכל הרעיונות לתוכנית אחת. קודם קיבוץ לפי זיקה <span class="en">(Affinity Clustering)</span> לשבעה אשכולות, ואחר כך מיון <span class="en">MoSCoW</span>. ההחלטות התקבלו ע״י המאמן, במצב אוטונומי.</p></div>
+  </div>
+
+  <div class="galaxy" id="galaxy">
+    <div class="sunc">הפיצ׳ר:<br>מתנות יומיות<br>+ בוסי בונוס</div>
+  </div>
+
+  <div class="moscow">
+    <div class="bay must">
+      <h3>🚀 חובה <span class="k">MUST</span></h3>
+      <ol id="mustList"></ol>
+    </div>
+    <div class="bay should">
+      <h3>⭐ רצוי <span class="k">SHOULD</span></h3>
+      <ul id="shouldList"></ul>
+    </div>
+    <div class="bay could">
+      <h3>✨ אפשרי <span class="k">COULD</span></h3>
+      <div class="pills" id="couldList"></div>
+    </div>
+    <div class="bay wont">
+      <h3>🌑 לא עכשיו <span class="k">WON'T now</span></h3>
+      <div class="pills" id="wontList"></div>
+    </div>
+  </div>
+
+  <h2 style="margin:60px 0 0;font-size:2rem;text-align:center">💡 התובנות</h2>
+  <p style="text-align:center;color:var(--dim);margin:6px 0 30px">חמש התובנות שסוגרות את הסשן <span class="who c">🤖 המאמן</span></p>
+  <div class="insights" id="insights"></div>
+</section>
+
+<footer>
+  נוצר מתוך <span class="en">ideas.md</span> · סטטוס הסשן: הושלם · אסטרו-גטקה 🚀
+</footer>
+</main>
+
+<script>
+(function(){
+"use strict";
+var RM = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function $(id){return document.getElementById(id)}
+function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e}
+var U='<span class="who u">🧑‍🚀 המשתמש</span>', C='<span class="who c">🤖 המאמן</span>', S='<span class="who s">✨ ניצוץ של המאמן, אומץ ע״י המשתמש</span>';
+
+/* ---------- starfield ---------- */
+(function(){
+  var c=$('sky'),x=c.getContext('2d'),st=[],w,h;
+  function rs(){w=c.width=innerWidth;h=c.height=innerHeight;st=[];for(var i=0;i<Math.min(260,w*h/5000);i++)st.push({x:Math.random()*w,y:Math.random()*h,r:Math.random()*1.6+.2,p:Math.random()*6.28,s:Math.random()*.25+.03})}
+  rs();addEventListener('resize',rs);
+  function f(t){x.clearRect(0,0,w,h);for(var i=0;i<st.length;i++){var s=st[i];var a=.4+.6*Math.abs(Math.sin(s.p+t/1400));x.fillStyle='rgba(230,235,255,'+a+')';x.beginPath();x.arc(s.x,s.y,s.r,0,6.28);x.fill();if(!RM){s.y+=s.s;if(s.y>h)s.y=0}}if(!RM)requestAnimationFrame(f)}
+  requestAnimationFrame(f);
+})();
+
+/* ---------- user log (What If) ---------- */
+var log=[
+ ['meta','🌀 הטכניקה <span class="en">What If Scenarios</span> מתחילה'],
+ ['meta','❔ שאלה: את המטרה (חזרה יומית + רגעי שיא) הסיק המאמן מהפתיחה. המשתמש עוד לא אישר אותה במפורש'],
+ ['user','💀 שלב בוס הבונוס הוא הישרדות: אם נגמרים החיים, המשחק נגמר'],
+ ['user','☄️ הבוס שבתאי תוקף בזריקת אסטרואידים על השחקן'],
+ ['meta','🧭 המשתמש ביקש מהמאמן להמציא הזדמנות מתוך האסטרואידים. המאמן נתן ניצוץ אחד:'],
+ ['spark','🎾 לפגוע באסטרואיד שמתקרב בעזרת הקלע, ולשלוח אותו בחזרה אל שבתאי לנזק גדול. <b>החלטה: המשתמש אימץ את הניצוץ.</b>'],
+ ['user','🪚 כל כמה שניות אחת הטבעות של שבתאי הופכת למסור, ומשוגרת לעבר הקלע כמו טיל'],
+ ['user','🧑‍🚀 כדי להתחמק מטבעת-המסור מקישים על האסטרונאוט שליד הקלע. הוא קופץ ומעיף את הטבעת'],
+ ['user','📊 כשהאסטרונאוט קופץ, מד כוח עולה ויורד. צריך להקיש ב-90% ומעלה כדי שידחה את הטבעת ויזרוק אותה בחזרה'],
+ ['user','💔 החטאה בתזמון המד נחשבת פגיעה בשחקן'],
+ ['user','♻️ לכל הבוסים אותה מכניקת ליבה (קליע אל הקלע + הדיפה של האסטרונאוט עם מד תזמון). כל גרם שמיים רק מחליף את העיצוב והכוח שלו'],
+ ['user','☀️ הבוס שמש: אותה מכניקה, אבל יורה קרני שמש במקום טבעות-מסור'],
+ ['user','📈 כל בוס בונוס הוא פשוט בוס חזק יותר מהקודם (הפרטים עדיין פתוחים)']
+];
+var ul=$('userLog');
+log.forEach(function(r){
+  var k=r[0],cls='ev '+(k==='user'?'user':k==='spark'?'user spark':'meta'),who=k==='user'?U:k==='spark'?S:'<span class="tag">יומן</span>';
+  ul.appendChild(el('div',cls,'<div class="top">'+who+'</div>'+r[1]));
+});
+var warp=el('div','warp','<div class="arrow"><span class="who u">🧑‍🚀 מצב מנחה</span> ⟶⟶⟶ <span class="who c">🤖 מצב אוטונומי</span></div><q>״תחשוב לבד, תמציא ותסיים״</q><h3>🌌 קפיצת חלל: החלפת מצב</h3><div style="color:var(--dim)">לבקשת המשתמש, המאמן עבר מתפקיד מנחה (<span class="en">facilitator</span>) למצב אוטונומי (<span class="en">Ideate for me</span>) עד סוף הסשן. כל רעיון מכאן והלאה הוא של המאמן.</div>');
+ul.appendChild(warp);
+
+/* ---------- ladder ---------- */
+var ladder=[
+ ['❤️','יותר HP לכל בוס בונוס (למשל בוס N = 300 × N)'],
+ ['💨','הקליעים טסים מהר יותר בכל דרגה, אז חלון ההדיפה מגיע מוקדם יותר'],
+ ['🎯','אזור ההצלחה במד מצטמצם בכל דרגה: 90%+ בשבתאי, 93% בשמש, 96% בחור שחור'],
+ ['⏩','המד מתנדנד מהר יותר בכל דרגה'],
+ ['✌️','בוסים מאוחרים יורים שני קליעים ברצף: הודפים, ואז הודפים שוב'],
+ ['🎭','מתקפות הטעיה: הקליע מתנודד ומעמיד פנים שהוא משוגר לפני שהוא באמת מגיע'],
+ ['🛰️','בוסים מאוחרים זזים בשמיים, אז צריך לכוון את היריות לפני המטרה'],
+ ['🛡️','שלבי מגן: הבוס חסין עד שהודפים את המתקפה שלו בחזרה אליו'],
+ ['⭐','מדרגה 3 הבוס מזמן כוכבים-משרתים שיורים טילים רגילים בזמן שהוא נטען']
+];
+ladder.forEach(function(r,i){
+  var d=el('div','rung','<div class="n">'+r[0]+' '+(i+1)+'</div><div class="pw"><i></i></div><div>'+r[1]+'</div>');
+  d.style.setProperty('--k',i+1);$('ladder').appendChild(d);
+});
+var cw=[
+ ['⚔️','מה אם הקליע שהודפים הוא הדרך העיקרית לפגוע בבוס? הדיפה מושלמת = פגיעה גדולה, כך שמיומנות מנצחת כסף'],
+ ['✨','מה אם הדיפה מושלמת (98–100%) עושה נזק משולש ומציגה מילה מיוחדת כמו <span class="bubble">מושלם!</span>'],
+ ['🧸','מה אם גיים אובר בשלב בונוס מתרכך לילדים: מתחילים מחדש מהשלב שלפני הבוס, שומרים את המטבעות אבל לא את נשק הבונוס'],
+ ['⏳','מה אם לשלב הבונוס אין מגבלת זמן, והוא נגמר רק כשלבוס או לך נגמרים החיים'],
+ ['💬','מה אם הבוס מדבר בבועות דיבור בעברית: עוקץ לפני שהוא תוקף, ומייבב כשפוגעים בו'],
+ ['🛸','מה אם את המתנה היומית מביא עב״ם קטן שנוחת ליד האסטרונאוט אחרי השלב הראשון שעברת באותו יום']
+];
+cw.forEach(function(r){$('coachWhatIf').appendChild(el('div','card','<div class="top">'+C+'</div><div style="font-size:1.6rem">'+r[0]+'</div>'+r[1]))});
+
+/* ---------- first principles layers ---------- */
+var gl=[
+ 'מפתח המתנה = מחרוזת התאריך המקומי (<span class="en">YYYY-MM-DD</span>), נשמרת כ-<span class="en">lastGiftDate</span>. מגיעה מתנה כשהתאריך של היום שונה',
+ 'רמאות בשעון מתקבלת (משחק יחיד, אופליין), אבל עם גבול: הזזת השעון אחורה אף פעם לא מעניקה מתנה, ויש רק מתנה אחת לכל תאריך אמיתי',
+ 'מונה רצף: ימים רצופים מעלים את דרגת המתנה (יום 1 מטבעות, יום 3 שיקוי, יום 7 קופסת מסתורין)',
+ 'סליחה על הרצף: החמצה של יום אחד שומרת עליו (אסימון ״מגן״), כי ילדים לא שולטים בזמן המסך שלהם',
+ 'את המתנה מרוויחים, היא לא בחינם: היא מופיעה רק אחרי שעוברים את השלב הראשון של היום, כמו שהמשתמש ביקש',
+ 'תוכן המתנה גדל עם השלב שהשחקן הגיע אליו, כדי ששחקן בשלב 40 לא יקבל 10 מטבעות',
+ 'מאגר המתנות: מטבעות, שיקוי חיים, שדרוג חינם אחד, נשק זמני לשלב אחד, סקין קוסמטי לקלע',
+ 'לוח מתנות ל-7 ימים בעברית בסיכום השלב, כדי שהילדים יראו מה מחכה מחר',
+ 'פתיחת המתנה היא רגע: קופסה בסיכום השלב שרועדת ומתפוצצת בהקשה, עם צליל'
+];
+var bl=[
+ 'מספור שלבי הבונוס: שלבים 10, 20, 30… מחליפים את השלב הרגיל, והשלב הבא חוזר למשחק רגיל',
+ 'תבנית בוס משותפת אחת: <span class="en">hp, attackEvery, projectile sprite, projectile speed, meterZone, meterSpeed, special flag</span>. כל בוס הוא פשוט שורת נתונים',
+ 'נשק הבונוס הוא פרס חד-פעמי לכל בוס: ניצחון מעניק אותו, והוא נשמר עם מונה מטענים',
+ 'רשימת נשקי הבונוס: פצצת אטום (מנקה את המסך), פצצת חור שחור (שואבת את הכוכבים יחד), קרן הקפאה (מקפיאה הכול ל-5 ש׳), פטיש כבידה, הזעקת מטאור',
+ 'כלל פצצת האטום: מטען אחד, פוגעת בכל כוכב במסך באחוז מה-HP שלו, כך שאף פעם לא מחסלת בוס במכה אחת',
+ 'נשק הבונוס שמיש גם בקרב הבוס עצמו: נכנסים לקרב עם הפרס מהבוס הקודם, וכך נוצרת שרשרת',
+ 'שדות שמירה חדשים עם ברירות מחדל, כך ששמירות ישנות נטענות בלי בעיה',
+ 'שלבי הבונוס קצרים (60–90 ש׳) כדי להתאים לסשנים של ילדים',
+ 'המד הוא מיומנות היסוד: הקשה אחת, קריא במבט, עובד באותה מידה במגע ובעכבר',
+ 'תנועה מופחתת: רעידות המסך וההבזקים של המתקפות מבוטלים, והמד ממשיך לעבוד'
+];
+gl.forEach(function(t){$('giftLayer').appendChild(el('li',null,t))});
+bl.forEach(function(t){$('bossLayer').appendChild(el('li',null,t))});
+
+/* ---------- boss art ---------- */
+function bossSVG(k){
+  var face='<circle cx="-10" cy="-4" r="4" fill="#1a1240"/><circle cx="10" cy="-4" r="4" fill="#1a1240"/><path d="M-9 10 Q0 4 9 10" stroke="#1a1240" stroke-width="3" fill="none" stroke-linecap="round"/>';
+  var s={
+   saturn:'<ellipse rx="56" ry="13" fill="none" stroke="#ffe9a8" stroke-width="5" transform="rotate(-14)"/><circle r="32" fill="#e0a24a"/><path d="M-30 -8 Q0 -14 30 -8" stroke="#b8761a" stroke-width="4" fill="none"/>'+face+'<path d="M-54 13 A56 13 -14 0 0 54 -13" fill="none" stroke="#ffe9a8" stroke-width="5" transform="rotate(-14)"/>',
+   sun:'<g stroke="#ffd25a" stroke-width="5" stroke-linecap="round">'+[0,45,90,135,180,225,270,315].map(function(a){return '<line x1="0" y1="-40" x2="0" y2="-52" transform="rotate('+a+')"/>'}).join('')+'</g><circle r="34" fill="#ffb02e"/><circle r="34" fill="none" stroke="#fff3c4" stroke-width="3"/>'+face,
+   jupiter:'<circle r="38" fill="#d9a77a"/><path d="M-37 -12 H37 M-38 2 H38 M-35 16 H35" stroke="#a5653e" stroke-width="6"/><ellipse cx="16" cy="18" rx="9" ry="6" fill="#c0392b"/>'+face,
+   mars:'<circle r="30" fill="#d4482e"/><circle cx="-14" cy="14" r="5" fill="#9a2c1b"/><circle cx="16" cy="-18" r="4" fill="#9a2c1b"/>'+face,
+   hole:'<ellipse rx="54" ry="14" fill="none" stroke="#a98bff" stroke-width="6"/><circle r="28" fill="#000" stroke="#ff9a3c" stroke-width="3"/><circle cx="-9" cy="-3" r="3.5" fill="#fff"/><circle cx="9" cy="-3" r="3.5" fill="#fff"/>',
+   comet:'<path d="M18 -10 L70 -36 L64 -6 L74 10 Z" fill="#4fe3ff" opacity=".35"/><circle r="28" fill="#cfefff"/>'+face
+  }[k];
+  return '<svg viewBox="-60 -60 120 120">'+s+'</svg>';
+}
+var roster=[
+ {k:'saturn',lv:10,nm:'שבתאי',pj:'טבעות-מסור',zone:'90%+',w:'טבעת שבתאי',u:true},
+ {k:'sun',lv:20,nm:'השמש',pj:'קרני שמש',zone:'93%',w:'קרן שמש',u:true},
+ {k:'jupiter',lv:30,nm:'צדק',pj:'טורנדו מעין הסערה',zone:'—'},
+ {k:'mars',lv:40,nm:'מאדים',pj:'סלעי אבק אדום',zone:'—'},
+ {k:'hole',lv:50,nm:'חור שחור',pj:'מושך את היריות שלך',zone:'96%'},
+ {k:'comet',lv:60,nm:'שביט',pj:'רסיסי קרח',zone:'—'}
+];
+var rEl=$('roster');
+roster.forEach(function(b,i){
+  var p=el('button','planet','<div class="'+(RM?'':'float')+'" style="animation-delay:'+(-i*.8)+'s">'+bossSVG(b.k)+'</div><div class="lv">שלב '+b.lv+'</div><div class="nm">'+b.nm+'</div><div class="pj">'+b.pj+'</div>');
+  p.type='button';p.onclick=function(){showBoss(i)};rEl.appendChild(p);
+});
+var loop=el('div','planet','<svg viewBox="-60 -60 120 120"><text y="14" text-anchor="middle" font-size="46">🔁</text></svg><div class="lv">70+</div><div class="nm">לולאה</div><div class="pj">+ דרגת ⭐, פלטה חדשה, +HP</div>');
+loop.style.cursor='default';rEl.appendChild(loop);
+function showBoss(i){
+  var b=roster[i];
+  [].forEach.call(rEl.children,function(c,j){c.classList.toggle('on',j===i)});
+  $('dossier').innerHTML='<div style="display:flex;gap:12px;align-items:center"><div style="width:90px">'+bossSVG(b.k)+'</div><div><div style="font-size:1.4rem;font-weight:900">'+b.nm+' · שלב '+b.lv+'</div><div>קליע: <b>'+b.pj+'</b></div><div>אזור הצלחה במד: <b>'+b.zone+'</b></div><div>HP (דוגמה מהיומן, 300×N): <b>'+(300*(i+1))+'</b></div>'+(b.w?'<div>גביע: <b>'+b.w+'</b></div>':'')+'</div></div>'+
+   (b.u?'<div style="margin-top:10px">'+U+' <span style="font-size:.88rem">'+(b.k==='saturn'?'שבתאי וטבעות-המסור הם רעיון של המשתמש. הסגל והסדר של המאמן.':'השמש עם קרני השמש היא רעיון של המשתמש. הסגל והסדר של המאמן.')+'</span></div>':'<div style="margin-top:10px">'+C+' <span style="font-size:.88rem">הבוס הזה נוסף לסגל ע״י המאמן.</span></div>');
+}
+showBoss(0);
+var t='<tr><th>בוס</th><th class="en">hp</th><th class="en">projectile</th><th class="en">meterZone</th><th class="en">speed</th></tr>';
+roster.forEach(function(b,i){t+='<tr><td>'+b.nm+'</td><td>'+(300*(i+1))+'</td><td>'+b.pj+'</td><td'+(b.zone==='—'?' class="q"':'')+'>'+b.zone+'</td><td class="q">↑ לפי דרגה</td></tr>'});
+$('tpl').innerHTML=t;
+
+/* ---------- gift calendar + campfire ---------- */
+var calData={1:['🪙','מטבעות'],3:['🧪','שיקוי'],7:['🎁❓','קופסת מסתורין']};
+var cal=$('cal');
+for(var d=1;d<=7;d++){
+  var k=calData[d];
+  cal.appendChild(el('div','day'+(k?' known':''),'<div>יום '+d+'</div><div class="e">'+(k?k[0]:'·')+'</div><small>'+(k?k[1]:'לא הוגדר')+'</small>'));
+}
+var streak=0,missed=0,shield=true,embers=false;
+function drawFire(){
+  var logs=Math.min(streak,7),svg='';
+  for(var i=0;i<logs;i++){var y=108-(i%3)*9,x=20+((i*23)%70);svg+='<rect x="'+x+'" y="'+y+'" width="44" height="9" rx="4" fill="#8a4b22" stroke="#5c2f12" transform="rotate('+((i%2?1:-1)*12)+' '+(x+22)+' '+(y+4)+')"/>';}
+  if(streak>0&&!embers){var hgt=30+logs*9;svg+='<path d="M65 '+(104-hgt)+' C'+(40)+' '+(104-hgt*.5)+' 40 104 65 104 C90 104 90 '+(104-hgt*.5)+' 65 '+(104-hgt)+'Z" fill="#ff9a3c" opacity=".9"/><path d="M65 '+(104-hgt*.6)+' C52 '+(104-hgt*.3)+' 52 104 65 104 C78 104 78 '+(104-hgt*.3)+' 65 '+(104-hgt*.6)+'Z" fill="#ffd25a"/>';}
+  if(embers){for(var j=0;j<6;j++)svg+='<circle cx="'+(40+j*10)+'" cy="'+(104-(j%2)*4)+'" r="3.5" fill="#ff4d5e"/>';}
+  $('fireSvg').innerHTML=svg||'<text x="65" y="80" text-anchor="middle" font-size="40">🪵</text>';
+  $('fireTxt').innerHTML='🔥 רצף: '+streak+' '+(shield?'🛡️ מגן זמין':'<span style="color:var(--dim)">(המגן נוצל)</span>')+(embers?' · נשארו גחלים':'');
+  [].forEach.call(cal.children,function(c,i){c.classList.toggle('lit',streak>0&&((streak-1)%7)===i)});
+}
+$('dayPlay').onclick=function(){
+  if(missed>=2){streak=Math.floor(streak/2);embers=false;}
+  else if(missed===1){if(shield){shield=false}else{streak=Math.floor(streak/2)}}
+  missed=0;embers=false;streak++;drawFire();
+};
+$('daySkip').onclick=function(){missed++;if(missed>=2||(missed===1&&!shield))embers=streak>0;drawFire()};
+$('dayReset').onclick=function(){streak=0;missed=0;shield=true;embers=false;drawFire()};
+drawFire();
+var pool=['🪙 מטבעות','🧪 שיקוי חיים','⬆️ שדרוג חינם אחד','🔫 נשק זמני לשלב אחד','🎨 סקין קוסמטי לקלע'];
+var notes={};
+$('giftBox').onclick=function(){
+  var b=this;
+  if(b.dataset.open){b.textContent='🎁';b.dataset.open='';b.classList.add('wiggle');$('burst').textContent='הקישו על הקופסה!';return}
+  b.classList.remove('wiggle');b.textContent='💥';b.dataset.open='1';
+  var g=pool[Math.floor(Math.random()*pool.length)];
+  setTimeout(function(){b.textContent='✨';$('burst').innerHTML=g+'<br><span style="color:var(--gold)">״ד״ש מנפטון!״</span><br><small style="color:var(--dim)">(הקישו שוב לקופסה חדשה)</small>'},RM?0:350);
+};
+
+/* ---------- metaphors ---------- */
+var metas=[
+ ['🎾','👾','קרב בוס = משחק טניס','כל הדיפה היא החזרה. הבוס יכול להחזיר שוב, ונוצר ראלי שהולך ומאיץ',['מונה ראלי על המסך (״ראלי x3!״): ככל שהראלי ארוך יותר, המכה האחרונה עושה יותר נזק','הקהל: הכוכבים ברקע מעודדים את הבוס או אותך, לפי מי שמנצח','״נקודת מאצ׳״: כשלבוס נשאר פחות מ-10% HP, המוזיקה והצבעים משתנים והמתקפות שלו מהירות יותר']],
+ ['📮','🎁','מתנה יומית = דואר מהחלל','דוור חלל (חייזר קטן על רקטה) מביא חבילה',['בחבילה פתק בעברית מכוכב אחר בכל יום (״ד״ש מנפטון!״)','אייקון ״תיבת דואר״ בתפריט הראשי מציג נקודה זוהרת כשמתנת היום מחכה שירוויחו אותה']],
+ ['📺','🪐','שלב בונוס = פרק סיום עונה','כרטיס פתיחה דרמטי עם שם הבוס, כותרת, ו״בפרקים הקודמים״: שידור חוזר של הפגיעה הכי טובה שלך',['כניסה קולנועית לבוס: שבתאי עולה לאט מאחורי פני הכוכב','אחרי הניצחון, טיזר ל״עונה הבאה״: הצללית של הבוס הבא (מי מחכה בשלב 20?)']],
+ ['🏆','☢️','נשק בונוס = גביע','הנשק גר על מדף גביעים בחנות, שמראה כל בוס שניצחת',['הנשקים נקראים על שם הבוס שהפיל אותם (טבעת שבתאי, קרן שמש), ולא סתם ״פצצה״','פצצת האטום היא הגביע של בוס הלולאה האחרון, והכי קשה להשיג אותה']],
+ ['💓','📊','המד = דופק','המד פועם עם צליל דופק שמאיץ ככל שהקליע מתקרב',['המד מוצג על מגן הקסדה של האסטרונאוט, כך שהעיניים נשארות ליד הקלע']],
+ ['🔥','📆','רצף = מדורה','כל יום מוסיף בול עץ. החמצה של יומיים מכבה את המדורה, אבל נשארות גחלים (חצי מהרצף)',[]],
+ ['😠','🪐','בוס = כוכב לכת עם מצבי רוח','שבתאי מתעצבן (הטבעות מאדימות) אחרי כל מסור שהדפת, ולכן תוקף מהר יותר',['שימוש חוזר במערכת הפרצופים של הכוכבים שכבר קיימת במשחק: גם לבוסים יש פרצופים גדולים ומלאי הבעה']],
+ ['🪂','💀','גיים אובר = נחיתת חירום','האסטרונאוט מרחף משם, והעב״ם מחלץ אותו בחזרה לנקודת הביקורת',[]],
+ ['🗺️','🌍','ההתקדמות = מפת מערכת השמש','מסך מפה שמראה את השלבים כשביל מכדור הארץ החוצה, והבוסים בו הם כוכבי לכת',[]]
+];
+metas.forEach(function(m){
+  var li=m[4].map(function(x){return '<li>'+x+'</li>'}).join('');
+  $('metas').appendChild(el('div','meta','<div class="ring"></div><div class="eq"><div class="orb">'+m[1]+'</div><div class="is">=</div><div class="orb">'+m[0]+'</div></div><h3>'+m[2]+'</h3><div style="text-align:center;font-size:.95rem">'+m[3]+'</div>'+(li?'<ul>'+li+'</ul>':'')));
+});
+
+/* ---------- chaos ---------- */
+var chaos=[
+ ['ילד צעיר לא מצליח לפגוע ב-90% ומפסיד לשבתאי לנצח','כל ניסיון כושל מרחיב את אזור המד ב-3% (עזרה נסתרת), עד 75%'],
+ ['גיים אובר בשלב בונוס מוחק שעות של התקדמות','גיים אובר רק מסיים את הריצה. השמירה משלב 9 נשארת, ו״טעינה״ מאפשרת לנסות את הבוס שוב'],
+ ['הקשה על האסטרונאוט מתנגשת בגרירת הקלע שממש לידו','מטרת ההקשה על האסטרונאוט פעילה רק כשקליע של הבוס בדרך, ומסומנת בטבעת פועמת'],
+ ['ילדים מחטיאים את האסטרונאוט הקטן','קלט חלופי להדיפה: כפתור גדול ״קפוץ!״ מופיע על המסך בזמן מתקפה','קלט חלופי'],
+ ['אם המד נשען על צליל הדופק, שחקנים במצב השתקה או חירשים לא יקבלו אותו','המד תמיד ויזואלי קודם כול. הצליל הוא תוספת'],
+ ['השחקן גורר את הקלע בדיוק כשהמסור מגיע','שחרור או הקשה על האסטרונאוט נחשבים שניהם. הגרירה מתבטלת ולא יורה'],
+ ['בדרגות גבוהות שתי מתקפות חופפות','לכל היותר קליע בוס אחד באוויר. מתקפות ״כפולות״ באות ברצף'],
+ ['פצצת האטום הופכת כל בוס מאוחר לקל מדי','נשקי בונוס פוגעים באחוז מה-HP של כוכבים רגילים, אבל ב-20% קבועים בבוסים'],
+ ['שחקנים אוגרים את פצצת האטום לנצח','תקרה של 3 מטענים. מטענים עודפים הופכים למטבעות'],
+ ['משנים את שעון המכשיר כדי לאסוף מתנות','מתנה רק פעם אחת לכל תאריך, והתאריך החדש חייב להיות מאוחר מ-<span class="en">lastGiftDate</span>'],
+ ['משחק ב-23:59 ושוב ב-00:01 נותן שתי מתנות בתוך שתי דקות','זה בסדר, זה באמת יום חדש. כך הכלל נשאר פשוט'],
+ ['ילד שמשחק פעם בשבוע אף פעם לא רואה פרסי רצף','מתנת יום 1 לבדה צריכה להרגיש שווה: קופסה + מטבעות + סיכוי לפריט נדיר'],
+ ['שמירה ישנה בשלב 25 מדלגת על שבתאי ועל השמש','בוסים נפתחים לפי השלב שעברת: שמירה ישנה בשלב 25 פוגשת את הבוס של שלב 30, ואפשר לשחק את הבוסים שפוספסו מ״גלריית הבוסים״'],
+ ['מתקפת טילים, מטר מטאורים, כוכב זהב ובוס בבת אחת = כאוס','שלבי בונוס מבטלים את האירועים הרגילים. רק הבוס והמשרתים שלו'],
+ ['פס ה-HP של הבוס לא קריא בטלפונים קטנים','פס HP ברוחב מלא מתחת ל-HUD, עם שם הבוס בעברית'],
+ ['במכשירים איטיים (fps נמוך) המסור פוגע מהר מדי מכדי להגיב','המתקפות מתוזמנות בשניות של זמן משחק, עם הבזק אזהרה קבוע של 1.2 ש׳ לפני השיגור'],
+ ['בדרגות גבוהות קרב הבוס ארוך מדי, והילדים עוזבים','תקרה קשיחה של 120 ש׳. אם הזמן נגמר, הבוס בורח ומקבלים פרס קטן יותר, בלי גיים אובר'],
+ ['ה-<span class="en">service worker</span> ממשיך להגיש את הבנייה הישנה אחרי שחרור','להעלות את <span class="en">CACHE</span> (כלל של הפרויקט)'],
+ ['חלון המתנה היומית קוטע את מסך סיכום השלב','המתנה מופיעה כקופסה בסיכום, וההקשה עליה לא חובה. מתנה שלא נפתחה מחכה בתיבת הדואר'],
+ ['המתנה נותנת נשק זמני, והשחקן באמצע ריצה מול הבוס של שלב 10','אי אפשר להשתמש בנשקים זמניים בקרבות בוס (כדי שהבוסים יישארו הוגנים)'],
+ ['איבוד נשק הבונוס בגיים אובר מרגיש לא הוגן','מטעני נשק בונוס שהורווחו נשמרים בין ריצות'],
+ ['העזרה הנסתרת משעממת ילדים מיומנים','בונוס ההדיפה המושלמת מתגמל דיוק גם כשהאזור רחב'],
+ ['אחרי שלב 60 לולאת הבוסים חוזרת על אותם בוסים','בלולאה הבוס מקבל דרגת כוכב (⭐) ופלטת צבעים חדשה, ועוד HP'],
+ ['עקיצות הבוס בעברית גולשות מהבועה','עקיצות קצרות, עד כ-20 תווים']
+];
+var fl=$('flips');
+chaos.forEach(function(c,i){
+  var b=el('button','flip','<div class="in"><div class="f"><div class="lab">💥 '+(c[2]||'שבירה')+'</div><div class="t">'+c[0]+'</div><div class="no">#'+(i+1)+' · הקישו לתיקון ↻</div></div><div class="b"><div class="lab">🔧 תיקון</div><div class="t">'+c[1]+'</div><div class="no">#'+(i+1)+' · '+'🤖 המאמן'+'</div></div></div>');
+  b.type='button';b.onclick=function(){b.classList.toggle('open');cnt()};fl.appendChild(b);
+});
+function cnt(){$('fixCount').textContent='🔧 '+fl.querySelectorAll('.open').length+' / '+chaos.length+' תוקנו'}
+cnt();
+$('fixAll').onclick=function(){[].forEach.call(fl.children,function(c,i){setTimeout(function(){c.classList.add('open');cnt()},RM?0:i*60)})};
+$('breakAll').onclick=function(){[].forEach.call(fl.children,function(c){c.classList.remove('open')});cnt()};
+
+/* ---------- convergence ---------- */
+var clusters=[
+ ['A','🎁','מתנה יומית ורצף','#ffd25a'],
+ ['B','🪐','תבנית הבוס והסגל','#ff9a3c'],
+ ['C','🎯','קרב עם מד ההדיפה','#8dff6a'],
+ ['D','⚖️','הגברת קושי והוגנות','#ff5fa2'],
+ ['E','🏆','נשקי בונוס כגביעים','#a98bff'],
+ ['F','🎬','מחזה (פתיחה, פרצופים, מפה)','#4fe3ff'],
+ ['G','💾','שמירה ובטיחות אופליין','#cfd6ff']
+];
+var gx=$('galaxy');
+[200,330,460].forEach(function(r){var o=el('div','orbit');o.style.width=r*1.5+'px';o.style.height=r+'px';gx.appendChild(o)});
+clusters.forEach(function(c,i){
+  var a=(i/clusters.length)*Math.PI*2-Math.PI/2, rx=i%2?36:42, ry=i%2?34:40;
+  var d=el('div','cl','<div class="p" style="background:'+c[3]+';color:'+c[3]+'"><span style="color:#1a1240">'+c[1]+'</span></div><b>'+c[0]+' · '+c[2]+'</b>');
+  d.style.left=(50+rx*Math.cos(a))+'%';d.style.top=(50+ry*Math.sin(a))+'%';gx.appendChild(d);
+});
+var must=[
+ ['מתנה יומית אחרי השלב הראשון שעוברים ביום, לפי התאריך המקומי. אף פעם לא ניתנת כשהשעון זז אחורה','u'],
+ ['שלב בונוס כל 10 שלבים, עם תבנית בוס מבוססת נתונים. הסגל: שבתאי, השמש, צדק, מאדים, חור שחור, שביט, ואז לולאה עם דרגת כוכב','u'],
+ ['<b>מכניקת ההדיפה של המשתמש:</b> קליע של הבוס טס אל הקלע, מקישים על האסטרונאוט (או על כפתור גדול ״קפוץ!״) כדי שיקפוץ, המד צריך להיות ב-90%+ כדי לשלוח את הקליע בחזרה, והחטאה = פגיעה','u'],
+ ['הקליע שהודפים פוגע בבוס. הדיפה מושלמת (98%+) עושה נזק משולש',''],
+ ['הבוסים מתחזקים לפי דרגה: יותר HP, קליע מהיר יותר, אזור צר יותר במד, מד מהיר יותר','u'],
+ ['כשנגמרים החיים בשלב בונוס, הריצה נגמרת (הכלל של המשתמש), אבל השמירה משלב 9 נשארת, כך שאפשר לנסות את הבוס שוב','u'],
+ ['ניצחון על בוס מעניק את הנשק המיוחד שלו (פצצת אטום וכו׳) כמטענים שמורים, עד 3','u'],
+ ['שדות שמירה חדשים עם ברירות מחדל. שמירות ישנות נטענות. מעלים את <span class="en">CACHE</span> ב-<span class="en">sw</span>','']
+];
+must.forEach(function(m){$('mustList').appendChild(el('li',null,m[0]+(m[1]?' <span class="who u" style="font-size:.68rem">🧑‍🚀 מבוסס על רעיון המשתמש</span>':'')))});
+['רצף עם סליחה על יום אחד, ולוח מתנות ל-7 ימים. רגע פתיחת קופסת המתנה במסך הסיכום',
+ 'עזרה נסתרת שמרחיבה את אזור המד אחרי כישלונות. תקרה של 120 ש׳ שבה הבוס בורח במקום גיים אובר',
+ 'כרטיס כניסה לבוס עם שם בעברית ועקיצות, פס HP ברוחב מלא לבוס, ואירועים רגילים מבוטלים בשלבי בונוס'
+].forEach(function(s){$('shouldList').appendChild(el('li',null,s))});
+['🎾 מונה ראלי','💓 צליל דופק','😠 מצבי רוח ופרצופים לבוס','🏆 מדף גביעים','👤 טיזר לבוס הבא','📮 דוור חלל'].forEach(function(s){$('couldList').appendChild(el('span','pill',s))});
+['🗺️ מסך מפת מערכת השמש','🖼️ שידור חוזר בגלריית הבוסים','🎨 סקינים קוסמטיים לקלע'].forEach(function(s){$('wontList').appendChild(el('span','pill',s))});
+
+var ins=[
+ ['💫','<span class="who u" style="margin-bottom:8px">🧑‍🚀 הרעיון של המשתמש במרכז</span><br>ההדיפה של טבעת-המסור, שהמשתמש המציא, היא הלב של כל הפיצ׳ר. הקשה אחת ומד אחד הם מבחן מיומנות שאפשר להשתמש בו שוב ושוב, הם עובדים במגע ובעכבר, והם הופכים את המתקפות של הבוס לתחמושת שלך.'],
+ ['📋','כל בוס משתמש באותה מכניקה עם מראה אחר, ולכן הסגל הוא רק נתונים: להוסיף בוס = להוסיף שורה אחת (ספרייט, מהירות, אזור במד, HP).'],
+ ['🔗','שני החצאים מתחברים: מדי פעם המתנה היומית יכולה להכיל מטען של נשק בונוס, כך שמשחק יומי מזין את קרבות הבוס. והגביעים מהבוסים נותנים סיבה לשמור על הרצף.'],
+ ['🪢','הגיים אובר הוא מה שעומד על הכף, והשמירה משלב 9 היא רשת הביטחון. כך נשאר המתח שהמשתמש רוצה, בלי שילדים יאבדו שעות של התקדמות.'],
+ ['🎛️','ההוגנות יושבת על שלושה כפתורי כוונון לכל בוס: מהירות הקליע, מהירות המד ואזור ההצלחה במד. הקושי והעזרה הנסתרת מסובבים את אותם שלושה כפתורים.']
+];
+ins.forEach(function(x){$('insights').appendChild(el('div','ins','<span class="st">'+x[0]+'</span>'+x[1]))});
+
+/* ---------- parry fight ---------- */
+var tiers=[
+ {nm:'שבתאי',k:'saturn',zone:90,cyc:1.7,fly:2.6,proj:'saw',w:'טבעת שבתאי',col:'#e0a24a',taunt:'הטבעת שלי באה!',ouch:'אאוץ׳…'},
+ {nm:'השמש',k:'sun',zone:93,cyc:1.35,fly:2.1,proj:'ray',w:'קרן שמש',col:'#ffb02e',taunt:'תרגיש את החום!',ouch:'אוי, נכוויתי…'},
+ {nm:'חור שחור',k:'hole',zone:96,cyc:1.05,fly:1.7,proj:'orb',w:'פצצת חור שחור',col:'#000',taunt:'אני אבלע אותך!',ouch:'אוווו…'}
+];
+var tb=$('tierBtns');
+tiers.forEach(function(t,i){var b=el('button','btn ghost',(['🪐','☀️','🕳️'][i])+' '+t.nm+' · '+t.zone+'%');b.type='button';b.onclick=function(){setTier(i)};tb.appendChild(b)});
+var ticks=$('mTicks');[100,90,80,70,60,50,40,30,20,10].forEach(function(v){var s=el('span',null,v);s.style.top=(100-v)+'%';ticks.appendChild(s)});
+var cv=$('fight'),cx=cv.getContext('2d'),W=cv.width,H=cv.height;
+var G={tier:0,assist:false,fails:0,state:'idle',hp:300,max:300,hearts:3,rally:0,meter:0,t0:0,phaseT:0,proj:0,back:0,msg:'',bubble:'',bubbleT:0,flash:0};
+var BOSS={x:170,y:130},SLING={x:590,y:300},ASTRO={x:650,y:290};
+function zone(){var z=tiers[G.tier].zone;if(G.assist)z=Math.max(75,z-3*G.fails);return z}
+function setTier(i){G.tier=i;[].forEach.call(tb.children,function(b,j){b.setAttribute('aria-pressed',j===i?'true':'false')});reset()}
+function reset(){G.max=G.hp=300*({0:1,1:2,2:5}[G.tier]);G.hearts=3;G.rally=0;G.fails=0;G.state='idle';G.msg='';G.bubble='';ui();setMsg('לחצו ״התחל קרב״');$('startBtn').disabled=false;$('jumpBtn').disabled=true}
+function ui(){
+  $('bossName').textContent=tiers[G.tier].nm+(G.tier===2?' (בוס 5)':G.tier===1?' (בוס 2)':' (בוס 1)');
+  $('bossHpTxt').textContent=Math.max(0,G.hp)+' / '+G.max+' HP';
+  $('bossHpBar').style.width=Math.max(0,G.hp/G.max*100)+'%';
+  $('hearts').textContent='❤️'.repeat(Math.max(0,G.hearts))+'🖤'.repeat(3-Math.max(0,G.hearts));
+  $('rally').textContent='ראלי x'+G.rally;
+  $('zoneTxt').textContent='אזור: '+zone()+'%+'+(G.assist&&G.fails?' (הורחב)':'');
+  $('mZone').style.height=(100-zone())+'%';
+}
+function setMsg(m,c){var e=$('fightMsg');e.textContent=m;e.style.color=c||'#fff'}
+$('assistBtn').onclick=function(){G.assist=!G.assist;this.setAttribute('aria-pressed',G.assist);ui()};
+$('startBtn').onclick=function(){reset();G.state='between';G.phaseT=0.6;this.disabled=true;setMsg('')};
+function launch(){G.state='warn';G.phaseT=1.2;G.bubble=tiers[G.tier].taunt;G.bubbleT=1.4;$('jumpBtn').disabled=true}
+function jump(){
+  if(G.state!=='fly')return;
+  var v=Math.round(G.meter);
+  if(v>=zone()){
+    var perfect=v>=98,dmg=(perfect?3:1)*60*(G.tier===2?2:1);
+    G.rally++;G.hp-=dmg;G.state='back';G.back=0;
+    setMsg(perfect?'מושלם! ×3':'הדיפה! ('+v+'%)',perfect?'#ffd25a':'#8dff6a');
+    G.bubble=tiers[G.tier].ouch;G.bubbleT=1.2;
+  } else { hit('החטאה ('+v+'%), נחשב פגיעה!') }
+  $('jumpBtn').disabled=true;ui();
+}
+function hit(m){G.hearts--;G.rally=0;G.fails++;G.state='hurt';G.phaseT=0.9;setMsg(m,'#ff4d5e');if(!RM){var a=$('arena');a.classList.remove('shake');void a.offsetWidth;a.classList.add('shake')}ui()}
+$('jumpBtn').onclick=jump;$('meter').onclick=jump;
+cv.addEventListener('pointerdown',function(e){var r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;if(Math.hypot(x-ASTRO.x,y-ASTRO.y)<70||G.state==='fly')jump()});
+addEventListener('keydown',function(e){if(e.code==='Space'&&G.state==='fly'){e.preventDefault();jump()}});
+function drawBoss(t){
+  var tr=tiers[G.tier];cx.save();cx.translate(BOSS.x,BOSS.y+Math.sin(t*1.5)*6);
+  var angry=Math.min(G.rally,4)/4;
+  if(tr.k==='saturn'){cx.strokeStyle=G.rally?'rgb(255,'+(230-angry*180)+','+(170-angry*150)+')':'#ffe9a8';cx.lineWidth=8;cx.beginPath();cx.ellipse(0,0,110,26,-.25,Math.PI,2*Math.PI);cx.stroke();cx.fillStyle=tr.col;cx.beginPath();cx.arc(0,0,62,0,7);cx.fill();cx.beginPath();cx.ellipse(0,0,110,26,-.25,0,Math.PI);cx.stroke()}
+  else if(tr.k==='sun'){cx.strokeStyle='#ffd25a';cx.lineWidth=7;for(var i=0;i<12;i++){var a=i/12*6.28+t*.4;cx.beginPath();cx.moveTo(Math.cos(a)*72,Math.sin(a)*72);cx.lineTo(Math.cos(a)*92,Math.sin(a)*92);cx.stroke()}cx.fillStyle=tr.col;cx.beginPath();cx.arc(0,0,64,0,7);cx.fill()}
+  else{cx.strokeStyle='#a98bff';cx.lineWidth=10;cx.beginPath();cx.ellipse(0,0,110,28,t*.3%6.28*0+.1,0,7);cx.stroke();cx.fillStyle='#000';cx.beginPath();cx.arc(0,0,56,0,7);cx.fill();cx.strokeStyle='#ff9a3c';cx.lineWidth=4;cx.stroke()}
+  var ec=tr.k==='hole'?'#fff':'#1a1240';cx.fillStyle=ec;cx.beginPath();cx.arc(-20,-8,7,0,7);cx.arc(20,-8,7,0,7);cx.fill();
+  cx.strokeStyle=ec;cx.lineWidth=5;cx.lineCap='round';cx.beginPath();cx.moveTo(-32,-26);cx.lineTo(-10,-18);cx.moveTo(32,-26);cx.lineTo(10,-18);cx.stroke();
+  cx.beginPath();if(G.state==='back')cx.arc(0,26,10,0,7);else{cx.moveTo(-16,24);cx.quadraticCurveTo(0,14,16,24)}cx.stroke();
+  cx.restore();
+  if(G.bubbleT>0){cx.save();cx.font='bold 22px Segoe UI, Arial';cx.direction='rtl';var tw=cx.measureText(G.bubble).width+28;var bx=BOSS.x+70,by=30;cx.fillStyle='#fff';cx.beginPath();cx.roundRect?cx.roundRect(bx,by,tw,40,16):cx.rect(bx,by,tw,40);cx.fill();cx.fillStyle='#1a1240';cx.textAlign='center';cx.fillText(G.bubble,bx+tw/2,by+28);cx.restore()}
+}
+function drawProj(x,y,t){
+  var p=tiers[G.tier].proj;cx.save();cx.translate(x,y);
+  if(p==='saw'){cx.rotate(t*14);cx.fillStyle='#dfe4ff';cx.beginPath();for(var i=0;i<16;i++){var a=i/16*6.28,r=i%2?26:18;cx.lineTo(Math.cos(a)*r,Math.sin(a)*r)}cx.closePath();cx.fill();cx.fillStyle='#ffd25a';cx.beginPath();cx.arc(0,0,8,0,7);cx.fill()}
+  else if(p==='ray'){var g=cx.createRadialGradient(0,0,2,0,0,26);g.addColorStop(0,'#fff');g.addColorStop(.4,'#ffd25a');g.addColorStop(1,'rgba(255,154,60,0)');cx.fillStyle=g;cx.beginPath();cx.arc(0,0,26,0,7);cx.fill()}
+  else{cx.fillStyle='#a98bff';cx.beginPath();cx.arc(0,0,18,0,7);cx.fill();cx.fillStyle='#000';cx.beginPath();cx.arc(0,0,10,0,7);cx.fill()}
+  cx.restore();
+}
+function drawSlingAstro(t){
+  cx.save();cx.strokeStyle='#c98a3a';cx.lineWidth=10;cx.lineCap='round';cx.beginPath();cx.moveTo(SLING.x,H);cx.lineTo(SLING.x,SLING.y);cx.lineTo(SLING.x-24,SLING.y-40);cx.moveTo(SLING.x,SLING.y);cx.lineTo(SLING.x+24,SLING.y-40);cx.stroke();
+  cx.strokeStyle='#ff5fa2';cx.lineWidth=4;cx.beginPath();cx.moveTo(SLING.x-24,SLING.y-40);cx.quadraticCurveTo(SLING.x,SLING.y-20,SLING.x+24,SLING.y-40);cx.stroke();
+  var jy=G.state==='back'?-Math.sin(Math.min(1,G.back*2)*Math.PI)*50:0;
+  if(G.state==='fly'){cx.strokeStyle='rgba(141,255,106,'+(.5+.5*Math.sin(t*10))+')';cx.lineWidth=4;cx.beginPath();cx.arc(ASTRO.x,ASTRO.y,46+4*Math.sin(t*10),0,7);cx.stroke()}
+  cx.translate(ASTRO.x,ASTRO.y+jy);cx.fillStyle='#fff';cx.beginPath();cx.arc(0,-22,18,0,7);cx.fill();
+  cx.fillStyle='#0b0e2a';cx.beginPath();cx.ellipse(0,-22,12,9,0,0,7);cx.fill();
+  cx.fillStyle=G.meter>=zone()?'#8dff6a':'#4fe3ff';cx.fillRect(-8,-22+8-G.meter/100*16,16,3);
+  cx.fillStyle='#fff';cx.beginPath();cx.roundRect?cx.roundRect(-15,-4,30,34,10):cx.rect(-15,-4,30,34);cx.fill();
+  cx.restore();
+}
+var last=performance.now(),T=0;
+function frame(now){
+  var dt=Math.min(.05,(now-last)/1000);last=now;T+=dt;
+  var tr=tiers[G.tier];
+  if(G.state==='fly'||G.state==='warn'){var ph=(T%tr.cyc)/tr.cyc;G.meter=(ph<.5?ph*2:2-ph*2)*100}
+  if(G.bubbleT>0)G.bubbleT-=dt;
+  if(G.state==='between'){G.phaseT-=dt;if(G.phaseT<=0)launch()}
+  else if(G.state==='warn'){G.phaseT-=dt;if(G.phaseT<=0){G.state='fly';G.proj=0;$('jumpBtn').disabled=false;setMsg('')}}
+  else if(G.state==='fly'){G.proj+=dt/tr.fly;if(G.proj>=1){$('jumpBtn').disabled=true;hit('ההדיפה פוספסה, נחשב פגיעה!')}}
+  else if(G.state==='back'){G.back+=dt/0.7;if(G.back>=1){if(G.hp<=0){G.state='won';setMsg('ניצחת! קיבלת את הגביע: '+tr.w+' 🏆','#ffd25a');$('startBtn').disabled=false}else{G.state='between';G.phaseT=0.8}}}
+  else if(G.state==='hurt'){G.phaseT-=dt;if(G.phaseT<=0){if(G.hearts<=0){G.state='lost';setMsg('המשחק נגמר. השמירה משלב 9 נשארת 💾','#ff9a3c');$('startBtn').disabled=false}else{G.state='between';G.phaseT=.5;setMsg('')}}}
+  ui();
+  $('needle').style.bottom=G.meter+'%';$('mPct').textContent=Math.round(G.meter)+'%';
+  $('mPct').style.color=G.meter>=98?'#ffd25a':G.meter>=zone()?'#8dff6a':'#fff';
+  cx.clearRect(0,0,W,H);
+  cx.fillStyle='#1b1450';cx.beginPath();cx.ellipse(W/2,H+260,W*.9,300,0,0,7);cx.fill();
+  if(G.state==='warn'&&!RM&&Math.floor(T*8)%2){cx.fillStyle='rgba(255,77,94,.18)';cx.fillRect(0,0,W,H)}
+  if(G.state==='warn'){cx.save();cx.fillStyle='#ff4d5e';cx.font='bold 26px Segoe UI, Arial';cx.textAlign='center';cx.direction='rtl';cx.fillText('⚠ מתקפה מתקרבת',W/2,H/2+10);cx.restore()}
+  drawBoss(T);drawSlingAstro(T);
+  var sx=BOSS.x+60,sy=BOSS.y+20,ex=SLING.x+20,ey=SLING.y-40;
+  if(G.state==='fly'){var p=G.proj;drawProj(sx+(ex-sx)*p,sy+(ey-sy)*p-Math.sin(p*Math.PI)*60,T)}
+  if(G.state==='back'){var q=G.back;drawProj(ex+(BOSS.x-ex)*q,ey+(BOSS.y-ey)*q-Math.sin(q*Math.PI)*80,T)}
+  if(G.rally>=2){cx.save();cx.font='900 28px Segoe UI, Arial';cx.fillStyle='#4fe3ff';cx.textAlign='center';cx.fillText('ראלי x'+G.rally+'!',W/2,60);cx.restore()}
+  requestAnimationFrame(frame);
+}
+setTier(0);requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

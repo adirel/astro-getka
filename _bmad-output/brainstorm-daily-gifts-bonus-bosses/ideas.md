@@ -1,0 +1,129 @@
+---
+topic: Daily gifts and bonus boss levels every 10 levels
+goal: Give players a reason to come back every day and add peak moments to the game
+mode: autonomous
+created: 2026-12-23T18:08
+status: complete
+---
+
+- (idea) Daily gift: once a day, finishing a level grants a gift
+- (idea) Every 10 levels a bonus level with a boss from across the universe (e.g. Saturn)
+- (idea) Each bonus boss is stronger than the previous one
+- (idea) Each bonus level gives a special weapon, e.g. an atom bomb
+- (technique) started What If Scenarios
+- (question) Goal (return daily + peak moments) was inferred by the coach from the kickoff; user has not explicitly confirmed it yet
+- (idea) Bonus boss level is survival: if your health runs out, the game is over
+- (idea) Saturn boss attacks by throwing asteroids at the player
+- (direction) User asked the coach to invent the asteroid-opportunity idea; coach gave one spark: hit an incoming asteroid with the slingshot to send it back at Saturn for big damage
+- (decision) User adopted the spark: hitting an incoming asteroid sends it back to damage Saturn
+- (idea) Every few seconds one of Saturn's rings turns into a saw blade and launches at the slingshot like a missile
+- (idea) To dodge the ring saw, tap the astronaut beside the slingshot so he jumps to knock the ring back
+- (idea) When the astronaut jumps, a power meter rises and falls; tap at 90% or higher so he repels the ring and throws it back
+- (idea) Missing the meter timing counts as a hit on the player
+- (idea) All bosses share the same core mechanic (projectile at slingshot + astronaut timing-meter parry); each celestial body only reskins it with its own power
+- (idea) Sun boss: same mechanic but fires sun rays instead of ring saws
+- (idea) Each bonus boss is simply a stronger boss than the last (details still open)
+- (direction) User: 'think on your own, invent and finish' — switching stance from facilitator to autonomous (Ideate for me) for the rest of the run
+- (idea by coach) Boss strength scale 1: each bonus boss has more HP (e.g. boss N = 300 x N)
+- (idea by coach) Boss strength scale 2: projectiles fly faster each tier, so the parry window comes sooner
+- (idea by coach) Boss strength scale 3: the meter's success zone shrinks per tier (90%+ on Saturn, 93% on the Sun, 96% on a black hole)
+- (idea by coach) Boss strength scale 4: the meter swings faster each tier
+- (idea by coach) Boss strength scale 5: later bosses fire two projectiles in a row - parry, then parry again
+- (idea by coach) Boss strength scale 6: feint attacks - the projectile wobbles and fakes a launch before it really comes
+- (idea by coach) Boss strength scale 7: later bosses move around the sky so your shots must lead them
+- (idea by coach) Boss strength scale 8: shield phases - the boss is invulnerable until you parry its attack back into it
+- (idea by coach) Boss strength scale 9: from tier 3, the boss summons minion stars that shoot ordinary missiles while it charges
+- (idea by coach) What if the parried projectile is the main way to damage the boss - perfect parry = big hit, so skill beats money
+- (idea by coach) What if a perfect parry (98-100%) does triple damage and shows a special word like 'מושלם!'
+- (idea by coach) What if game over on a bonus level is softened for kids: you restart from the level before the boss, keeping coins but not the bonus weapon
+- (idea by coach) What if the bonus level has no time limit - it ends only when the boss or you run out of health
+- (idea by coach) What if the boss talks in Hebrew speech bubbles - taunts before attacking, whimpers when hit
+- (idea by coach) What if the daily gift is delivered by a small UFO that lands next to the astronaut after the first cleared level of the day
+- (technique) started First Principles Thinking
+- (insight by coach) Bedrock facts: no server, so 'a day' can only come from the device clock; saves are unvalidated localStorage; players are kids in short sessions; one mechanic must reskin across all bosses
+- (idea by coach) Daily gift key = local date string (YYYY-MM-DD) stored as lastGiftDate; a gift is due when today's date differs
+- (idea by coach) Clock cheating is accepted (offline single-player) but capped: moving the clock backward never grants a gift, and only one gift per real date string
+- (idea by coach) Daily streak counter: consecutive days raise the gift tier (day 1 coins, day 3 potion, day 7 a mystery box)
+- (idea by coach) Streak forgiveness: missing one day keeps the streak ('shield' token), because kids don't control their screen time
+- (idea by coach) Gift is earned, not free: it appears only after clearing the first level of the day, matching the user's ask
+- (idea by coach) Gift contents scale with level reached, so a level-40 player isn't handed 10 coins
+- (idea by coach) Gift pool: coins, a health potion, one free upgrade, a temporary weapon for one level, a cosmetic slingshot skin
+- (idea by coach) A 7-day gift calendar shown in Hebrew on the level summary, so kids see what tomorrow brings
+- (idea by coach) Gift opening is a moment: a box on the summary screen that shakes and bursts when tapped, with a sound
+- (idea by coach) Bonus level numbering: levels 10, 20, 30... replace the normal level; the next level resumes normal play
+- (idea by coach) Boss roster in order: 10 Saturn (ring saws), 20 Sun (sun rays), 30 Jupiter (storm eye tornados), 40 Mars (red dust rocks), 50 black hole (pulls your shots), 60 comet (ice shards), then loop with +1 star rank
+- (idea by coach) One shared boss template: hp, attackEvery, projectile sprite, projectile speed, meterZone, meterSpeed, special flag - each boss is just a data row
+- (idea by coach) Bonus weapon is a once-per-boss reward: winning grants it, and it is stored with a charge count
+- (idea by coach) Bonus weapon list: atom bomb (clears the screen), black-hole bomb (sucks stars together), freeze ray (freezes all for 5 s), gravity hammer, meteor call
+- (idea by coach) Atom bomb rule: one charge, damages every star on screen for a % of its HP so it never one-shots bosses
+- (idea by coach) Bonus weapon is usable in the boss fight itself: you start the boss fight with last boss's reward, creating a chain
+- (idea by coach) New saved fields with defaults: lastGiftDate '', giftStreak 0, bossesBeaten 0, bonusCharges {} - old saves load fine
+- (idea by coach) Bonus levels are short (60-90 s) to fit kids' sessions
+- (idea by coach) The meter is the bedrock skill: one tap, readable at a glance, works with touch and mouse equally
+- (idea by coach) Reduced motion: boss screen shake and flashing attacks disabled, meter still works
+- (technique) started Metaphor Mapping
+- (idea by coach) Metaphor - boss fight IS a tennis match: each parry is a return; the boss can return it again, creating a rally that speeds up
+- (idea by coach) Tennis: rally counter on screen ('ראלי x3!'); the longer the rally, the more damage the final hit does
+- (idea by coach) Tennis: the crowd - stars in the background cheer for the boss or for you depending on who's winning
+- (idea by coach) Tennis: 'match point' - when the boss is under 10% HP, music and colors shift and its attacks come faster
+- (idea by coach) Metaphor - daily gift IS mail from space: a space postman (a little alien on a rocket) delivers a parcel
+- (idea by coach) Mail: the parcel has a Hebrew note from a different planet each day ('ד״ש מנפטון!')
+- (idea by coach) Mail: a 'mailbox' icon on the main menu shows a glowing dot when today's gift is waiting to be earned
+- (idea by coach) Metaphor - bonus level IS a TV season finale: a dramatic intro card with the boss name, title and a 'previously' replay of your best hit
+- (idea by coach) Finale: the boss gets a cinematic entrance - Saturn slowly rises from behind the planet surface
+- (idea by coach) Finale: after winning, a 'next season' teaser silhouette of the next boss (who's at level 20?)
+- (idea by coach) Metaphor - bonus weapon IS a trophy: it lives in a trophy shelf in the shop, showing each boss you've beaten
+- (idea by coach) Trophy: weapons are named after the boss that dropped them (טבעת שבתאי, קרן שמש), not just generic bombs
+- (idea by coach) Trophy: the atom bomb is the trophy of the final loop boss - the hardest to earn
+- (idea by coach) Metaphor - the meter IS a heartbeat: it pulses with a heartbeat sound that speeds up as the projectile approaches
+- (idea by coach) Heartbeat: the astronaut's visor shows the meter, so eyes stay near the slingshot
+- (idea by coach) Metaphor - streak IS a campfire: each day adds a log; missing two days lets it go out, but embers remain (half the streak)
+- (idea by coach) Metaphor - boss IS a planet with moods: Saturn gets angry (red rings) after each parried saw, which makes it attack faster
+- (idea by coach) Moods: the boss reuses the existing star face system - bosses have big expressive faces too
+- (idea by coach) Metaphor - game over IS a crash landing: the astronaut floats away and is rescued by the UFO back at the checkpoint
+- (idea by coach) Metaphor - the whole progression IS a solar system map: a map screen showing levels as a path from Earth outward, bosses as planets
+- (technique) started Chaos Engineering
+- (idea by coach) Break: a young kid can't hit 90% and loses to Saturn forever -> fix: each failed attempt widens the meter zone by 3% (hidden assist), down to 75%
+- (idea by coach) Break: game over on a bonus level wipes hours of progress -> fix: game over only ends the run; the save from level 9 stays, so 'load' retries the boss
+- (idea by coach) Break: tapping the astronaut conflicts with dragging the slingshot right next to him -> fix: astronaut tap target only active while a boss projectile is incoming, shown with a pulsing ring
+- (idea by coach) Break: alternative parry input - a big 'קפוץ!' button appears on screen during an incoming attack, for kids who miss the small astronaut
+- (idea by coach) Break: the meter is invisible to muted or deaf players if it relies on the heartbeat -> the meter is always visual first; sound is a bonus
+- (idea by coach) Break: a player is dragging the slingshot when the saw arrives -> releasing or tapping the astronaut both count; the drag is cancelled, not fired
+- (idea by coach) Break: two attacks overlap at high tiers -> at most one boss projectile is in flight at a time; 'double' attacks are sequential
+- (idea by coach) Break: atom bomb makes every later boss trivial -> bonus weapons deal % of HP to normal stars but a fixed 20% to bosses
+- (idea by coach) Break: players hoard the atom bomb forever -> charges cap at 3; extras turn into coins
+- (idea by coach) Break: changing the device clock farms gifts -> gift only once per date string AND the new date must be later than lastGiftDate
+- (idea by coach) Break: playing at 23:59 then 00:01 gives two gifts in two minutes -> acceptable, it's a real new day; keeps the rule simple
+- (idea by coach) Break: a kid who plays once a week never sees streak rewards -> the day-1 gift alone must feel worth it (box + coins + chance of a rare item)
+- (idea by coach) Break: an old save at level 25 skips Saturn and Sun -> bosses unlock by level crossed: an old level-25 save meets the level-30 boss next and can replay missed bosses from a 'boss gallery'
+- (idea by coach) Break: missile attacks, meteor shower, golden star and boss all at once = chaos -> bonus levels disable normal events; only the boss and its minions
+- (idea by coach) Break: boss HP bar unreadable on small phones -> a full-width boss HP bar under the HUD with the boss name in Hebrew
+- (idea by coach) Break: the saw hits too fast to react on slow devices (low fps) -> attacks are timed in seconds of game time with a fixed 1.2 s warning flash before launch
+- (idea by coach) Break: boss fight too long at high tiers and kids leave -> hard cap 120 s; if time runs out, boss flees and you get a smaller reward, no game over
+- (idea by coach) Break: service worker serves the old build after release -> bump CACHE (project rule)
+- (idea by coach) Break: daily gift popup interrupts the level summary flow -> gift appears as a box on the summary, tapping is optional; unopened gift waits in the mailbox
+- (idea by coach) Break: the gift gives a temporary weapon but the player is mid-run on level 10 boss -> temporary weapons can't be used in boss fights (keeps bosses fair)
+- (idea by coach) Break: losing the bonus weapon on game over feels unfair -> once earned, bonus weapon charges are kept across runs (saved)
+- (idea by coach) Break: hidden assist makes skilled kids bored -> perfect-parry bonus rewards precision even when the zone is wide
+- (idea by coach) Break: boss loop after level 60 repeats the same bosses -> loop with a star rank (⭐) on the boss and a new color palette, plus +HP
+- (idea by coach) Break: Hebrew text in boss taunts overflows -> short taunts, max ~20 characters
+- (technique) started convergence: Affinity Clustering then MoSCoW
+- (decision by coach) Clusters: (A) Daily gift and streak, (B) Boss template and roster, (C) Parry meter combat, (D) Difficulty scaling and fairness, (E) Bonus weapons as trophies, (F) Spectacle (intro, faces, map), (G) Save and offline safety
+- (decision by coach) MUST: daily gift after first cleared level of the day, keyed on local date, never granted when the clock moves backward
+- (decision by coach) MUST: bonus level every 10 levels with a data-driven boss template; roster Saturn, Sun, Jupiter, Mars, black hole, comet, then loop with a star rank
+- (decision by coach) MUST: user's parry mechanic - boss projectile at slingshot, tap astronaut (or a big 'קפוץ!' button) to jump, meter must be at 90%+ to send it back, miss = hit
+- (decision by coach) MUST: parried projectile damages the boss; perfect parry (98%+) does triple damage
+- (decision by coach) MUST: bosses get stronger by tier - more HP, faster projectile, narrower meter zone, faster meter
+- (decision by coach) MUST: running out of health in a bonus level ends the run (user's rule), but the level-9 save remains so the boss can be retried
+- (decision by coach) MUST: winning a boss grants that boss's special weapon (atom bomb etc.) as saved charges, capped at 3
+- (decision by coach) MUST: new save fields with defaults; old saves load; bump sw CACHE
+- (decision by coach) SHOULD: streak with one-day forgiveness and a 7-day gift calendar; gift box opening moment on the summary screen
+- (decision by coach) SHOULD: hidden assist widening the meter zone after failures; 120 s cap where the boss flees instead of game over
+- (decision by coach) SHOULD: boss entrance card with Hebrew name and taunts, full-width boss HP bar, normal events disabled during bonus levels
+- (decision by coach) COULD: rally counter, heartbeat sound, boss moods with faces, trophy shelf, next-boss teaser, space postman
+- (decision by coach) WON'T now: solar system map screen, boss gallery replays, cosmetic slingshot skins
+- (insight by coach) The user's ring-saw parry is the heart of the whole feature: one tap + one meter is a reusable skill test, works for touch and mouse, and turns the boss's attacks into your ammo
+- (insight by coach) Because every boss is the same mechanic with a different look, the roster is just data: adding a boss = one row (sprite, speed, meter zone, HP)
+- (insight by coach) The two halves connect: the daily gift can occasionally contain a bonus-weapon charge, so daily play feeds boss fights, and boss trophies give a reason to keep the streak
+- (insight by coach) Game over is the stakes, the level-9 save is the safety net - the tension the user wants without kids losing hours of progress
+- (insight by coach) Fairness lives in three dials per boss: projectile speed, meter speed and meter zone - difficulty and the hidden assist both turn the same dials
