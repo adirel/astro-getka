@@ -19,6 +19,10 @@
 
 **משחק חינמי בעברית לילדים ולכל המשפחה · עובד בנייד ובמחשב · אפשר להתקין ולשחק גם בלי אינטרנט**
 
+### [▶️ Play now · לשחק עכשיו](https://adirel.github.io/astro-getka/)
+
+<img src="public/screenshot-phone.png" alt="Astro-Getka gameplay: an astronaut and a slingshot on a cratered planet launch a rock at smiling stars, with a 'טראח!' explosion" width="320">
+
 </div>
 
 ---
@@ -154,6 +158,10 @@ npm run preview
 ```
 
 The production output is generated in `dist/`. To test the installable/offline PWA behavior, use the production preview over `localhost` or HTTPS; service workers are disabled during Vite development.
+
+### Deployment
+
+Every push to `main` builds the game and publishes it to GitHub Pages at https://adirel.github.io/astro-getka/ (see `.github/workflows/deploy-pages.yml`). The build uses relative paths, so the same `dist/` also works at the root of any static host.
 
 ## 💾 Saves and scores
 

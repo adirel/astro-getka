@@ -1,5 +1,6 @@
-const CACHE = "astro-getka-v8";
-const CORE = ["/", "/index.html", "/manifest.webmanifest", "/icon.svg", "/assets/app.js", "/assets/index.css"];
+const CACHE = "astro-getka-v9";
+// Relative to this script, so the cache works at a domain root or under a sub-path.
+const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon.svg", "./assets/app.js", "./assets/index.css"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(CORE)));

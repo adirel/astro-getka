@@ -5,6 +5,7 @@
   "description": "Astro-Getka (אסטרו-גטקה): a free, offline-ready Hebrew space slingshot browser game built with TypeScript, Vite and Canvas 2D.",
   "keywords": ["game", "browser-game", "space-game", "slingshot", "canvas", "pwa", "offline", "hebrew", "rtl", "kids"],
   "repository": { "type": "git", "url": "https://github.com/adirel/astro-getka.git" },
+  "homepage": "https://adirel.github.io/astro-getka/",
   "type": "module",
   "scripts": {
     "dev": "vite",

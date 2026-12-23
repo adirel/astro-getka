@@ -2,16 +2,17 @@
   "name": "אסטרו-גטקה",
   "short_name": "גטקה",
   "description": "משחק רוגטקת חלל חינמי בעברית לכל המשפחה — משגרים, מפוצצים כוכבים ומשדרגים נשק. עובד גם בלי אינטרנט.",
-  "id": "/",
+  "id": "./",
   "categories": ["games", "entertainment", "kids"],
   "lang": "he",
   "dir": "rtl",
-  "start_url": "/",
+  "start_url": "./",
+  "scope": "./",
   "display": "standalone",
   "background_color": "#090c1d",
   "theme_color": "#090c1d",
   "orientation": "portrait",
   "icons": [
-    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
 }
