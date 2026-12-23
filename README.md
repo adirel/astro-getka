@@ -121,6 +121,31 @@ The production output is generated in `dist/`. To test the installable/offline P
 
 Scores and the latest completed-level checkpoint are kept in the current browser profile. They are **not synced between devices** and are cleared if that browser's site data is removed. Saving is available after completing a level; the main menu's **טעינה** button resumes the saved checkpoint.
 
+## 🤖 Developing with BMad
+
+This project uses the [BMad Method](https://github.com/bmad-code-org/BMAD-METHOD) AI agent skills for planning and building features. The skills are installed in `.agents/skills/`, their configuration and scripts are in `_bmad/`, and every brainstorm and plan they produce is saved in `_bmad-output/`. Project rules for AI agents (Hebrew RTL text, offline play, save compatibility, the service worker cache bump, asking before commits) are in [`AGENTS.md`](AGENTS.md).
+
+Run the skills from an AI coding agent that supports them, such as GitHub Copilot. The `uv` Python tool must be installed.
+
+### Typical feature flow
+
+1. **Brainstorm**: `/bmad-brainstorming <idea>` runs an ideation session and saves the ideas to `_bmad-output/brainstorm-<topic>/`.
+2. **Build**: `/bmad-build Use our brainstorming results` writes a plan (`_bmad-output/plan-<topic>.md`) and waits for your approval. It then implements the plan, reviews the code, runs `npm run build`, and gives you a checklist of things to test by playing. It asks before committing.
+3. **Play-test** using that checklist. There is no automated test suite.
+
+### Other useful commands
+
+| Command | What it does |
+| --- | --- |
+| `/bmad status` | Shows the installation status and suggests a next step |
+| `/bmad setup` | Installs or updates BMad in the project |
+| `/bmad-project-context` | Creates or refreshes the agent rules in `AGENTS.md` |
+| `/bmad-review` | Reviews a diff, pull request or document |
+| `/bmad-walkthrough` | Guides you through a commit or file |
+| `/bmad-party-mode` | Discusses an idea with several BMad agent personas |
+
+Past runs are good examples: see `_bmad-output/brainstorm-expressive-stars/` with `plan-expressive-stars.md`, and `_bmad-output/brainstorm-weapon-action/` with `plan-weapon-action.md`.
+
 ---
 
 <div align="center">
