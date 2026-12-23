@@ -1,0 +1,135 @@
+---
+topic: Weapon feel, style and action in Astro-Getka
+goal: Make every weapon feel unique and exciting (sound, explosion, motion), add new weapons and more action; plain TS + Canvas, offline, Hebrew
+mode: autonomous
+created: 2026-12-23T14:30
+status: complete
+---
+
+- (technique) started Sensory Exploration
+- (idea by coach) All sounds synthesized live with the browser's built-in Web Audio API in one small sfx.ts: no audio files, no library, works offline
+- (idea by coach) Rock: dull 'tok' on launch, crunchy gravel crumble on impact
+- (idea by coach) Chicken: pitch-bent squawk on launch, a 'bawk!' and a feather puff on impact
+- (idea by coach) Fridge: low hum in flight, ice crack plus glass clink on impact
+- (idea by coach) Car: engine rev rising with speed, a 'beep-beep' horn just before impact, tire screech
+- (idea by coach) Arrow missile: filtered-noise rocket whoosh and a deep sub-bass boom
+- (idea by coach) Arrow Plus satellite: Sputnik-style radio beeps in flight, laser ping on impact
+- (idea by coach) Patriot: rising siren during flight and a double boom (interception sound)
+- (idea by coach) Flip-flop: a sharp 'SHLAK!' slap (the legendary mom slap); the star is left with a red flip-flop print and is stunned
+- (idea by coach) Slingshot rubber creak whose pitch rises the further you pull
+- (idea by coach) Phone haptics: navigator.vibrate pulse scaled by weapon power
+- (idea by coach) Mute toggle (Hebrew label) saved with default on, so old saves keep loading
+- (technique) started Lotus Blossom
+- (idea by coach) Rock special: splits into 3 pebbles that each bounce once
+- (idea by coach) Chicken special: feather explosion that drifts slowly, and it lays an egg that drops and pops a second small blast
+- (idea by coach) Fridge special: frost ring freezes stars in the blast for 1.5s (no drift, blue tint); frozen stars shatter for bonus damage
+- (idea by coach) Car special: skids across leaving a burning tire track, then explodes with flashing car-alarm lights
+- (idea by coach) Arrow special: visible shockwave ring plus a rising smoke column
+- (idea by coach) Arrow Plus special: splits mid-air into 3 homing mini-rockets
+- (idea by coach) Patriot special: auto-intercepts enemy missiles on its path with a Hebrew 'יירוט!' callout
+- (idea by coach) Flip-flop special: boomerangs back after the hit and can hit a second star on the way
+- (idea by coach) Each weapon gets its own particle palette
+- (idea by coach) Each weapon gets its own explosion shape: ring, star burst, cross, spiral
+- (idea by coach) Weapon-specific debris: pebbles, feathers, ice cubes, bolts and tires, smoke puffs
+- (idea by coach) Impact marks that stay on the star: crack, stuck feathers, frost, tire mark, flip-flop print
+- (technique) started Analogical Thinking
+- (idea by coach) Hitstop: freeze the frame for 40-120ms on heavy impacts, like fighting games
+- (idea by coach) Bullet-time slow motion on the last kill of a level
+- (idea by coach) Camera zoom punch for heavy weapons
+- (idea by coach) Every kill bursts like a firework in the star's own color, with a crackle tail
+- (idea by coach) Multi-kill combo counter in one shot ('קומבו x3!') with rising pitch
+- (idea by coach) Angry Birds-style: tap during flight to trigger the weapon's ability
+- (idea by coach) Billiards: some weapons (rock) ricochet off screen edges
+- (idea by coach) Comic-book Hebrew sound words per weapon: 'בום!', 'שלאק!', 'טראח!', 'קוקוריקו!'
+- (idea by coach) Level clear celebration: astronaut dance plus a crowd-cheer sound
+- (idea by coach) Kill sounds climb a musical scale so a chain of kills plays a melody
+- (technique) started Concept Blending (new weapons)
+- (idea by coach) New weapon Watermelon (אבטיח): bursts into seeds that rain down as a cluster bomb
+- (idea by coach) New weapon Falafel burst (פלאפל): fires 5 small falafel balls in quick succession
+- (idea by coach) New weapon Bamba bag (במבה): pops into a puff cloud that hits several times
+- (idea by coach) New weapon Saba's walking stick (מקל של סבא): spins like a propeller and pierces through stars
+- (idea by coach) New weapon Rubber duck (ברווז גומי): bounces between stars, squeaking every bounce
+- (idea by coach) New weapon Disco ball (כדור דיסקו): blinds stars so they cannot fire, and reflects beams to several stars
+- (idea by coach) New weapon Washing machine (מכונת כביסה): spins and sucks nearby stars into a vortex
+- (idea by coach) New weapon Magnet (מגנט): pulls stars together, then explodes in the middle of the cluster
+- (idea by coach) New weapon Bowling ball (כדור באולינג): rolls straight through a line of stars, strike sound
+- (idea by coach) New weapon Pinata (פיניאטה): breaks into candy that gives coins
+- (idea by coach) New weapon Cat (חתול): lands on a star and scratches it over time, meowing
+- (idea by coach) New weapon Black-hole marble (גולת חור שחור): premium weapon that swallows everything in a radius
+- (idea by coach) New weapon Shofar (שופר): a sound-wave cone that pushes and damages stars in an arc
+- (idea by coach) New weapon Balloon (בלון): floats slowly, and you tap anywhere to pop it right there
+- (technique) started Elemental Forces
+- (idea by coach) Fire: burn damage over time; burning stars glow orange and can light neighbours
+- (idea by coach) Water: wet stars conduct electricity, setting up lightning combos
+- (idea by coach) Earth: heavy shards stick to stars and drag them down
+- (idea by coach) Air: a wind gust pushes every star to one side into a tight cluster
+- (idea by coach) New weapon Lightning (ברק): chain lightning jumping between up to 4 stars
+- (idea by coach) Element combos: frozen + heavy hit = shatter bonus; wet + lightning = double chain; burning + wind = spreading fire
+- (idea by coach) Level themes power up matching weapons: ice boosts the fridge, lava boosts fire
+- (technique) started What If Scenarios
+- (idea by coach) What if weapons were alive: the chicken lands on the star and pecks it a few times
+- (idea by coach) What if you could steer: drag after launch to nudge the car a little mid-flight
+- (idea by coach) What if stars had gravity: shots bend around big stars, enabling trick shots
+- (idea by coach) What if holding longer charged a glowing super shot with a bigger explosion
+- (idea by coach) What if upgrades changed looks: rock to golden rock to diamond rock
+- (idea by coach) What if two weapons combined: chicken driving the car
+- (idea by coach) What if timing mattered: tap at the moment of impact for a critical 'מושלם!' hit
+- (idea by coach) What if combos filled an ultimate meter that releases a screen-wide meteor shower
+- (idea by coach) What if stars dodged slow weapons more often, rewarding fast ones
+- (technique) started Anti-Solution
+- (idea by coach) Different flight paths: chicken flutters in waves, fridge drops heavy, arrow flies straight, satellite curves
+- (idea by coach) Projectiles tumble and spin in flight with spin set by the drag
+- (idea by coach) Each upgrade level adds a visible perk, not only bigger numbers
+- (idea by coach) Launch anticipation: slingshot recoil, astronaut lean, dust puff
+- (idea by coach) Unique trails: feathers, frost mist, exhaust smoke, sparkles, rainbow
+- (idea by coach) Critical hits show big yellow shaking numbers
+- (idea by coach) Shop preview: tap a weapon to watch a looping demo of its explosion on a dummy star
+- (idea by coach) Shooting down incoming missiles pays coins
+- (idea by coach) Funny miss sounds when a shot leaves the screen (a fading squawk for the chicken)
+- (technique) started Crazy 8s (more action)
+- (idea by coach) Boss star every 5 levels with armor plates that break off
+- (idea by coach) Meteor-shower bonus round: 10 seconds of unlimited fast rock shots
+- (idea by coach) Combo multiplier on coins
+- (idea by coach) Hebrew kill-streak callouts: 'וואו!', 'מטורף!', 'בלתי עציר!'
+- (idea by coach) Big slow-motion finisher explosion when the last star dies
+- (idea by coach) Golden zigzag star that moves fast and pays a bonus
+- (idea by coach) Daily weapon challenge, e.g. chicken only today
+- (idea by coach) Treasure asteroid crosses the top; hitting it gives a free trial of a random weapon
+- (technique) started SCAMPER on the slingshot
+- (idea by coach) Substitute: heavy weapons fire from a cannon skin instead of the slingshot
+- (idea by coach) Combine: a rock upgrade fires 3 rocks in a spread
+- (idea by coach) Modify: aim-preview dots tinted in the weapon's color
+- (idea by coach) Put to other use: a parked fridge at the base blocks one missile
+- (idea by coach) Eliminate the wait: a rapid-fire weapon (falafel) for frantic action
+- (idea by coach) Reverse: drag an incoming missile to catch it and throw it back
+- (technique) started Time Shifting
+- (idea by coach) Medieval catapult weapon hurling a flaming boulder on a high arc
+- (idea by coach) David's sling (קלע דוד): tiny stone, huge critical on big stars with a 'גוליית!' bonus
+- (idea by coach) Future laser: instant straight beam, hold to sweep
+- (idea by coach) Cartoon anvil (סדן): drops from the top of the screen onto the aimed spot
+- (idea by coach) 2150 nanobot swarm that seeks the lowest-HP stars
+- (idea by coach) Retro 8-bit weapon with pixel explosion and chiptune blips
+- (idea by coach) Dreidel (סביבון): spins and drills, lands on נ/ג/ה/ש for a random effect
+- (idea by coach) Purim gragger (רעשן): noise wave that stuns all stars briefly
+- (idea by coach) Holiday weapons unlocked by the device date (Hanukkah, Purim, Lag BaOmer), fully offline
+- (technique) started Starbursting (how to build it)
+- (idea by coach) Data-driven WeaponStyle table per weapon: sound recipe, trail, explosion kind, ability
+- (idea by coach) Pooled and capped particles so phones stay smooth; reduced motion cuts shake, flash and hitstop
+- (idea by coach) Audio starts only after the first tap (browser autoplay rule)
+- (idea by coach) New weapon IDs are optional in old saves: owned list and upgrades default safely
+- (idea by coach) Big explosions duck other sounds so the mix never gets muddy
+- (technique) started convergence: Affinity Clustering then MoSCoW
+- (decision) Clusters: (A) weapon identity kit (sound, trail, explosion shape, debris, marks, Hebrew sound words); (B) impact feel (hitstop, shake, zoom, combos, slow-mo finisher, haptics); (C) signature abilities per weapon; (D) new weapons; (E) element and status combos; (F) action events (boss, meteor round, golden star)
+- (decision) MUST: sfx.ts with Web Audio synthesized launch/flight/impact sounds per weapon, slingshot creak, and a Hebrew mute toggle saved with default on
+- (decision) MUST: per-weapon trail, explosion shape, debris type and Hebrew comic sound word ('בום!', 'שלאק!', 'קוקוריקו!')
+- (decision) MUST: impact feel scaled by weapon power (hitstop, shake, zoom punch, haptics) plus a multi-kill combo callout with rising pitch; reduced motion respected
+- (decision) SHOULD: one signature special per existing weapon: rock pebbles, chicken egg, fridge freeze+shatter, car burning skid, arrow shockwave, arrow-plus 3 homing rockets, patriot auto-intercept, flip-flop boomerang+stun print
+- (decision) SHOULD: 3 new weapons across price tiers: Watermelon cluster (cheap), Rubber duck bouncer (mid), Lightning chain (premium)
+- (decision) SHOULD: slow-motion finisher on the last star of each level, and a shop preview demo of each weapon
+- (decision) COULD: tap during flight to trigger the special; element combos (frozen shatter, wet + lightning); golden zigzag bonus star; meteor-shower bonus round; boss star every 5 levels; holiday weapons by device date
+- (decision) WON'T this round: combining two weapons, steering mid-flight, star gravity wells, charged super shot (clashes with drag), daily challenge, catching missiles, ultimate meter, retro 8-bit mode
+- (insight) The game is completely silent today: synthesized Web Audio sound is the biggest single upgrade and fits the offline, no-library rule
+- (insight) One data-driven WeaponStyle recipe (sound, trail, burst, words, special) makes every future weapon cheap to add, so new weapons and style are one system
+- (insight) Status effects (freeze, flip-flop stun) plug straight into the new star mood system: dizzy and frozen faces come almost free
+- (insight) Patriot auto-intercept turns the level 6+ star charge-up warning into a defence moment, connecting this build to the last one
+- (insight) Israeli everyday-object weapons (flip-flop, falafel, bamba, shofar, gragger, dreidel) are the game's unique voice; keep new weapons in that spirit

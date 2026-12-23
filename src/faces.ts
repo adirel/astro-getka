@@ -1,14 +1,15 @@
 import { withAlpha } from "./art";
 
-export type StarMood = "neutral" | "happy" | "hurt" | "scared" | "charging" | "glance";
+export type StarMood = "neutral" | "happy" | "hurt" | "scared" | "charging" | "glance" | "frozen" | "dizzy";
 export type Persona = "baby" | "normal" | "elder";
 export type ThemeIdle = "shiver" | "sweat" | "giddy" | null;
 /** What a face actually shows: a mood, or the theme's idle look. */
 export type FaceLook = StarMood | "theme";
 
-const PRIORITY: Record<FaceLook, number> = { hurt: 6, charging: 5, scared: 4, glance: 3, happy: 2, theme: 1, neutral: 0 };
+const PRIORITY: Record<FaceLook, number> = { frozen: 8, dizzy: 7, hurt: 6, charging: 5, scared: 4, glance: 3, happy: 2, theme: 1, neutral: 0 };
 const MAX_COSMETIC_FACES = 3;
 const INK = "#1d1233";
+const ALWAYS_SHOWN: ReadonlySet<FaceLook> = new Set<FaceLook>(["hurt", "charging", "frozen", "dizzy"]);
 
 export function moodPriority(look: FaceLook): number {
   return PRIORITY[look];
@@ -25,12 +26,12 @@ export function blinkLength(persona: Persona): number {
   return persona === "elder" ? 0.34 : 0.14;
 }
 
-/** Hurt and charging always show; other non-neutral looks are capped, highest priority first. */
+/** Hurt, charging, frozen and dizzy always show; other non-neutral looks are capped, highest priority first. */
 export function visibleMoods(wanted: FaceLook[]): FaceLook[] {
-  const shown: FaceLook[] = wanted.map((look) => (look === "hurt" || look === "charging" ? look : "neutral"));
+  const shown: FaceLook[] = wanted.map((look) => (ALWAYS_SHOWN.has(look) ? look : "neutral"));
   wanted
     .map((look, index) => ({ look, index }))
-    .filter(({ look }) => look !== "neutral" && look !== "hurt" && look !== "charging")
+    .filter(({ look }) => look !== "neutral" && !ALWAYS_SHOWN.has(look))
     .sort((a, b) => PRIORITY[b.look] - PRIORITY[a.look])
     .slice(0, MAX_COSMETIC_FACES)
     .forEach(({ look, index }) => { shown[index] = look; });
@@ -127,7 +128,54 @@ export function drawFace(ctx: CanvasRenderingContext2D, o: FaceOptions): void {
   ctx.strokeStyle = INK;
   ctx.lineWidth = lw;
 
-  if (o.look === "happy" || idle === "giddy") {
+  if (o.look === "frozen") {
+    // Ice shell over the star, wide still eyes and chattering teeth.
+    ctx.fillStyle = withAlpha("#bfeaff", 0.42);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.95, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.lineWidth = lw * 0.8;
+    ctx.strokeStyle = withAlpha("#ffffff", 0.85);
+    ctx.beginPath();
+    ctx.arc(-r * 0.2, -r * 0.25, r * 0.55, Math.PI * 1.05, Math.PI * 1.45);
+    ctx.stroke();
+    ctx.strokeStyle = INK;
+    ctx.lineWidth = lw;
+    for (const side of [-1, 1]) openEye(ctx, side * ex, ey, er, lw, { ...o, blink: 0, gazeX: 0, gazeY: 0 }, 0.35);
+    const w = r * 0.14;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.rect(-w, my - r * 0.05, w * 2, r * 0.1);
+    ctx.fill();
+    ctx.lineWidth = lw * 0.7;
+    ctx.stroke();
+    ctx.beginPath();
+    for (let i = 1; i < 4; i += 1) {
+      ctx.moveTo(-w + (w * 2 * i) / 4, my - r * 0.05);
+      ctx.lineTo(-w + (w * 2 * i) / 4, my + r * 0.05);
+    }
+    ctx.stroke();
+  } else if (o.look === "dizzy") {
+    ctx.lineWidth = lw * 0.9;
+    for (const side of [-1, 1]) {
+      ctx.beginPath();
+      for (let i = 0; i <= 18; i += 1) {
+        const a = i * 0.7 * side;
+        const d = (er * 1.1 * i) / 18;
+        const px = side * ex + Math.cos(a) * d;
+        const py = ey + Math.sin(a) * d;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+    const w = r * 0.14;
+    ctx.beginPath();
+    ctx.moveTo(-w, my);
+    ctx.quadraticCurveTo(-w / 2, my - r * 0.07, 0, my);
+    ctx.quadraticCurveTo(w / 2, my + r * 0.07, w, my);
+    ctx.stroke();
+  } else if (o.look === "happy" || idle === "giddy") {
     ctx.lineWidth = lw * 1.2;
     happyEye(ctx, -ex, ey, er);
     happyEye(ctx, ex, ey, er);

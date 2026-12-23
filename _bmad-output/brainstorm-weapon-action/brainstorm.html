@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אסטרו-גטקה · Weapon Feel, Style &amp; Action — Brainstorm Keepsake</title>
+<style>
+:root{
+  --ink:#07061f; --deep:#110c38; --violet:#2a1b6b; --plum:#4b1f7a;
+  --pink:#ff4fa3; --yel:#ffd23f; --cyan:#45e0ff; --lime:#8cff6a; --orange:#ff8a3d; --red:#ff4b4b;
+  --paper:#fff7e6; --text:#efeaff; --muted:#b6aee0;
+  --display:"Arial Black","Segoe UI Black","Helvetica Neue",Impact,sans-serif;
+  --body:"Segoe UI",system-ui,-apple-system,"Noto Sans Hebrew","Arial Hebrew",Arial,sans-serif;
+  --sketch:"Comic Sans MS","Chalkboard SE","Segoe Print","Bradley Hand",cursive;
+  --mono:Consolas,"SF Mono",Menlo,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--ink);color:var(--text);font-family:var(--body);line-height:1.5;overflow-x:hidden;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%,#fff8 50%,transparent 51%),
+    radial-gradient(1px 1px at 72% 34%,#fff6 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 42% 66%,#fff7 50%,transparent 51%),
+    radial-gradient(1px 1px at 88% 82%,#fff5 50%,transparent 51%),
+    radial-gradient(1px 1px at 25% 90%,#fff6 50%,transparent 51%);
+  background-size:420px 420px,530px 530px,610px 610px,370px 370px,480px 480px;
+  background-attachment:fixed}
+.he{direction:rtl;unicode-bidi:isolate;font-family:var(--body)}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:3px}
+
+/* ---------- HERO ---------- */
+.hero{position:relative;min-height:min(92vh,900px);display:grid;place-items:center;overflow:hidden;
+  background:radial-gradient(ellipse at 70% 20%,#3a1f8a 0%,transparent 55%),radial-gradient(ellipse at 15% 85%,#5b1a5e 0%,transparent 50%),var(--ink)}
+#sky{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.hero-inner{position:relative;text-align:center;padding:2rem 1rem;pointer-events:none;max-width:980px}
+.hero-inner .clickable{pointer-events:auto}
+.kicker{display:inline-block;font-family:var(--mono);letter-spacing:.25em;text-transform:uppercase;font-size:.75rem;color:var(--cyan);
+  border:1px solid #45e0ff66;padding:.35rem .8rem;border-radius:99px;background:#07061faa}
+.title{font-family:var(--display);font-size:clamp(3.2rem,11vw,8.5rem);line-height:.95;margin:.6rem 0 .2rem;
+  background:linear-gradient(180deg,#fff 0%,var(--yel) 45%,var(--orange) 75%,var(--pink) 100%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 6px 0 #2a0f4f) drop-shadow(0 0 30px #ff4fa355)}
+.subtitle{font-family:var(--display);font-size:clamp(1.1rem,3vw,1.9rem);letter-spacing:.04em;margin:.2rem 0 1rem;color:#fff}
+.goal{max-width:720px;margin:0 auto;color:var(--muted);font-size:1.02rem;background:#07061fb3;border-radius:14px;padding:.8rem 1.1rem;border:1px solid #ffffff1f}
+.goal b{color:var(--yel)}
+.stats{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:1.3rem}
+.stat{background:#120d38dd;border:2px solid #ffffff22;border-radius:16px;padding:.55rem 1rem;min-width:110px}
+.stat .n{font-family:var(--display);font-size:2rem;color:var(--yel);line-height:1}
+.stat .l{font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hint{margin-top:1.1rem;font-family:var(--mono);font-size:.78rem;color:#ffffff99}
+.meta{margin-top:.4rem;font-family:var(--mono);font-size:.72rem;color:#ffffff77}
+
+/* ---------- NAV ---------- */
+nav.route{position:sticky;top:0;z-index:50;background:#07061fe6;backdrop-filter:blur(6px);border-bottom:1px solid #ffffff1a}
+nav.route ol{list-style:none;margin:0 auto;padding:.5rem 1rem;display:flex;gap:.35rem;overflow-x:auto;max-width:1240px;scrollbar-width:thin}
+nav.route a{display:flex;align-items:center;gap:.35rem;white-space:nowrap;text-decoration:none;font-size:.78rem;padding:.3rem .65rem;border-radius:99px;border:1px solid #ffffff22;color:var(--muted)}
+nav.route a:hover,nav.route a.on{background:var(--pink);color:#fff;border-color:var(--pink)}
+nav.route .dot{width:.55rem;height:.55rem;border-radius:50%;background:currentColor;opacity:.8}
+
+/* ---------- SECTIONS ---------- */
+section.tech{position:relative;padding:5rem 1.2rem 4rem;max-width:1240px;margin:0 auto}
+.sec-head{display:flex;align-items:flex-end;gap:1.1rem;margin-bottom:2rem;flex-wrap:wrap}
+.sec-num{font-family:var(--display);font-size:4.5rem;line-height:.8;color:transparent;-webkit-text-stroke:2px var(--accent,var(--pink))}
+.sec-head h2{font-family:var(--display);font-size:clamp(1.8rem,4.5vw,3rem);margin:0;line-height:1;color:#fff}
+.sec-head .tag{display:block;font-family:var(--mono);font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;color:var(--accent,var(--pink));margin-bottom:.35rem}
+.sec-head p{flex-basis:100%;margin:.2rem 0 0;color:var(--muted);max-width:760px}
+.divider{height:60px;background:
+  radial-gradient(circle at 50% 50%,var(--yel) 0 3px,transparent 4px) 0 0/40px 60px repeat-x;opacity:.35}
+
+.js .reveal{opacity:0;transform:translateY(26px) scale(.98);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.9,.3,1.2)}
+.js .reveal.in{opacity:1;transform:none}
+
+.badge{display:inline-block;font-family:var(--display);font-size:.62rem;letter-spacing:.08em;padding:.18rem .5rem;border-radius:6px;text-transform:uppercase;vertical-align:middle}
+.b-must{background:var(--red);color:#fff}
+.b-should{background:var(--yel);color:#2a1200}
+.b-could{background:var(--cyan);color:#04203a}
+.b-wont{background:#3a3560;color:#c9c3f0;text-decoration:line-through}
+
+/* ---------- 01 SENSORY / SOUND LAB ---------- */
+#sensory{--accent:var(--cyan)}
+.lab-intro{display:grid;grid-template-columns:1fr auto;gap:1rem;align-items:center;background:linear-gradient(90deg,#0f2a4a,#14103e);border:2px solid #45e0ff55;border-radius:18px;padding:1.1rem 1.3rem;margin-bottom:1.3rem}
+.lab-intro .chip{font-family:var(--mono);font-size:.75rem;color:var(--cyan)}
+.lab-intro p{margin:.2rem 0 0;font-size:1.08rem}
+.master{display:flex;gap:.6rem;align-items:center}
+.toggle{display:flex;align-items:center;gap:.5rem;background:#07061f;border:2px solid var(--cyan);color:#fff;border-radius:99px;padding:.35rem .9rem .35rem .4rem}
+.toggle .knob{width:34px;height:20px;border-radius:99px;background:var(--lime);position:relative;transition:background .2s}
+.toggle .knob::after{content:"";position:absolute;top:2px;left:16px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.toggle[aria-pressed="false"] .knob{background:#555}
+.toggle[aria-pressed="false"] .knob::after{left:2px}
+.deck{display:grid;gap:.75rem}
+.track{display:grid;grid-template-columns:70px 1fr minmax(240px,42%) 56px;gap:1rem;align-items:center;background:#0d0a2c;border:1px solid #ffffff18;border-left:6px solid var(--c);border-radius:14px;padding:.7rem .9rem}
+.track .emo{font-size:2.3rem;text-align:center;filter:drop-shadow(0 0 8px var(--c))}
+.track h3{margin:0;font-size:1rem;color:var(--c);font-family:var(--display);letter-spacing:.02em}
+.track p{margin:.15rem 0 0;font-size:.93rem}
+.wave{position:relative;height:64px;border-radius:10px;background:repeating-linear-gradient(90deg,#ffffff08 0 1px,transparent 1px 20px),#05041a;overflow:hidden}
+.wave svg{width:100%;height:100%;display:block}
+.wave .phase{position:absolute;bottom:2px;font-family:var(--mono);font-size:.58rem;color:#ffffff66;letter-spacing:.1em}
+.wave .head{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 10px #fff;left:-4px;opacity:0}
+.wave.playing .head{animation:sweep var(--dur,1.2s) linear forwards}
+@keyframes sweep{0%{left:0;opacity:1}98%{opacity:1}100%{left:100%;opacity:0}}
+.play{width:48px;height:48px;border-radius:50%;border:3px solid var(--c);background:#07061f;color:var(--c);font-size:1.1rem;display:grid;place-items:center;transition:transform .15s}
+.play:hover{transform:scale(1.1);background:var(--c);color:#07061f}
+.lab-extras{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:.9rem;margin-top:1.1rem}
+.extra{background:#0d0a2c;border:1px dashed #45e0ff66;border-radius:14px;padding:1rem}
+.extra h4{margin:0 0 .4rem;font-family:var(--display);font-size:.9rem;color:var(--cyan)}
+.extra p{margin:0 0 .6rem;font-size:.93rem}
+.mini-btn{background:var(--cyan);color:#04203a;border:0;border-radius:99px;padding:.4rem .9rem;font-weight:700}
+.mini-btn:hover{background:#fff}
+.vib{display:flex;align-items:flex-end;gap:3px;height:36px}
+.vib i{display:block;width:8px;background:var(--lime);border-radius:2px}
+.creak{display:flex;align-items:center;gap:.6rem}
+.creak input{flex:1;accent-color:var(--pink)}
+
+/* ---------- 02 LOTUS ---------- */
+#lotus{--accent:var(--pink)}
+.lotus{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;max-width:960px;margin:0 auto}
+.petal{position:relative;background:radial-gradient(circle at 30% 20%,#ffffff14,transparent 60%),linear-gradient(160deg,var(--c),#1a1046 85%);border-radius:60% 8px 60% 8px;padding:1.1rem 1.1rem 1.2rem;min-height:170px;border:2px solid #ffffff2a;box-shadow:0 10px 30px #0008;transition:transform .3s}
+.petal:nth-child(3n){border-radius:8px 60% 8px 60%}
+.petal:hover{transform:rotate(-1.5deg) scale(1.03)}
+.petal .emo{font-size:2rem}
+.petal h3{margin:.1rem 0 .3rem;font-family:var(--display);font-size:1rem}
+.petal p{margin:0;font-size:.92rem}
+.lotus-core{border-radius:50%;aspect-ratio:1/1;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#ffd23f 0%,#ff4fa3 55%,#5b1a8a 100%);color:#2a0b2a;padding:1rem;box-shadow:0 0 50px #ff4fa388,inset 0 0 30px #fff6;animation:breathe 4s ease-in-out infinite;align-self:center}
+.lotus-core b{font-family:var(--display);font-size:1.3rem;display:block;line-height:1.05}
+.lotus-core span{font-size:.82rem}
+@keyframes breathe{50%{transform:scale(1.04);box-shadow:0 0 80px #ff4fa3aa,inset 0 0 30px #fff6}}
+.soil{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem;margin-top:1.6rem}
+.soil .cell{background:#150f40;border-radius:16px;padding:1rem;border:1px solid #ffffff1f}
+.soil .cell p{margin:.6rem 0 0;font-size:.92rem}
+.swatches{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.swatches div{height:44px;border-radius:6px;display:grid;grid-template-rows:repeat(3,1fr);overflow:hidden}
+.shapes{display:flex;justify-content:space-around}
+.shapes figure{margin:0;text-align:center;font-size:.7rem;color:var(--muted)}
+.shapes svg{width:52px;height:52px;display:block}
+.debris{display:flex;justify-content:space-around;font-size:1.7rem}
+.marks{display:flex;justify-content:space-around}
+.markstar{position:relative;width:46px;height:46px;font-size:2.3rem;line-height:46px;text-align:center}
+.markstar small{position:absolute;right:-6px;bottom:-4px;font-size:1.05rem;line-height:1}
+
+/* ---------- 03 ANALOGICAL / COMIC ---------- */
+#analogical{--accent:var(--yel)}
+.comic{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;background:#fff;padding:12px;border-radius:6px;transform:rotate(-.4deg);box-shadow:0 20px 60px #000a}
+.panel{position:relative;background:var(--pc,#ffe9a8);color:#1b1030;border:4px solid #1b1030;padding:2.4rem .9rem .9rem;min-height:210px;overflow:hidden;
+  background-image:radial-gradient(#1b103022 1.2px,transparent 1.4px);background-size:9px 9px}
+.panel .cap{position:absolute;top:0;left:0;right:0;background:#fff8dd;border-bottom:3px solid #1b1030;font-family:var(--sketch);font-weight:700;font-size:.78rem;padding:.25rem .6rem;text-transform:uppercase}
+.panel p{position:relative;margin:.5rem 0 0;font-weight:600;font-size:.92rem}
+.panel .vis{height:70px;display:grid;place-items:center;font-size:2.4rem}
+.boomword{font-family:var(--display);font-size:1.5rem;color:#ff3d8b;-webkit-text-stroke:1px #1b1030;text-shadow:2px 2px 0 #1b1030;display:inline-block}
+.frames{display:flex;gap:4px}
+.frames i{width:22px;height:30px;border:2px solid #1b1030;background:#fff;display:block}
+.frames i.f{background:var(--pink);transform:scale(1.25);box-shadow:0 0 0 3px var(--yel)}
+.zoom{position:relative;width:70px;height:60px}
+.zoom i{position:absolute;inset:0;border:3px solid #1b1030;border-radius:4px;animation:zoom 1.6s ease-out infinite}
+.zoom i:nth-child(2){animation-delay:.4s}.zoom i:nth-child(3){animation-delay:.8s}
+@keyframes zoom{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.15);opacity:0}}
+.fw{position:relative;width:70px;height:70px}
+.fw i{position:absolute;left:50%;top:50%;width:4px;height:26px;margin:-26px 0 0 -2px;transform-origin:50% 26px;background:linear-gradient(var(--pink),transparent);border-radius:2px;animation:fw 1.8s ease-out infinite}
+@keyframes fw{0%{height:4px;opacity:1}70%{height:26px;opacity:1}100%{height:26px;opacity:0}}
+.stairs{display:flex;align-items:flex-end;gap:4px;height:56px}
+.stairs i{width:14px;background:#1b1030;border-radius:3px 3px 0 0}
+.ricochet{width:120px;height:64px}
+.words{display:flex;flex-wrap:wrap;gap:.3rem;justify-content:center}
+.words .boomword{font-size:1.05rem}
+.notes{display:flex;align-items:flex-end;gap:6px;height:60px;font-size:1.3rem}
+.panel .mini-btn{position:relative;margin-top:.5rem;background:#1b1030;color:#fff}
+
+/* ---------- 04 CONCEPT BLENDING / CARDS ---------- */
+#blending{--accent:var(--orange)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:1.1rem}
+.card{position:relative;border-radius:16px;padding:8px;background:linear-gradient(145deg,var(--c),#2a1b6b);box-shadow:0 12px 26px #000a;transition:transform .25s}
+.card:hover{transform:translateY(-6px) rotate(var(--tilt,1deg))}
+.card .face{background:#120d38;border-radius:11px;height:100%;padding:.8rem .8rem 1rem;display:flex;flex-direction:column}
+.card .heName{font-family:var(--display);font-size:1.45rem;color:#fff;text-align:right;line-height:1.1}
+.card .enName{font-family:var(--mono);font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;text-align:right}
+.card .art{margin:.5rem 0;height:96px;border-radius:9px;display:grid;place-items:center;font-size:3.4rem;background:radial-gradient(circle,var(--c) 0%,#07061f 75%);position:relative;overflow:hidden}
+.card .art::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent 0 20deg,#ffffff1c 20deg 30deg,transparent 30deg 60deg,#ffffff1c 60deg 70deg,transparent 70deg 110deg,#ffffff1c 110deg 120deg,transparent 120deg 160deg,#ffffff1c 160deg 170deg,transparent 170deg 210deg,#ffffff1c 210deg 220deg,transparent 220deg 260deg,#ffffff1c 260deg 270deg,transparent 270deg 310deg,#ffffff1c 310deg 320deg,transparent 320deg);animation:spin 16s linear infinite}
+.card .art span{position:relative}
+@keyframes spin{to{transform:rotate(360deg)}}
+.card p{margin:0;font-size:.88rem}
+.card .badge{position:absolute;top:-8px;left:-8px;transform:rotate(-10deg);box-shadow:0 3px 0 #0006}
+
+/* ---------- 05 ELEMENTAL ---------- */
+#elemental{--accent:var(--lime)}
+.orbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:1.1rem}
+.orb{text-align:center;padding:1rem}
+.orb .ball{width:120px;height:120px;margin:0 auto .8rem;border-radius:50%;display:grid;place-items:center;font-size:3rem;background:radial-gradient(circle at 35% 30%,#fff9,var(--c) 30%,#07061f 100%);box-shadow:0 0 40px var(--c);animation:float 5s ease-in-out infinite}
+.orb:nth-child(2) .ball{animation-delay:-1s}.orb:nth-child(3) .ball{animation-delay:-2s}.orb:nth-child(4) .ball{animation-delay:-3s}.orb:nth-child(5) .ball{animation-delay:-4s}
+@keyframes float{50%{transform:translateY(-10px)}}
+.orb h3{margin:0;font-family:var(--display);color:var(--c);letter-spacing:.1em;text-transform:uppercase;font-size:1rem}
+.orb p{margin:.3rem 0 0;font-size:.92rem}
+.reactions{margin-top:1.4rem;background:#0b1f12;border:2px solid #8cff6a55;border-radius:18px;padding:1.2rem}
+.reactions h3{margin:0 0 .3rem;font-family:var(--mono);color:var(--lime);font-size:.8rem;letter-spacing:.2em;text-transform:uppercase}
+.eqs{display:flex;flex-wrap:wrap;gap:.8rem;margin:.8rem 0}
+.eq{flex:1 1 220px;display:flex;align-items:center;justify-content:center;gap:.45rem;background:#07061f;border-radius:12px;padding:.7rem;font-size:1.6rem}
+.eq b{font-family:var(--display);color:var(--lime);font-size:1.2rem}
+.eq small{display:block;font-size:.7rem;color:var(--muted);text-align:center}
+.reactions p{margin:.4rem 0 0}
+
+/* ---------- 06 WHAT IF ---------- */
+#whatif{--accent:#c8a6ff}
+.clouds{display:flex;flex-wrap:wrap;gap:1.6rem 1.2rem;justify-content:center;padding-top:1rem}
+.cloud{position:relative;flex:0 1 270px;background:#f4efff;color:#24124a;border-radius:46px;padding:1.2rem 1.3rem;box-shadow:0 0 0 6px #c8a6ff33,0 18px 40px #0009;animation:bob 6s ease-in-out infinite}
+.cloud:nth-child(odd){animation-delay:-3s}
+.cloud:nth-child(3n){animation-duration:7.5s}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#f4efff;border-radius:50%}
+.cloud::before{width:22px;height:22px;left:28px;bottom:-18px}
+.cloud::after{width:11px;height:11px;left:16px;bottom:-34px}
+.cloud .q{font-family:var(--sketch);font-weight:700;color:#7a3cff;font-size:.95rem}
+.cloud p{margin:.1rem 0 0;font-weight:600}
+.cloud .badge{position:absolute;top:-10px;right:14px}
+@keyframes bob{50%{transform:translateY(-8px)}}
+
+/* ---------- 07 ANTI-SOLUTION ---------- */
+#anti{--accent:var(--red)}
+.mirror{font-family:var(--display);font-size:clamp(1.4rem,4vw,2.4rem);color:#ff4b4b44;transform:scaleY(-1);margin:-1.4rem 0 1.4rem;line-height:1;
+  -webkit-mask-image:linear-gradient(to top,#000,transparent);mask-image:linear-gradient(to top,#000,transparent)}
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1rem}
+.flip{position:relative;background:#1a0b1f;border:2px solid #ff4b4b44;border-radius:14px;padding:1rem 1rem 1rem 3.1rem}
+.flip::before{content:"↻";position:absolute;left:.8rem;top:.8rem;width:1.7rem;height:1.7rem;border-radius:50%;display:grid;place-items:center;background:var(--red);color:#fff;font-weight:900}
+.flip p{margin:0;font-size:.93rem}
+.flip .vis{margin-top:.6rem}
+.paths{width:100%;height:120px}
+.trails{display:grid;gap:6px}
+.trails i{display:block;height:10px;border-radius:99px}
+.crit{font-family:var(--display);font-size:2rem;color:var(--yel);text-shadow:3px 3px 0 #a0400a;display:inline-block;animation:shake .4s infinite}
+@keyframes shake{25%{transform:translate(2px,-1px) rotate(2deg)}50%{transform:translate(-2px,1px) rotate(-1deg)}75%{transform:translate(1px,2px)}}
+.upg{display:flex;gap:.5rem;align-items:center;font-size:1.6rem}
+.upg span{font-size:.75rem;color:var(--muted)}
+
+/* ---------- 08 CRAZY 8s ---------- */
+#crazy8{--accent:var(--yel)}
+.sheet{background:var(--paper);color:#2b2140;border-radius:6px;padding:14px;box-shadow:0 20px 60px #000a;position:relative}
+.sheet::before{content:"8:00";position:absolute;top:-18px;right:18px;font-family:var(--display);background:var(--red);color:#fff;padding:.2rem .7rem;border-radius:8px;transform:rotate(4deg)}
+.grid8{display:grid;grid-template-columns:repeat(4,1fr);border:2px dashed #2b214088}
+.grid8 .s{border:1px dashed #2b214066;padding:.9rem .8rem 1rem;min-height:170px;position:relative;font-family:var(--sketch)}
+.grid8 .s .num{position:absolute;top:.3rem;right:.5rem;font-family:var(--display);font-size:1.8rem;color:#2b214022}
+.grid8 .s .doodle{font-size:2.1rem;margin-bottom:.3rem}
+.grid8 .s p{margin:0;font-size:.93rem}
+.grid8 .s .badge{margin-top:.4rem}
+.callouts{display:flex;gap:.3rem;flex-wrap:wrap;margin:.2rem 0 .4rem}
+.callouts span{font-family:var(--display);font-size:1rem;color:#fff;background:var(--pink);padding:.05rem .45rem;border-radius:6px;transform:rotate(-3deg)}
+.callouts span:nth-child(2){background:var(--orange);transform:rotate(2deg)}
+.callouts span:nth-child(3){background:#7a3cff;transform:rotate(-1deg)}
+
+/* ---------- 09 SCAMPER ---------- */
+#scamper{--accent:var(--cyan)}
+.scamper{display:grid;grid-template-columns:repeat(7,1fr);gap:.6rem}
+.sc{background:#0d1838;border:2px solid #45e0ff55;border-radius:14px;padding:.8rem .7rem;display:flex;flex-direction:column}
+.sc .L{font-family:var(--display);font-size:3rem;line-height:1;color:var(--cyan);text-shadow:0 0 18px #45e0ff88}
+.sc h3{margin:.2rem 0 .4rem;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:#fff}
+.sc p{margin:0;font-size:.88rem}
+.sc.empty{opacity:.35;border-style:dashed}
+.sc.empty .L{text-shadow:none;color:#ffffff55}
+.sc .badge{align-self:flex-start;margin-top:.5rem}
+
+/* ---------- 10 TIME SHIFTING ---------- */
+#time{--accent:var(--orange)}
+.timeline{position:relative;padding:2.2rem 0 .5rem;overflow-x:auto}
+.tl-track{position:relative;display:grid;grid-template-columns:repeat(6,minmax(180px,1fr));gap:1rem;min-width:1100px}
+.tl-track::before{content:"";position:absolute;left:0;right:0;top:22px;height:6px;border-radius:99px;background:linear-gradient(90deg,#8b5a2b,#c0392b,#ff8a3d,#8cff6a,#45e0ff,#c8a6ff)}
+.era{position:relative;padding-top:48px}
+.era::before{content:"";position:absolute;top:13px;left:12px;width:24px;height:24px;border-radius:50%;background:var(--ink);border:5px solid var(--c)}
+.era .when{position:absolute;top:-22px;left:0;font-family:var(--mono);font-size:.72rem;color:var(--c);letter-spacing:.12em;text-transform:uppercase}
+.era .box{background:#140f36;border-top:4px solid var(--c);border-radius:10px;padding:.8rem}
+.era .emo{font-size:2rem}
+.era p{margin:.2rem 0 0;font-size:.9rem}
+.era.pixel .box{font-family:var(--mono);image-rendering:pixelated;background:repeating-linear-gradient(0deg,#ffffff08 0 2px,transparent 2px 4px),#140f36}
+.calendar{margin-top:1.6rem;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.cal{background:#1e1236;border-radius:14px;overflow:hidden;border:1px solid #ffffff22}
+.cal .top{background:var(--c);color:#1b1030;font-family:var(--display);padding:.35rem .8rem;display:flex;justify-content:space-between;align-items:center}
+.cal .top .he{font-size:1.2rem}
+.cal .body{padding:.8rem}
+.cal p{margin:0;font-size:.92rem}
+.nun{display:flex;gap:.4rem;margin-top:.5rem}
+.nun span{width:30px;height:30px;display:grid;place-items:center;background:#07061f;border:2px solid var(--yel);border-radius:6px;font-weight:800;color:var(--yel)}
+
+/* ---------- 11 STARBURSTING ---------- */
+#starburst{--accent:var(--yel)}
+.starwrap{position:relative;max-width:860px;margin:0 auto;aspect-ratio:1/0.92}
+.starwrap svg{position:absolute;inset:0;width:100%;height:100%}
+.tip{position:absolute;width:30%;background:#120d38;border:2px solid var(--yel);border-radius:14px;padding:.7rem .8rem;font-size:.88rem;box-shadow:0 0 24px #ffd23f33}
+.tip b{display:block;font-family:var(--mono);font-size:.65rem;color:var(--yel);letter-spacing:.15em;text-transform:uppercase}
+.starcore{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);text-align:center;font-family:var(--display);color:#2a1200;font-size:1.2rem;line-height:1.05}
+
+/* ---------- 12 CONVERGENCE (CLIMAX) ---------- */
+#converge{--accent:var(--pink);max-width:none;padding-left:0;padding-right:0;
+  background:radial-gradient(ellipse at 50% 0%,#4b1f7a 0%,transparent 60%),radial-gradient(ellipse at 50% 100%,#5b1a2e 0%,transparent 55%)}
+#converge > .in-wrap{max-width:1240px;margin:0 auto;padding:0 1.2rem}
+.orbit{position:relative;height:540px;max-width:760px;margin:0 auto 3rem}
+.orbit .sun{position:absolute;left:50%;top:50%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;background:radial-gradient(circle,#fff,#ffd23f 35%,#ff8a3d 70%,#ff4fa3);box-shadow:0 0 80px #ffd23f99;display:grid;place-items:center;text-align:center;color:#3a1200;font-family:var(--display);font-size:.9rem;line-height:1.1;padding:1rem}
+.orbit .ring{position:absolute;left:50%;top:50%;border:1px dashed #ffffff33;border-radius:50%;transform:translate(-50%,-50%)}
+.planet{position:absolute;width:200px;transform:translate(-50%,-50%);text-align:center}
+.planet .ball{width:64px;height:64px;margin:0 auto .35rem;border-radius:50%;display:grid;place-items:center;font-family:var(--display);font-size:1.6rem;color:#fff;background:radial-gradient(circle at 35% 30%,#fffa,var(--c) 35%,#100a30);box-shadow:0 0 26px var(--c)}
+.planet p{margin:0;font-size:.82rem;background:#07061fcc;border-radius:10px;padding:.35rem .5rem}
+.planet p b{color:var(--c)}
+
+.mos-title{text-align:center;font-family:var(--display);font-size:clamp(1.6rem,5vw,3.2rem);margin:0 0 .4rem}
+.mos-sub{text-align:center;color:var(--muted);margin:0 0 2rem}
+.tier{position:relative;margin:0 auto 2rem;border-radius:24px;padding:1.4rem 1.4rem 1.6rem}
+.tier-head{display:flex;align-items:center;gap:1rem;margin-bottom:1rem}
+.tier-head .word{font-family:var(--display);font-size:clamp(2.4rem,7vw,4.6rem);line-height:.85;letter-spacing:.02em}
+.tier-head .desc{font-family:var(--mono);font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;opacity:.85}
+.must{background:radial-gradient(circle at 15% 50%,#ff4b4b55,transparent 60%),#2a0718;border:3px solid var(--red);box-shadow:0 0 60px #ff4b4b55}
+.must .word{color:var(--red);text-shadow:0 0 30px #ff4b4b}
+.must-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1.1rem}
+.blast{position:relative;padding:1.6rem 1.3rem 1.3rem;background:#120518;border-radius:18px;overflow:hidden;border:1px solid #ff4b4b66}
+.blast::before{content:"";position:absolute;width:260px;height:260px;right:-90px;top:-90px;
+  clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);background:radial-gradient(circle,#ffd23f,#ff4b4b 70%);opacity:.22;animation:spin 30s linear infinite}
+.blast .ico{font-size:2.2rem}
+.blast h3{margin:.3rem 0 .4rem;font-family:var(--display);font-size:1.1rem;color:var(--yel)}
+.blast p{position:relative;margin:0;font-size:.98rem}
+.should{background:#2a2207;border:3px solid var(--yel);max-width:1180px}
+.should .word{color:var(--yel)}
+.should-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1rem}
+.sh{background:#17120a;border-radius:16px;padding:1.1rem;border:1px solid #ffd23f55}
+.sh p{margin:0 0 .7rem}
+.specials{display:grid;grid-template-columns:repeat(2,1fr);gap:.35rem}
+.specials span{background:#2b230c;border-radius:8px;padding:.3rem .5rem;font-size:.82rem}
+.tiers3{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;align-items:end}
+.tiers3 div{text-align:center;border-radius:12px;padding:.6rem .3rem;background:#2b230c}
+.tiers3 .emo{font-size:2rem}
+.tiers3 .coins{color:var(--yel);letter-spacing:-.15em}
+.tiers3 small{display:block;font-size:.72rem;color:var(--muted)}
+.could{background:#071d2a;border:3px solid var(--cyan);max-width:1120px}
+.could .word{color:var(--cyan)}
+.could-chips{display:flex;flex-wrap:wrap;gap:.6rem}
+.could-chips span{background:#0c2c40;border:1px solid #45e0ff88;border-radius:99px;padding:.45rem .9rem;font-size:.93rem}
+.wont{background:#12102a;border:3px dashed #5a5490;max-width:1060px;filter:saturate(.6)}
+.wont .word{color:#7d77b8;text-decoration:line-through;text-decoration-thickness:6px}
+.hangar{display:flex;flex-wrap:wrap;gap:.6rem}
+.hangar span{background:#1c1a38;color:#a39dd0;border-radius:8px;padding:.45rem .8rem;font-size:.9rem;border:1px solid #3a3560;position:relative}
+.hangar span::before{content:"💤 ";}
+.verbatim{font-size:.82rem;color:var(--muted);margin:.9rem 0 0;font-style:italic}
+
+.insights{position:relative;margin:4rem auto 0;max-width:1100px;padding:0 1.2rem}
+.insights h2{text-align:center;font-family:var(--display);font-size:clamp(1.8rem,5vw,3.4rem);margin:0;background:linear-gradient(90deg,var(--cyan),#fff,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.insights .sub{text-align:center;color:var(--muted);margin:.3rem 0 2rem}
+.ins-list{display:grid;gap:1.1rem}
+.ins{position:relative;display:grid;grid-template-columns:76px 1fr;gap:1rem;align-items:center;background:linear-gradient(90deg,#1c1250,#0d0a2c);border:1px solid #ffffff26;border-radius:20px;padding:1.1rem 1.3rem;overflow:hidden}
+.ins::after{content:"";position:absolute;top:0;left:-40%;width:30%;height:100%;background:linear-gradient(90deg,transparent,#ffffff14,transparent);transform:skewX(-20deg);animation:shine 6s ease-in-out infinite}
+.ins:nth-child(2)::after{animation-delay:1.2s}.ins:nth-child(3)::after{animation-delay:2.4s}.ins:nth-child(4)::after{animation-delay:3.6s}.ins:nth-child(5)::after{animation-delay:4.8s}
+@keyframes shine{0%,60%{left:-40%}100%{left:140%}}
+.ins .star{width:64px;height:64px;display:grid;place-items:center;font-size:2rem;border-radius:50%;background:radial-gradient(circle,#ffd23f55,transparent 70%)}
+.ins p{margin:0;font-size:1.08rem}
+.ins:first-child{border:2px solid var(--yel);box-shadow:0 0 40px #ffd23f33}
+.ins:first-child p{font-size:1.25rem;font-weight:600}
+.silence{display:flex;justify-content:center;margin-top:2.4rem}
+.big-btn{font-family:var(--display);font-size:1.2rem;letter-spacing:.04em;color:#2a0b2a;background:radial-gradient(circle at 30% 30%,#fff,#ffd23f 40%,#ff4fa3);border:0;border-radius:99px;padding:1rem 2rem;box-shadow:0 8px 0 #7a1f5a,0 0 40px #ff4fa388;transition:transform .1s,box-shadow .1s}
+.big-btn:active{transform:translateY(6px);box-shadow:0 2px 0 #7a1f5a,0 0 40px #ff4fa388}
+.big-btn small{display:block;font-family:var(--body);font-size:.72rem;letter-spacing:0;font-weight:600;opacity:.8}
+
+footer{text-align:center;padding:4rem 1rem 3rem;color:#ffffff66;font-family:var(--mono);font-size:.75rem}
+footer .he{font-family:var(--display);font-size:1.6rem;color:#ffffffaa;display:block;margin-bottom:.4rem}
+
+#fx{position:fixed;inset:0;pointer-events:none;z-index:100}
+
+@media (max-width:900px){
+  .track{grid-template-columns:52px 1fr 52px}
+  .track .wave{grid-column:1/-1;grid-row:2}
+  .scamper{grid-template-columns:repeat(2,1fr)}
+  .grid8{grid-template-columns:repeat(2,1fr)}
+  .starwrap{aspect-ratio:auto}
+  .starwrap svg,.starcore{display:none}
+  .tip{position:static;width:auto;margin-bottom:.7rem}
+  .orbit{height:auto;display:grid;grid-template-columns:repeat(2,1fr);gap:1rem}
+  .orbit .sun,.orbit .ring{display:none}
+  .planet{position:static;transform:none;width:auto}
+  .lab-intro{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+  .lotus{grid-template-columns:1fr 1fr}
+  .lotus-core{grid-column:1/-1;max-width:220px;justify-self:center;order:-1}
+  .specials{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+</style>
+</head>
+<body>
+
+<header class="hero" id="top">
+  <canvas id="sky" aria-label="Animated starfield: tap to launch a shot" role="img"></canvas>
+  <div class="hero-inner">
+    <span class="kicker">Brainstorm keepsake · 2026-12-23</span>
+    <h1 class="title"><bdi class="he" lang="he" dir="rtl">אסטרו-גטקה</bdi></h1>
+    <p class="subtitle">Weapon feel, style and action in Astro-Getka</p>
+    <p class="goal"><b>Goal:</b> Make every weapon feel unique and exciting (sound, explosion, motion), add new weapons and more action; plain TS + Canvas, offline, Hebrew</p>
+    <div class="stats">
+      <div class="stat"><div class="n" data-count="techniques">11</div><div class="l">techniques</div></div>
+      <div class="stat"><div class="n" data-count="ideas">101</div><div class="l">ideas</div></div>
+      <div class="stat"><div class="n" data-count="decisions">9</div><div class="l">decisions</div></div>
+      <div class="stat"><div class="n" data-count="insights">5</div><div class="l">insights</div></div>
+    </div>
+    <p class="hint">☄ tap the sky to fire a shot · scroll to launch the mission</p>
+    <p class="meta">mode: autonomous · created 2026-12-23T14:30 · status: complete</p>
+  </div>
+</header>
+
+<nav class="route" aria-label="Techniques">
+  <ol>
+    <li><a href="#sensory"><span class="dot"></span>01 Sensory</a></li>
+    <li><a href="#lotus"><span class="dot"></span>02 Lotus Blossom</a></li>
+    <li><a href="#analogical"><span class="dot"></span>03 Analogical</a></li>
+    <li><a href="#blending"><span class="dot"></span>04 Concept Blending</a></li>
+    <li><a href="#elemental"><span class="dot"></span>05 Elemental</a></li>
+    <li><a href="#whatif"><span class="dot"></span>06 What If</a></li>
+    <li><a href="#anti"><span class="dot"></span>07 Anti-Solution</a></li>
+    <li><a href="#crazy8"><span class="dot"></span>08 Crazy 8s</a></li>
+    <li><a href="#scamper"><span class="dot"></span>09 SCAMPER</a></li>
+    <li><a href="#time"><span class="dot"></span>10 Time Shifting</a></li>
+    <li><a href="#starburst"><span class="dot"></span>11 Starbursting</a></li>
+    <li><a href="#converge"><span class="dot"></span>★ Convergence</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ================= 01 SENSORY EXPLORATION ================= -->
+<section class="tech" id="sensory" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">01</div>
+    <div><span class="tag">Sensory Exploration</span><h2>The Sound Lab</h2></div>
+    <p>Every weapon gets a voice. Each waveform below is a sketch of its launch → flight → impact; press ▶ for a tiny live Web Audio synth of the recipe. Nothing plays until you press.</p>
+  </div>
+
+  <div class="lab-intro reveal">
+    <div>
+      <span class="chip">// sfx.ts</span>
+      <p data-idea>All sounds synthesized live with the browser's built-in Web Audio API in one small sfx.ts: no audio files, no library, works offline</p>
+    </div>
+    <div class="master">
+      <button class="toggle" id="mute" aria-pressed="true" title="Demo sound on/off"><span class="knob"></span><span>🔊 demo sound</span></button>
+    </div>
+  </div>
+
+  <div class="deck">
+    <div class="track reveal" style="--c:#c9b79c"><div class="emo">🪨</div><div><h3>Rock</h3><p data-idea>Rock: dull 'tok' on launch, crunchy gravel crumble on impact</p></div><div class="wave" data-wave="rock"></div><button class="play" data-sfx="rock" aria-label="Play rock sound">▶</button></div>
+    <div class="track reveal" style="--c:#ffb347"><div class="emo">🐔</div><div><h3>Chicken</h3><p data-idea>Chicken: pitch-bent squawk on launch, a 'bawk!' and a feather puff on impact</p></div><div class="wave" data-wave="chicken"></div><button class="play" data-sfx="chicken" aria-label="Play chicken sound">▶</button></div>
+    <div class="track reveal" style="--c:#9fe8ff"><div class="emo">🧊</div><div><h3>Fridge</h3><p data-idea>Fridge: low hum in flight, ice crack plus glass clink on impact</p></div><div class="wave" data-wave="fridge"></div><button class="play" data-sfx="fridge" aria-label="Play fridge sound">▶</button></div>
+    <div class="track reveal" style="--c:#ff5f5f"><div class="emo">🚗</div><div><h3>Car</h3><p data-idea>Car: engine rev rising with speed, a 'beep-beep' horn just before impact, tire screech</p></div><div class="wave" data-wave="car"></div><button class="play" data-sfx="car" aria-label="Play car sound">▶</button></div>
+    <div class="track reveal" style="--c:#ff8a3d"><div class="emo">🚀</div><div><h3>Arrow missile</h3><p data-idea>Arrow missile: filtered-noise rocket whoosh and a deep sub-bass boom</p></div><div class="wave" data-wave="arrow"></div><button class="play" data-sfx="arrow" aria-label="Play arrow missile sound">▶</button></div>
+    <div class="track reveal" style="--c:#b28cff"><div class="emo">🛰️</div><div><h3>Arrow Plus satellite</h3><p data-idea>Arrow Plus satellite: Sputnik-style radio beeps in flight, laser ping on impact</p></div><div class="wave" data-wave="arrowplus"></div><button class="play" data-sfx="arrowplus" aria-label="Play Arrow Plus sound">▶</button></div>
+    <div class="track reveal" style="--c:#45e0ff"><div class="emo">🛡️</div><div><h3>Patriot</h3><p data-idea>Patriot: rising siren during flight and a double boom (interception sound)</p></div><div class="wave" data-wave="patriot"></div><button class="play" data-sfx="patriot" aria-label="Play Patriot sound">▶</button></div>
+    <div class="track reveal" style="--c:#ff4fa3"><div class="emo">🩴</div><div><h3>Flip-flop</h3><p data-idea>Flip-flop: a sharp 'SHLAK!' slap (the legendary mom slap); the star is left with a red flip-flop print and is stunned</p></div><div class="wave" data-wave="flipflop"></div><button class="play" data-sfx="flipflop" aria-label="Play flip-flop sound">▶</button></div>
+  </div>
+
+  <div class="lab-extras">
+    <div class="extra reveal">
+      <h4>🎯 Slingshot creak</h4>
+      <p data-idea>Slingshot rubber creak whose pitch rises the further you pull</p>
+      <div class="creak"><label for="pull" style="font-size:.8rem;color:var(--muted)">pull</label><input id="pull" type="range" min="0" max="100" value="70"><button class="mini-btn" data-sfx="creak">creak ▶</button></div>
+    </div>
+    <div class="extra reveal">
+      <h4>📳 Phone haptics</h4>
+      <p data-idea>Phone haptics: navigator.vibrate pulse scaled by weapon power</p>
+      <div class="vib" aria-hidden="true"><i style="height:20%"></i><i style="height:30%"></i><i style="height:45%"></i><i style="height:55%"></i><i style="height:70%"></i><i style="height:85%"></i><i style="height:100%"></i></div>
+    </div>
+    <div class="extra reveal">
+      <h4>🔇 Mute toggle</h4>
+      <p data-idea>Mute toggle (Hebrew label) saved with default on, so old saves keep loading</p>
+      <p style="font-size:.8rem;color:var(--muted);margin:0">↑ the demo-sound switch at the top of this lab is a nod to it.</p>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 02 LOTUS BLOSSOM ================= -->
+<section class="tech" id="lotus" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">02</div>
+    <div><span class="tag">Lotus Blossom</span><h2>Eight Petals, Eight Specials</h2></div>
+    <p>A classic 3×3 lotus: the core theme in the middle, one petal per existing weapon around it — then the soil every petal grows from.</p>
+  </div>
+  <div class="lotus">
+    <div class="petal reveal" style="--c:#8a7a62"><div class="emo">🪨</div><h3>Rock</h3><p data-idea>Rock special: splits into 3 pebbles that each bounce once</p></div>
+    <div class="petal reveal" style="--c:#b0701e"><div class="emo">🐔🥚</div><h3>Chicken</h3><p data-idea>Chicken special: feather explosion that drifts slowly, and it lays an egg that drops and pops a second small blast</p></div>
+    <div class="petal reveal" style="--c:#2b8db3"><div class="emo">🧊</div><h3>Fridge</h3><p data-idea>Fridge special: frost ring freezes stars in the blast for 1.5s (no drift, blue tint); frozen stars shatter for bonus damage</p></div>
+    <div class="petal reveal" style="--c:#a52a2a"><div class="emo">🚗🔥</div><h3>Car</h3><p data-idea>Car special: skids across leaving a burning tire track, then explodes with flashing car-alarm lights</p></div>
+    <div class="lotus-core reveal"><div><b>Signature<br>Specials</b><span>one per weapon</span></div></div>
+    <div class="petal reveal" style="--c:#b35a1a"><div class="emo">🚀💨</div><h3>Arrow</h3><p data-idea>Arrow special: visible shockwave ring plus a rising smoke column</p></div>
+    <div class="petal reveal" style="--c:#6a43b8"><div class="emo">🛰️✨</div><h3>Arrow Plus</h3><p data-idea>Arrow Plus special: splits mid-air into 3 homing mini-rockets</p></div>
+    <div class="petal reveal" style="--c:#1f7fa0"><div class="emo">🛡️</div><h3>Patriot</h3><p data-idea>Patriot special: auto-intercepts enemy missiles on its path with a Hebrew '<bdi class="he" lang="he" dir="rtl">יירוט!</bdi>' callout</p></div>
+    <div class="petal reveal" style="--c:#b3236e"><div class="emo">🩴↩️</div><h3>Flip-flop</h3><p data-idea>Flip-flop special: boomerangs back after the hit and can hit a second star on the way</p></div>
+  </div>
+
+  <div class="soil">
+    <div class="cell reveal"><div class="swatches" id="swatches"></div><p data-idea>Each weapon gets its own particle palette</p></div>
+    <div class="cell reveal">
+      <div class="shapes">
+        <figure><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="20" fill="none" stroke="#45e0ff" stroke-width="5"/><circle cx="30" cy="30" r="11" fill="none" stroke="#45e0ff66" stroke-width="3"/></svg>ring</figure>
+        <figure><svg viewBox="0 0 60 60"><polygon points="30,3 36,22 56,18 41,31 53,49 34,40 30,58 26,40 7,49 19,31 4,18 24,22" fill="#ffd23f"/></svg>star burst</figure>
+        <figure><svg viewBox="0 0 60 60"><path d="M24 4h12v20h20v12H36v20H24V36H4V24h20z" fill="#ff4fa3"/></svg>cross</figure>
+        <figure><svg viewBox="0 0 60 60"><path id="spiral" fill="none" stroke="#8cff6a" stroke-width="4" stroke-linecap="round"/></svg>spiral</figure>
+      </div>
+      <p data-idea>Each weapon gets its own explosion shape: ring, star burst, cross, spiral</p>
+    </div>
+    <div class="cell reveal"><div class="debris" aria-hidden="true"><span>🪨</span><span>🪶</span><span>🧊</span><span>🔩</span><span>🛞</span><span>💨</span></div><p data-idea>Weapon-specific debris: pebbles, feathers, ice cubes, bolts and tires, smoke puffs</p></div>
+    <div class="cell reveal"><div class="marks" aria-hidden="true"><div class="markstar">⭐<small>⚡</small></div><div class="markstar">⭐<small>🪶</small></div><div class="markstar">⭐<small>❄️</small></div><div class="markstar">⭐<small>🛞</small></div><div class="markstar">⭐<small>🩴</small></div></div><p data-idea>Impact marks that stay on the star: crack, stuck feathers, frost, tire mark, flip-flop print</p></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 03 ANALOGICAL ================= -->
+<section class="tech" id="analogical" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">03</div>
+    <div><span class="tag">Analogical Thinking</span><h2>Borrowed Thunder</h2></div>
+    <p>Stealing feel from fighting games, fireworks, comic books and billiard tables — laid out as one comic page.</p>
+  </div>
+  <div class="comic reveal">
+    <div class="panel" style="--pc:#ffd6e8"><div class="cap">Fighting games</div><div class="vis"><div class="frames"><i></i><i></i><i class="f"></i><i></i><i></i></div></div><p data-idea>Hitstop: freeze the frame for 40-120ms on heavy impacts, like fighting games</p></div>
+    <div class="panel" style="--pc:#d6ecff"><div class="cap">Bullet-time</div><div class="vis">⏳</div><p data-idea>Bullet-time slow motion on the last kill of a level</p></div>
+    <div class="panel" style="--pc:#fff0b3"><div class="cap">Camera</div><div class="vis"><div class="zoom"><i></i><i></i><i></i></div></div><p data-idea>Camera zoom punch for heavy weapons</p></div>
+    <div class="panel" style="--pc:#e6dcff"><div class="cap">Fireworks</div><div class="vis"><div class="fw" id="fwpanel"></div></div><p data-idea>Every kill bursts like a firework in the star's own color, with a crackle tail</p></div>
+    <div class="panel" style="--pc:#ffe0c2"><div class="cap">Combo</div><div class="vis"><span class="boomword"><bdi class="he" lang="he" dir="rtl">קומבו x3!</bdi></span></div><p data-idea>Multi-kill combo counter in one shot ('<bdi class="he" lang="he" dir="rtl">קומבו x3!</bdi>') with rising pitch</p></div>
+    <div class="panel" style="--pc:#d9ffd6"><div class="cap">Angry Birds</div><div class="vis">👆💥</div><p data-idea>Angry Birds-style: tap during flight to trigger the weapon's ability</p></div>
+    <div class="panel" style="--pc:#d6fff6"><div class="cap">Billiards</div><div class="vis"><svg class="ricochet" viewBox="0 0 120 64"><rect x="2" y="2" width="116" height="60" rx="6" fill="#2e8b57" stroke="#1b1030" stroke-width="3"/><polyline points="10,50 40,6 75,58 112,16" fill="none" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="112" cy="16" r="6" fill="#c9b79c" stroke="#1b1030" stroke-width="2"/></svg></div><p data-idea>Billiards: some weapons (rock) ricochet off screen edges</p></div>
+    <div class="panel" style="--pc:#ffe9a8"><div class="cap">Comic book</div><div class="vis"><div class="words" dir="rtl" lang="he"><span class="boomword"><bdi class="he" lang="he" dir="rtl">בום!</bdi></span><span class="boomword"><bdi class="he" lang="he" dir="rtl">שלאק!</bdi></span><span class="boomword"><bdi class="he" lang="he" dir="rtl">טראח!</bdi></span><span class="boomword"><bdi class="he" lang="he" dir="rtl">קוקוריקו!</bdi></span></div></div><p data-idea>Comic-book Hebrew sound words per weapon: '<bdi class="he" lang="he" dir="rtl">בום!</bdi>', '<bdi class="he" lang="he" dir="rtl">שלאק!</bdi>', '<bdi class="he" lang="he" dir="rtl">טראח!</bdi>', '<bdi class="he" lang="he" dir="rtl">קוקוריקו!</bdi>'</p></div>
+    <div class="panel" style="--pc:#ffd6d6"><div class="cap">Stadium</div><div class="vis">🧑‍🚀💃📣</div><p data-idea>Level clear celebration: astronaut dance plus a crowd-cheer sound</p></div>
+    <div class="panel" style="--pc:#f0e0ff"><div class="cap">Music</div><div class="vis"><div class="notes"><span style="margin-bottom:0">♪</span><span style="margin-bottom:10px">♪</span><span style="margin-bottom:20px">♫</span><span style="margin-bottom:30px">♪</span><span style="margin-bottom:40px">♬</span></div></div><p data-idea>Kill sounds climb a musical scale so a chain of kills plays a melody</p><button class="mini-btn" data-sfx="scale">play the chain ▶</button></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 04 CONCEPT BLENDING ================= -->
+<section class="tech" id="blending" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">04</div>
+    <div><span class="tag">Concept Blending · new weapons</span><h2>The Armory Deck</h2></div>
+    <p>Fourteen collectible weapon cards, each a blend of an everyday object and a space slingshot shot.</p>
+  </div>
+  <div class="cards">
+    <div class="card reveal" style="--c:#2fae4a;--tilt:-1.5deg"><span class="badge b-should">Should · cheap</span><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">אבטיח</bdi></div><div class="enName">Watermelon</div><div class="art"><span>🍉</span></div><p data-idea>New weapon Watermelon (<bdi class="he" lang="he" dir="rtl">אבטיח</bdi>): bursts into seeds that rain down as a cluster bomb</p></div></div>
+    <div class="card reveal" style="--c:#a0742c"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">פלאפל</bdi></div><div class="enName">Falafel burst</div><div class="art"><span>🧆🧆🧆</span></div><p data-idea>New weapon Falafel burst (<bdi class="he" lang="he" dir="rtl">פלאפל</bdi>): fires 5 small falafel balls in quick succession</p></div></div>
+    <div class="card reveal" style="--c:#d6a400;--tilt:-1deg"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">במבה</bdi></div><div class="enName">Bamba bag</div><div class="art"><span>🥜☁️</span></div><p data-idea>New weapon Bamba bag (<bdi class="he" lang="he" dir="rtl">במבה</bdi>): pops into a puff cloud that hits several times</p></div></div>
+    <div class="card reveal" style="--c:#7a5230"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">מקל של סבא</bdi></div><div class="enName">Saba's walking stick</div><div class="art"><span>🦯🌀</span></div><p data-idea>New weapon Saba's walking stick (<bdi class="he" lang="he" dir="rtl">מקל של סבא</bdi>): spins like a propeller and pierces through stars</p></div></div>
+    <div class="card reveal" style="--c:#f2c200;--tilt:-2deg"><span class="badge b-should">Should · mid</span><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">ברווז גומי</bdi></div><div class="enName">Rubber duck</div><div class="art"><span>🦆</span></div><p data-idea>New weapon Rubber duck (<bdi class="he" lang="he" dir="rtl">ברווז גומי</bdi>): bounces between stars, squeaking every bounce</p></div></div>
+    <div class="card reveal" style="--c:#c0c0ff"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">כדור דיסקו</bdi></div><div class="enName">Disco ball</div><div class="art"><span>🪩</span></div><p data-idea>New weapon Disco ball (<bdi class="he" lang="he" dir="rtl">כדור דיסקו</bdi>): blinds stars so they cannot fire, and reflects beams to several stars</p></div></div>
+    <div class="card reveal" style="--c:#4aa3df;--tilt:-1deg"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">מכונת כביסה</bdi></div><div class="enName">Washing machine</div><div class="art"><span>🫧🌀</span></div><p data-idea>New weapon Washing machine (<bdi class="he" lang="he" dir="rtl">מכונת כביסה</bdi>): spins and sucks nearby stars into a vortex</p></div></div>
+    <div class="card reveal" style="--c:#d63a3a"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">מגנט</bdi></div><div class="enName">Magnet</div><div class="art"><span>🧲</span></div><p data-idea>New weapon Magnet (<bdi class="he" lang="he" dir="rtl">מגנט</bdi>): pulls stars together, then explodes in the middle of the cluster</p></div></div>
+    <div class="card reveal" style="--c:#3b3b9e;--tilt:-1.5deg"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">כדור באולינג</bdi></div><div class="enName">Bowling ball</div><div class="art"><span>🎳</span></div><p data-idea>New weapon Bowling ball (<bdi class="he" lang="he" dir="rtl">כדור באולינג</bdi>): rolls straight through a line of stars, strike sound</p></div></div>
+    <div class="card reveal" style="--c:#ff6fb5"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">פיניאטה</bdi></div><div class="enName">Pinata</div><div class="art"><span>🪅🍬</span></div><p data-idea>New weapon Pinata (<bdi class="he" lang="he" dir="rtl">פיניאטה</bdi>): breaks into candy that gives coins</p></div></div>
+    <div class="card reveal" style="--c:#e08a2e;--tilt:-1deg"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">חתול</bdi></div><div class="enName">Cat</div><div class="art"><span>🐱</span></div><p data-idea>New weapon Cat (<bdi class="he" lang="he" dir="rtl">חתול</bdi>): lands on a star and scratches it over time, meowing</p></div></div>
+    <div class="card reveal" style="--c:#111;--tilt:2deg"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">גולת חור שחור</bdi></div><div class="enName">Black-hole marble</div><div class="art" style="background:radial-gradient(circle,#000 25%,#7a3cff 45%,#07061f 75%)"><span>⚫</span></div><p data-idea>New weapon Black-hole marble (<bdi class="he" lang="he" dir="rtl">גולת חור שחור</bdi>): premium weapon that swallows everything in a radius</p></div></div>
+    <div class="card reveal" style="--c:#c9a26a"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">שופר</bdi></div><div class="enName">Shofar</div><div class="art"><span>📯〰️</span></div><p data-idea>New weapon Shofar (<bdi class="he" lang="he" dir="rtl">שופר</bdi>): a sound-wave cone that pushes and damages stars in an arc</p></div></div>
+    <div class="card reveal" style="--c:#ff4b6e;--tilt:-2deg"><div class="face"><div class="heName"><bdi class="he" lang="he" dir="rtl">בלון</bdi></div><div class="enName">Balloon</div><div class="art"><span>🎈</span></div><p data-idea>New weapon Balloon (<bdi class="he" lang="he" dir="rtl">בלון</bdi>): floats slowly, and you tap anywhere to pop it right there</p></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 05 ELEMENTAL FORCES ================= -->
+<section class="tech" id="elemental" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">05</div>
+    <div><span class="tag">Elemental Forces</span><h2>The Reaction Table</h2></div>
+    <p>Four classical forces plus a lightning newcomer — and the chemistry that happens when they meet.</p>
+  </div>
+  <div class="orbs">
+    <div class="orb reveal" style="--c:#ff7a1a"><div class="ball">🔥</div><h3>Fire</h3><p data-idea>Fire: burn damage over time; burning stars glow orange and can light neighbours</p></div>
+    <div class="orb reveal" style="--c:#2f9bff"><div class="ball">💧</div><h3>Water</h3><p data-idea>Water: wet stars conduct electricity, setting up lightning combos</p></div>
+    <div class="orb reveal" style="--c:#a0703c"><div class="ball">⛰️</div><h3>Earth</h3><p data-idea>Earth: heavy shards stick to stars and drag them down</p></div>
+    <div class="orb reveal" style="--c:#9fe8ff"><div class="ball">🌬️</div><h3>Air</h3><p data-idea>Air: a wind gust pushes every star to one side into a tight cluster</p></div>
+    <div class="orb reveal" style="--c:#ffe14f"><div class="ball">⚡</div><h3><bdi class="he" lang="he" dir="rtl">ברק</bdi> · Lightning</h3><p data-idea>New weapon Lightning (<bdi class="he" lang="he" dir="rtl">ברק</bdi>): chain lightning jumping between up to 4 stars</p></div>
+  </div>
+  <div class="reactions reveal">
+    <h3>⚗ reactions</h3>
+    <div class="eqs" aria-hidden="true">
+      <div class="eq"><div>❄️<small>frozen</small></div><b>+</b><div>🔨<small>heavy hit</small></div><b>=</b><div>💎💥<small>shatter bonus</small></div></div>
+      <div class="eq"><div>💧<small>wet</small></div><b>+</b><div>⚡<small>lightning</small></div><b>=</b><div>⚡⚡<small>double chain</small></div></div>
+      <div class="eq"><div>🔥<small>burning</small></div><b>+</b><div>🌬️<small>wind</small></div><b>=</b><div>🔥🔥🔥<small>spreading fire</small></div></div>
+    </div>
+    <p data-idea>Element combos: frozen + heavy hit = shatter bonus; wet + lightning = double chain; burning + wind = spreading fire</p>
+    <p data-idea>Level themes power up matching weapons: ice boosts the fridge, lava boosts fire</p>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 06 WHAT IF ================= -->
+<section class="tech" id="whatif" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">06</div>
+    <div><span class="tag">What If Scenarios</span><h2>Daydream Clouds</h2></div>
+    <p>Nine thought bubbles drifting above the launch pad. Stamps show where convergence later parked them.</p>
+  </div>
+  <div class="clouds">
+    <div class="cloud reveal"><div class="q">what if…</div><p data-idea>What if weapons were alive: the chicken lands on the star and pecks it a few times</p></div>
+    <div class="cloud reveal"><span class="badge b-wont">won't</span><div class="q">what if…</div><p data-idea>What if you could steer: drag after launch to nudge the car a little mid-flight</p></div>
+    <div class="cloud reveal"><span class="badge b-wont">won't</span><div class="q">what if…</div><p data-idea>What if stars had gravity: shots bend around big stars, enabling trick shots</p></div>
+    <div class="cloud reveal"><span class="badge b-wont">won't</span><div class="q">what if…</div><p data-idea>What if holding longer charged a glowing super shot with a bigger explosion</p></div>
+    <div class="cloud reveal"><div class="q">what if…</div><p data-idea>What if upgrades changed looks: rock to golden rock to diamond rock</p></div>
+    <div class="cloud reveal"><span class="badge b-wont">won't</span><div class="q">what if…</div><p data-idea>What if two weapons combined: chicken driving the car</p></div>
+    <div class="cloud reveal"><div class="q">what if…</div><p data-idea>What if timing mattered: tap at the moment of impact for a critical '<bdi class="he" lang="he" dir="rtl">מושלם!</bdi>' hit</p></div>
+    <div class="cloud reveal"><span class="badge b-wont">won't</span><div class="q">what if…</div><p data-idea>What if combos filled an ultimate meter that releases a screen-wide meteor shower</p></div>
+    <div class="cloud reveal"><div class="q">what if…</div><p data-idea>What if stars dodged slow weapons more often, rewarding fast ones</p></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 07 ANTI-SOLUTION ================= -->
+<section class="tech" id="anti" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">07</div>
+    <div><span class="tag">Anti-Solution</span><h2>Flip the Boring</h2></div>
+    <p>Imagine the dullest possible weapon — then turn every dull trait inside-out. These are the flips.</p>
+  </div>
+  <div class="mirror" aria-hidden="true">Flip the Boring</div>
+  <div class="flips">
+    <div class="flip reveal"><p data-idea>Different flight paths: chicken flutters in waves, fridge drops heavy, arrow flies straight, satellite curves</p>
+      <div class="vis"><svg class="paths" viewBox="0 0 300 120" aria-hidden="true">
+        <path d="M10 100 Q40 70 60 80 T110 60 T160 50 T210 45 T290 40" fill="none" stroke="#ffb347" stroke-width="3"/>
+        <path d="M10 100 Q90 10 170 30 Q230 50 270 115" fill="none" stroke="#9fe8ff" stroke-width="4"/>
+        <path d="M10 100 L290 18" fill="none" stroke="#ff8a3d" stroke-width="3" stroke-dasharray="7 4"/>
+        <path d="M10 100 C80 100 140 10 290 70" fill="none" stroke="#b28cff" stroke-width="3"/>
+        <text x="292" y="38" fill="#ffb347" font-size="12" text-anchor="end">🐔</text><text x="272" y="112" font-size="12" text-anchor="end">🧊</text><text x="290" y="16" font-size="12" text-anchor="end">🚀</text><text x="292" y="86" font-size="12" text-anchor="end">🛰️</text>
+      </svg></div></div>
+    <div class="flip reveal"><p data-idea>Projectiles tumble and spin in flight with spin set by the drag</p><div class="vis" style="font-size:1.6rem;letter-spacing:.4rem"><span style="display:inline-block;transform:rotate(0)">🪨</span><span style="display:inline-block;transform:rotate(60deg)">🪨</span><span style="display:inline-block;transform:rotate(140deg)">🪨</span><span style="display:inline-block;transform:rotate(230deg)">🪨</span></div></div>
+    <div class="flip reveal"><p data-idea>Each upgrade level adds a visible perk, not only bigger numbers</p><div class="vis upg"><span>lv1</span>🪨<span>→</span>✨🪨<span>→</span>🌟🪨✨</div></div>
+    <div class="flip reveal"><p data-idea>Launch anticipation: slingshot recoil, astronaut lean, dust puff</p><div class="vis" style="font-size:1.6rem">🧑‍🚀↖ 🎯 💨</div></div>
+    <div class="flip reveal"><p data-idea>Unique trails: feathers, frost mist, exhaust smoke, sparkles, rainbow</p>
+      <div class="vis trails" aria-hidden="true"><i style="background:linear-gradient(90deg,transparent,#ffe2b3)"></i><i style="background:linear-gradient(90deg,transparent,#bff3ff)"></i><i style="background:linear-gradient(90deg,transparent,#8a8a99)"></i><i style="background:radial-gradient(circle,#fff 1px,transparent 2px) 0 0/10px 10px,linear-gradient(90deg,transparent,#ffd23f55)"></i><i style="background:linear-gradient(90deg,#ff4b4b,#ff8a3d,#ffd23f,#8cff6a,#45e0ff,#b28cff)"></i></div></div>
+    <div class="flip reveal"><p data-idea>Critical hits show big yellow shaking numbers</p><div class="vis"><span class="crit">123!</span></div></div>
+    <div class="flip reveal"><span class="badge b-should" style="position:absolute;top:-10px;right:12px">should</span><p data-idea>Shop preview: tap a weapon to watch a looping demo of its explosion on a dummy star</p><div class="vis" style="font-size:1.6rem">🛒 ▶ ⭐💥 🔁</div></div>
+    <div class="flip reveal"><p data-idea>Shooting down incoming missiles pays coins</p><div class="vis" style="font-size:1.6rem">🚀✖ → 🪙🪙</div></div>
+    <div class="flip reveal"><p data-idea>Funny miss sounds when a shot leaves the screen (a fading squawk for the chicken)</p><div class="vis"><button class="mini-btn" data-sfx="miss" style="background:var(--red);color:#fff">fading squawk ▶</button></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 08 CRAZY 8s ================= -->
+<section class="tech" id="crazy8" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">08</div>
+    <div><span class="tag">Crazy 8s · more action</span><h2>Eight Boxes, Eight Minutes</h2></div>
+    <p>One sheet of paper, folded into eight — exactly eight action ideas sketched against the clock.</p>
+  </div>
+  <div class="sheet reveal">
+    <div class="grid8">
+      <div class="s"><span class="num">1</span><div class="doodle">👑⭐🛡️</div><p data-idea>Boss star every 5 levels with armor plates that break off</p><span class="badge b-could">could</span></div>
+      <div class="s"><span class="num">2</span><div class="doodle">☄️☄️☄️</div><p data-idea>Meteor-shower bonus round: 10 seconds of unlimited fast rock shots</p><span class="badge b-could">could</span></div>
+      <div class="s"><span class="num">3</span><div class="doodle">🪙×2</div><p data-idea>Combo multiplier on coins</p></div>
+      <div class="s"><span class="num">4</span><div class="callouts" dir="rtl" lang="he"><span><bdi class="he" lang="he" dir="rtl">וואו!</bdi></span><span><bdi class="he" lang="he" dir="rtl">מטורף!</bdi></span><span><bdi class="he" lang="he" dir="rtl">בלתי עציר!</bdi></span></div><p data-idea>Hebrew kill-streak callouts: '<bdi class="he" lang="he" dir="rtl">וואו!</bdi>', '<bdi class="he" lang="he" dir="rtl">מטורף!</bdi>', '<bdi class="he" lang="he" dir="rtl">בלתי עציר!</bdi>'</p></div>
+      <div class="s"><span class="num">5</span><div class="doodle">🐢💥</div><p data-idea>Big slow-motion finisher explosion when the last star dies</p><span class="badge b-should">should</span></div>
+      <div class="s"><span class="num">6</span><div class="doodle">🌟〰️</div><p data-idea>Golden zigzag star that moves fast and pays a bonus</p><span class="badge b-could">could</span></div>
+      <div class="s"><span class="num">7</span><div class="doodle">📅🐔</div><p data-idea>Daily weapon challenge, e.g. chicken only today</p><span class="badge b-wont">won't</span></div>
+      <div class="s"><span class="num">8</span><div class="doodle">💰🪐</div><p data-idea>Treasure asteroid crosses the top; hitting it gives a free trial of a random weapon</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 09 SCAMPER ================= -->
+<section class="tech" id="scamper" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">09</div>
+    <div><span class="tag">SCAMPER on the slingshot</span><h2>Seven Levers, One Slingshot</h2></div>
+    <p>The slingshot itself goes through the SCAMPER machine. The “A” lever stayed quiet this session.</p>
+  </div>
+  <div class="scamper">
+    <div class="sc reveal"><div class="L">S</div><h3>Substitute</h3><p data-idea>Substitute: heavy weapons fire from a cannon skin instead of the slingshot</p></div>
+    <div class="sc reveal"><div class="L">C</div><h3>Combine</h3><p data-idea>Combine: a rock upgrade fires 3 rocks in a spread</p></div>
+    <div class="sc empty reveal" aria-hidden="true"><div class="L">A</div><h3>Adapt</h3><p>—</p></div>
+    <div class="sc reveal"><div class="L">M</div><h3>Modify</h3><p data-idea>Modify: aim-preview dots tinted in the weapon's color</p></div>
+    <div class="sc reveal"><div class="L">P</div><h3>Put to other use</h3><p data-idea>Put to other use: a parked fridge at the base blocks one missile</p></div>
+    <div class="sc reveal"><div class="L">E</div><h3>Eliminate</h3><p data-idea>Eliminate the wait: a rapid-fire weapon (falafel) for frantic action</p></div>
+    <div class="sc reveal"><div class="L">R</div><h3>Reverse</h3><p data-idea>Reverse: drag an incoming missile to catch it and throw it back</p><span class="badge b-wont">won't</span></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 10 TIME SHIFTING ================= -->
+<section class="tech" id="time" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">10</div>
+    <div><span class="tag">Time Shifting</span><h2>The Time Tunnel Armory</h2></div>
+    <p>From a shepherd's sling to 2150 — plus a calendar of weapons that only wake up on holidays.</p>
+  </div>
+  <div class="timeline reveal">
+    <div class="tl-track">
+      <div class="era" style="--c:#c9a26a"><span class="when">Antiquity</span><div class="box"><div class="emo">🪨🎯</div><p data-idea>David's sling (<bdi class="he" lang="he" dir="rtl">קלע דוד</bdi>): tiny stone, huge critical on big stars with a '<bdi class="he" lang="he" dir="rtl">גוליית!</bdi>' bonus</p></div></div>
+      <div class="era" style="--c:#c0392b"><span class="when">Medieval</span><div class="box"><div class="emo">🏰🔥</div><p data-idea>Medieval catapult weapon hurling a flaming boulder on a high arc</p></div></div>
+      <div class="era" style="--c:#ff8a3d"><span class="when">Cartoon age</span><div class="box"><div class="emo">⬇️🔨</div><p data-idea>Cartoon anvil (<bdi class="he" lang="he" dir="rtl">סדן</bdi>): drops from the top of the screen onto the aimed spot</p></div></div>
+      <div class="era pixel" style="--c:#8cff6a"><span class="when">8-bit era</span><div class="box"><div class="emo">👾</div><p data-idea>Retro 8-bit weapon with pixel explosion and chiptune blips</p><span class="badge b-wont">won't</span> <button class="mini-btn" data-sfx="chip" style="margin-top:.4rem;background:var(--lime)">blip ▶</button></div></div>
+      <div class="era" style="--c:#45e0ff"><span class="when">Future</span><div class="box"><div class="emo">🔫━━</div><p data-idea>Future laser: instant straight beam, hold to sweep</p></div></div>
+      <div class="era" style="--c:#c8a6ff"><span class="when">2150</span><div class="box"><div class="emo">🤖🤖🤖</div><p data-idea>2150 nanobot swarm that seeks the lowest-HP stars</p></div></div>
+    </div>
+  </div>
+  <div class="calendar">
+    <div class="cal reveal" style="--c:#ffd23f"><div class="top"><span>🎡 Dreidel</span><bdi class="he" lang="he" dir="rtl">סביבון</bdi></div><div class="body"><p data-idea>Dreidel (<bdi class="he" lang="he" dir="rtl">סביבון</bdi>): spins and drills, lands on <bdi class="he" lang="he" dir="rtl">נ/ג/ה/ש</bdi> for a random effect</p><div class="nun" dir="rtl" lang="he"><span>נ</span><span>ג</span><span>ה</span><span>ש</span></div></div></div>
+    <div class="cal reveal" style="--c:#ff6fb5"><div class="top"><span>🎭 Gragger</span><bdi class="he" lang="he" dir="rtl">רעשן</bdi></div><div class="body"><p data-idea>Purim gragger (<bdi class="he" lang="he" dir="rtl">רעשן</bdi>): noise wave that stuns all stars briefly</p></div></div>
+    <div class="cal reveal" style="--c:#45e0ff"><div class="top"><span>📆 Holidays</span><span class="badge b-could" style="background:#07061f;color:var(--cyan)">could</span></div><div class="body"><p data-idea>Holiday weapons unlocked by the device date (Hanukkah, Purim, Lag BaOmer), fully offline</p></div></div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ================= 11 STARBURSTING ================= -->
+<section class="tech" id="starburst" data-technique>
+  <div class="sec-head reveal">
+    <div class="sec-num">11</div>
+    <div><span class="tag">Starbursting · how to build it</span><h2>The Engineering Star</h2></div>
+    <p>Five points, five questions of <em>how</em> — the build plumbing that keeps all the fireworks smooth.</p>
+  </div>
+  <div class="starwrap reveal">
+    <svg viewBox="0 0 100 92" aria-hidden="true"><defs><radialGradient id="sg"><stop offset="0" stop-color="#fff6c2"/><stop offset=".5" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient></defs>
+      <polygon points="50,6 61,38 95,38 67,58 78,90 50,70 22,90 33,58 5,38 39,38" fill="url(#sg)" opacity=".9" stroke="#fff" stroke-width=".5"/></svg>
+    <div class="starcore">HOW?</div>
+    <div class="tip" style="left:35%;top:0"><b>recipe</b><span data-idea>Data-driven WeaponStyle table per weapon: sound recipe, trail, explosion kind, ability</span></div>
+    <div class="tip" style="right:0;top:28%"><b>performance</b><span data-idea>Pooled and capped particles so phones stay smooth; reduced motion cuts shake, flash and hitstop</span></div>
+    <div class="tip" style="right:6%;bottom:0"><b>autoplay</b><span data-idea>Audio starts only after the first tap (browser autoplay rule)</span></div>
+    <div class="tip" style="left:6%;bottom:0"><b>saves</b><span data-idea>New weapon IDs are optional in old saves: owned list and upgrades default safely</span></div>
+    <div class="tip" style="left:0;top:28%"><b>mix</b><span data-idea>Big explosions duck other sounds so the mix never gets muddy</span></div>
+  </div>
+</section>
+
+<!-- ================= CONVERGENCE (CLIMAX) ================= -->
+<section class="tech" id="converge">
+  <div class="in-wrap">
+    <div class="sec-head reveal">
+      <div class="sec-num">★</div>
+      <div><span class="tag">Convergence · Affinity Clustering then MoSCoW</span><h2>Ignition</h2></div>
+      <p>101 sparks pulled into six orbits, then sorted by how hard they hit this round.</p>
+    </div>
+
+    <div class="orbit reveal" id="orbit">
+      <div class="ring" style="width:300px;height:300px"></div>
+      <div class="ring" style="width:500px;height:500px"></div>
+      <div class="sun">Affinity<br>clusters</div>
+      <div class="planet" style="--c:#ff4fa3;left:50%;top:7%"><div class="ball">A</div><p><b>weapon identity kit</b> (sound, trail, explosion shape, debris, marks, Hebrew sound words)</p></div>
+      <div class="planet" style="--c:#ffd23f;left:88%;top:28%"><div class="ball">B</div><p><b>impact feel</b> (hitstop, shake, zoom, combos, slow-mo finisher, haptics)</p></div>
+      <div class="planet" style="--c:#ff8a3d;left:88%;top:72%"><div class="ball">C</div><p><b>signature abilities</b> per weapon</p></div>
+      <div class="planet" style="--c:#8cff6a;left:50%;top:93%"><div class="ball">D</div><p><b>new weapons</b></p></div>
+      <div class="planet" style="--c:#45e0ff;left:12%;top:72%"><div class="ball">E</div><p><b>element and status combos</b></p></div>
+      <div class="planet" style="--c:#c8a6ff;left:12%;top:28%"><div class="ball">F</div><p><b>action events</b> (boss, meteor round, golden star)</p></div>
+    </div>
+    <p class="verbatim reveal" style="text-align:center" data-decision>Clusters: (A) weapon identity kit (sound, trail, explosion shape, debris, marks, Hebrew sound words); (B) impact feel (hitstop, shake, zoom, combos, slow-mo finisher, haptics); (C) signature abilities per weapon; (D) new weapons; (E) element and status combos; (F) action events (boss, meteor round, golden star)</p>
+
+    <div style="height:3rem"></div>
+    <h3 class="mos-title reveal">Blast Radius</h3>
+    <p class="mos-sub reveal">MoSCoW, sized like explosions: the bigger the boom, the sooner it ships.</p>
+
+    <div class="tier must reveal">
+      <div class="tier-head"><div class="word">MUST</div><div class="desc">full detonation · this build</div></div>
+      <div class="must-grid">
+        <div class="blast" data-decision><div class="ico">🔊</div><h3>Sound</h3><p>sfx.ts with Web Audio synthesized launch/flight/impact sounds per weapon, slingshot creak, and a Hebrew mute toggle saved with default on</p></div>
+        <div class="blast" data-decision><div class="ico">💥</div><h3>Identity</h3><p>per-weapon trail, explosion shape, debris type and Hebrew comic sound word ('<bdi class="he" lang="he" dir="rtl">בום!</bdi>', '<bdi class="he" lang="he" dir="rtl">שלאק!</bdi>', '<bdi class="he" lang="he" dir="rtl">קוקוריקו!</bdi>')</p></div>
+        <div class="blast" data-decision><div class="ico">📳</div><h3>Impact feel</h3><p>impact feel scaled by weapon power (hitstop, shake, zoom punch, haptics) plus a multi-kill combo callout with rising pitch; reduced motion respected</p></div>
+      </div>
+    </div>
+
+    <div class="tier should reveal">
+      <div class="tier-head"><div class="word">SHOULD</div><div class="desc">big bang · right after</div></div>
+      <div class="should-grid">
+        <div class="sh" data-decision>
+          <p>one signature special per existing weapon:</p>
+          <div class="specials"><span>🪨 rock pebbles</span><span>🐔 chicken egg</span><span>🧊 fridge freeze+shatter</span><span>🚗 car burning skid</span><span>🚀 arrow shockwave</span><span>🛰️ arrow-plus 3 homing rockets</span><span>🛡️ patriot auto-intercept</span><span>🩴 flip-flop boomerang+stun print</span></div>
+        </div>
+        <div class="sh" data-decision>
+          <p>3 new weapons across price tiers:</p>
+          <div class="tiers3">
+            <div><div class="emo">🍉</div><b>Watermelon cluster</b><small>cheap</small><div class="coins">🪙</div></div>
+            <div style="padding-top:1.2rem"><div class="emo">🦆</div><b>Rubber duck bouncer</b><small>mid</small><div class="coins">🪙🪙</div></div>
+            <div style="padding-top:2rem"><div class="emo">⚡</div><b>Lightning chain</b><small>premium</small><div class="coins">🪙🪙🪙</div></div>
+          </div>
+        </div>
+        <div class="sh" data-decision><p style="font-size:2rem;margin-bottom:.3rem">🐢💥 🛒⭐</p><p>slow-motion finisher on the last star of each level, and a shop preview demo of each weapon</p></div>
+      </div>
+    </div>
+
+    <div class="tier could reveal">
+      <div class="tier-head"><div class="word">COULD</div><div class="desc">sparklers · if there's room</div></div>
+      <div class="could-chips" data-decision>
+        <span>👆 tap during flight to trigger the special</span>
+        <span>❄️⚡ element combos (frozen shatter, wet + lightning)</span>
+        <span>🌟 golden zigzag bonus star</span>
+        <span>☄️ meteor-shower bonus round</span>
+        <span>👑 boss star every 5 levels</span>
+        <span>📆 holiday weapons by device date</span>
+      </div>
+    </div>
+
+    <div class="tier wont reveal">
+      <div class="tier-head"><div class="word">WON'T</div><div class="desc">duds in the hangar · this round</div></div>
+      <div class="hangar" data-decision>
+        <span>combining two weapons</span><span>steering mid-flight</span><span>star gravity wells</span><span>charged super shot (clashes with drag)</span><span>daily challenge</span><span>catching missiles</span><span>ultimate meter</span><span>retro 8-bit mode</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="insights">
+    <h2>Transmissions from Mission Control</h2>
+    <p class="sub">Five insights the whole session orbits around</p>
+    <div class="ins-list">
+      <div class="ins reveal" data-insight><div class="star">🔇</div><p>The game is completely silent today: synthesized Web Audio sound is the biggest single upgrade and fits the offline, no-library rule</p></div>
+      <div class="ins reveal" data-insight><div class="star">🧬</div><p>One data-driven WeaponStyle recipe (sound, trail, burst, words, special) makes every future weapon cheap to add, so new weapons and style are one system</p></div>
+      <div class="ins reveal" data-insight><div class="star">😵‍💫</div><p>Status effects (freeze, flip-flop stun) plug straight into the new star mood system: dizzy and frozen faces come almost free</p></div>
+      <div class="ins reveal" data-insight><div class="star">🛡️</div><p>Patriot auto-intercept turns the level 6+ star charge-up warning into a defence moment, connecting this build to the last one</p></div>
+      <div class="ins reveal" data-insight><div class="star">🩴</div><p>Israeli everyday-object weapons (flip-flop, falafel, bamba, shofar, gragger, dreidel) are the game's unique voice; keep new weapons in that spirit</p></div>
+    </div>
+    <div class="silence reveal"><button class="big-btn" id="breakSilence">💥 Break the silence<small>a combo chain climbing the scale, then a boom</small></button></div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <bdi class="he" lang="he" dir="rtl">אסטרו-גטקה</bdi>
+  brainstorm-weapon-action · created 2026-12-23T14:30 · status: complete<br>
+  sole source: ideas.md · self-contained, offline, no network
+</footer>
+
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script>
+(function(){
+  "use strict";
+  document.documentElement.classList.add("js");
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---------- counts from the DOM ---------- */
+  var counts = {
+    techniques: document.querySelectorAll("[data-technique]").length,
+    ideas: document.querySelectorAll("[data-idea]").length,
+    decisions: document.querySelectorAll("[data-decision]").length,
+    insights: document.querySelectorAll("[data-insight]").length
+  };
+  document.querySelectorAll("[data-count]").forEach(function(el){
+    var target = counts[el.getAttribute("data-count")];
+    if (!target) return;
+    if (reduce) { el.textContent = target; return; }
+    setTimeout(function(){ el.textContent = target; }, 1600);
+    var start = performance.now();
+    (function tick(now){
+      var p = Math.min(1,(now-start)/1400);
+      el.textContent = Math.round(target*(1-Math.pow(1-p,3)));
+      if (p<1) requestAnimationFrame(tick);
+    })(start);
+  });
+
+  /* ---------- reveal on scroll ---------- */
+  var reveals = document.querySelectorAll(".reveal");
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function(es){
+      es.forEach(function(e){ if (e.isIntersecting){ e.target.classList.add("in"); io.unobserve(e.target); } });
+    },{threshold:.12});
+    reveals.forEach(function(r){ io.observe(r); });
+  } else reveals.forEach(function(r){ r.classList.add("in"); });
+
+  /* ---------- nav highlight ---------- */
+  var links = document.querySelectorAll("nav.route a");
+  if ("IntersectionObserver" in window) {
+    var navIO = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (!e.isIntersecting) return;
+        links.forEach(function(a){ a.classList.toggle("on", a.getAttribute("href")==="#"+e.target.id); });
+      });
+    },{rootMargin:"-45% 0px -50% 0px"});
+    document.querySelectorAll("section.tech").forEach(function(s){ navIO.observe(s); });
+  }
+
+  /* ---------- static decorations ---------- */
+  var sp = document.getElementById("spiral");
+  if (sp) {
+    var d = "", a, r;
+    for (var i=0;i<=120;i++){ a=i*0.18; r=2+i*0.19; d += (i?"L":"M")+(30+Math.cos(a)*r).toFixed(1)+" "+(30+Math.sin(a)*r).toFixed(1); }
+    sp.setAttribute("d", d);
+  }
+  var palettes = [
+    ["#c9b79c","#8a7a62","#e8dcc6"],["#ffb347","#fff3d6","#ff6b3d"],["#9fe8ff","#ffffff","#2b8db3"],["#ff5f5f","#ffd23f","#333"],
+    ["#ff8a3d","#ffd23f","#6b6b7a"],["#b28cff","#45e0ff","#fff"],["#45e0ff","#ffffff","#2f6bff"],["#ff4fa3","#ff2a2a","#ffd6e8"]
+  ];
+  var sw = document.getElementById("swatches");
+  if (sw) palettes.forEach(function(p){ var c=document.createElement("div"); p.forEach(function(col){ var s=document.createElement("span"); s.style.background=col; c.appendChild(s); }); sw.appendChild(c); });
+  var fwp = document.getElementById("fwpanel");
+  if (fwp) for (var k=0;k<12;k++){ var ray=document.createElement("i"); ray.style.transform="rotate("+(k*30)+"deg)"; ray.style.animationDelay=(k%3)*0.1+"s"; fwp.appendChild(ray); }
+
+  /* ---------- waveform sketches ---------- */
+  var seed = 7;
+  function rnd(){ seed = (seed*16807)%2147483647; return (seed-1)/2147483646; }
+  function env(x,a,b){ return x<a||x>b ? 0 : 1; }
+  var waves = {
+    rock:     {dur:1.0, f:function(x){ var t = x<.1 ? Math.exp(-x*40)*Math.sin(x*260) : 0; var c = env(x,.5,.95)*(rnd()*2-1)*(rnd()<.35?1:.25)*Math.exp(-(x-.5)*4); return t+c; }},
+    chicken:  {dur:1.0, f:function(x){ var s = env(x,0,.35)*Math.sin(x*x*900)*Math.sin(x/.35*Math.PI); var b = env(x,.55,.68)*Math.sign(Math.sin(x*600))*.8; var p = env(x,.7,.95)*(rnd()*2-1)*.3*Math.exp(-(x-.7)*8); return s+b+p; }},
+    fridge:   {dur:1.2, f:function(x){ var h = env(x,0,.68)*Math.sin(x*190)*.32; var c = env(x,.7,.78)*(rnd()*2-1)*Math.exp(-(x-.7)*30); var k = env(x,.74,1)*Math.sin(x*1400)*.6*Math.exp(-(x-.74)*7); return h+c+k; }},
+    car:      {dur:1.4, f:function(x){ var e = env(x,0,.55)*Math.sin(x*x*700)*(.2+x); var b = (env(x,.58,.64)+env(x,.68,.74))*Math.sign(Math.sin(x*900))*.7; var s = env(x,.78,1)*Math.sin(x*1600)*.45*(1-(x-.78)*3); return e+b+s; }},
+    arrow:    {dur:1.5, f:function(x){ var w = env(x,0,.58)*(rnd()*2-1)*Math.sin(x/.58*Math.PI)*.6; var b = env(x,.6,1)*Math.sin(x*160)*Math.exp(-(x-.6)*4.5); return w+b; }},
+    arrowplus:{dur:1.0, f:function(x){ var p = 0; for (var i=0;i<4;i++){ p += env(x,.05+i*.13,.1+i*.13)*Math.sin(x*1300)*.55; } var l = env(x,.62,.9)*Math.sin(x*x*2200)*Math.exp(-(x-.62)*7); return p+l; }},
+    patriot:  {dur:1.4, f:function(x){ var s = env(x,0,.58)*Math.sin(x*x*900)*.45; var b1 = env(x,.6,.8)*Math.sin(x*170)*Math.exp(-(x-.6)*9); var b2 = env(x,.75,1)*Math.sin(x*150)*Math.exp(-(x-.75)*6); return s+b1+b2; }},
+    flipflop: {dur:.6,  f:function(x){ return env(x,.42,.62)*(rnd()*2-1)*Math.exp(-(x-.42)*22)*1.1; }}
+  };
+  document.querySelectorAll("[data-wave]").forEach(function(box){
+    var key = box.getAttribute("data-wave"), w = waves[key]; if (!w) return;
+    seed = key.length*997+13;
+    var col = getComputedStyle(box.parentNode).getPropertyValue("--c").trim() || "#fff";
+    var N = 110, bars = "";
+    for (var i=0;i<N;i++){
+      var m = 0;
+      for (var j=0;j<6;j++){ var v = Math.abs(w.f((i+j/6)/N)); if (v>m) m=v; }
+      m = Math.min(1,m); var h = Math.max(1.2, m*26);
+      bars += '<rect x="'+(i*4+.5)+'" y="'+(30-h).toFixed(1)+'" width="2.6" height="'+(h*2).toFixed(1)+'" rx="1.3"/>';
+    }
+    box.innerHTML = '<svg viewBox="0 0 440 60" preserveAspectRatio="none" aria-hidden="true"><g fill="'+col+'">'+bars+'</g></svg><span class="phase" style="left:6px">LAUNCH</span><span class="phase" style="left:42%">FLIGHT</span><span class="phase" style="right:6px">IMPACT</span><span class="head"></span>';
+    box.style.setProperty("--dur", w.dur+"s");
+  });
+
+  /* ---------- Web Audio demo synth (user-initiated only) ---------- */
+  var AC = null, master = null, soundOn = true;
+  function ctx(){
+    if (!soundOn) return null;
+    var C = window.AudioContext || window.webkitAudioContext; if (!C) return null;
+    if (!AC){
+      AC = new C();
+      var comp = AC.createDynamicsCompressor();
+      master = AC.createGain(); master.gain.value = .55;
+      master.connect(comp); comp.connect(AC.destination);
+    }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function tone(a,o){
+    var osc = a.createOscillator(), g = a.createGain(), s = a.currentTime + (o.t||0), dur = o.dur;
+    osc.type = o.type || "sine";
+    osc.frequency.setValueAtTime(o.f0, s);
+    if (o.fm) osc.frequency.exponentialRampToValueAtTime(o.fm, s + dur*(o.fmAt||.4));
+    if (o.f1) osc.frequency.exponentialRampToValueAtTime(o.f1, s + dur);
+    g.gain.setValueAtTime(.0001, s);
+    g.gain.exponentialRampToValueAtTime(o.vol||.3, s + (o.atk||.005));
+    if (o.hold) g.gain.setValueAtTime(o.vol||.3, s + o.hold);
+    g.gain.exponentialRampToValueAtTime(.0001, s + dur);
+    var node = osc;
+    if (o.lp){ var f = a.createBiquadFilter(); f.type="lowpass"; f.frequency.value=o.lp; osc.connect(f); node=f; }
+    node.connect(g); g.connect(master);
+    osc.start(s); osc.stop(s+dur+.05);
+  }
+  var nbuf = null;
+  function noise(a,o){
+    if (!nbuf){ nbuf = a.createBuffer(1, a.sampleRate*2, a.sampleRate); var d = nbuf.getChannelData(0); for (var i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+    var src = a.createBufferSource(), f = a.createBiquadFilter(), g = a.createGain(), s = a.currentTime+(o.t||0), dur=o.dur;
+    src.buffer = nbuf; f.type = o.ft||"bandpass"; f.Q.value = o.q||1;
+    f.frequency.setValueAtTime(o.f||1000, s);
+    if (o.f1) f.frequency.exponentialRampToValueAtTime(o.f1, s+dur);
+    g.gain.setValueAtTime(.0001, s);
+    g.gain.exponentialRampToValueAtTime(o.vol||.3, s+(o.atk||.004));
+    g.gain.exponentialRampToValueAtTime(.0001, s+dur);
+    src.connect(f); f.connect(g); g.connect(master);
+    src.start(s, Math.random()); src.stop(s+dur+.05);
+  }
+  function boom(a,t,v){ tone(a,{t:t,f0:120,f1:28,dur:.9,vol:v||.9,type:"sine"}); noise(a,{t:t,ft:"lowpass",f:900,f1:80,dur:.7,vol:(v||.9)*.6}); }
+  var recipes = {
+    rock:function(a){ tone(a,{f0:220,f1:90,dur:.09,vol:.6,type:"triangle"}); for (var i=0;i<9;i++) noise(a,{t:.5+i*.035+Math.random()*.02,f:700+Math.random()*900,q:3,dur:.05,vol:.5}); },
+    chicken:function(a){ tone(a,{f0:500,fm:1300,f1:650,dur:.32,vol:.25,type:"sawtooth",lp:2600}); tone(a,{t:.55,f0:780,f1:420,dur:.12,vol:.22,type:"square",lp:2000}); tone(a,{t:.68,f0:700,f1:380,dur:.1,vol:.18,type:"square",lp:2000}); noise(a,{t:.7,ft:"highpass",f:3000,dur:.3,vol:.12,atk:.03}); },
+    fridge:function(a){ tone(a,{f0:60,dur:.8,vol:.25,atk:.08,hold:.6,type:"sawtooth",lp:240}); tone(a,{f0:120,dur:.8,vol:.08,atk:.08,hold:.6}); noise(a,{t:.82,ft:"highpass",f:2500,dur:.08,vol:.7}); tone(a,{t:.86,f0:2637,dur:.6,vol:.18}); tone(a,{t:.9,f0:3520,dur:.5,vol:.12}); },
+    car:function(a){ tone(a,{f0:70,f1:260,dur:.75,vol:.3,atk:.05,hold:.6,type:"sawtooth",lp:900}); tone(a,{t:.8,f0:440,dur:.1,vol:.2,type:"square",lp:3000,hold:.08}); tone(a,{t:.95,f0:440,dur:.1,vol:.2,type:"square",lp:3000,hold:.08}); tone(a,{t:1.1,f0:1900,f1:1400,dur:.35,vol:.12,type:"triangle"}); noise(a,{t:1.1,f:2400,q:6,dur:.35,vol:.25}); },
+    arrow:function(a){ noise(a,{f:300,f1:2400,q:1.5,dur:.75,vol:.5,atk:.4}); boom(a,.75,.95); },
+    arrowplus:function(a){ for (var i=0;i<4;i++) tone(a,{t:i*.15,f0:1180,dur:.07,vol:.18,hold:.05}); tone(a,{t:.68,f0:2400,f1:300,dur:.28,vol:.22,type:"square",lp:4000}); },
+    patriot:function(a){ tone(a,{f0:380,f1:1250,dur:.85,vol:.2,atk:.1,hold:.7,type:"sawtooth",lp:1800}); boom(a,.88,.8); boom(a,1.08,.9); },
+    flipflop:function(a){ noise(a,{t:.25,ft:"highpass",f:1200,dur:.07,vol:1}); tone(a,{t:.25,f0:320,f1:90,dur:.07,vol:.6,type:"triangle"}); noise(a,{t:.27,f:600,q:2,dur:.12,vol:.3}); },
+    creak:function(a){ var pull = (+document.getElementById("pull").value)/100, n = 10+Math.round(pull*10); for (var i=0;i<n;i++) tone(a,{t:i*.035,f0:110+i*(10+pull*40),dur:.03,vol:.09,type:"sawtooth",lp:1500}); },
+    scale:function(a){ var notes=[523.25,587.33,659.25,783.99,880,1046.5]; notes.forEach(function(f,i){ tone(a,{t:i*.16,f0:f,dur:.22,vol:.22,type:"triangle"}); noise(a,{t:i*.16,ft:"highpass",f:4000,dur:.06,vol:.08}); }); },
+    miss:function(a){ tone(a,{f0:900,fm:1300,f1:250,dur:.9,vol:.18,type:"sawtooth",lp:2200,fmAt:.15}); },
+    chip:function(a){ [880,1320,1760,660].forEach(function(f,i){ tone(a,{t:i*.07,f0:f,dur:.06,vol:.12,type:"square",hold:.05}); }); },
+    finale:function(a){ var notes=[523.25,659.25,783.99,1046.5,1318.5]; notes.forEach(function(f,i){ tone(a,{t:i*.13,f0:f,dur:.2,vol:.2,type:"triangle"}); }); boom(a,.7,1); noise(a,{t:.75,ft:"highpass",f:5000,dur:1.2,vol:.12,atk:.05}); }
+  };
+  function play(name, btn){
+    var a = ctx(); if (!a || !recipes[name]) return;
+    recipes[name](a);
+    if (navigator.vibrate && (name==="arrow"||name==="patriot"||name==="flipflop"||name==="finale")) { try{ navigator.vibrate(name==="flipflop"?[40]:[30,40,80]); }catch(e){} }
+    var track = btn && btn.closest(".track"), wave = track && track.querySelector(".wave");
+    if (wave){ wave.classList.remove("playing"); void wave.offsetWidth; wave.classList.add("playing"); }
+  }
+  document.querySelectorAll("[data-sfx]").forEach(function(b){
+    b.addEventListener("click", function(){ play(b.getAttribute("data-sfx"), b); });
+  });
+  var muteBtn = document.getElementById("mute");
+  muteBtn.addEventListener("click", function(){
+    soundOn = !soundOn; muteBtn.setAttribute("aria-pressed", String(soundOn));
+    muteBtn.querySelector("span:last-child").textContent = soundOn ? "🔊 demo sound" : "🔇 demo sound";
+    if (!soundOn && AC) AC.suspend();
+  });
+
+  /* ---------- particle helpers (shared) ---------- */
+  var WORDS = ["בום!","שלאק!","טראח!","קוקוריקו!"];
+  function burst(list,x,y,pal,n,speed){
+    for (var i=0;i<n;i++){
+      var a = Math.random()*Math.PI*2, v = (.3+Math.random())*speed;
+      list.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1,decay:.012+Math.random()*.018,c:pal[i%pal.length],r:1.5+Math.random()*2.5});
+    }
+  }
+  function stepParts(g,list,grav){
+    for (var i=list.length-1;i>=0;i--){
+      var p = list[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=grav; p.vx*=.985; p.vy*=.985; p.life-=p.decay;
+      if (p.life<=0){ list.splice(i,1); continue; }
+      g.globalAlpha = Math.max(0,p.life); g.fillStyle = p.c;
+      g.beginPath(); g.arc(p.x,p.y,p.r*(.5+p.life*.5),0,Math.PI*2); g.fill();
+    }
+    g.globalAlpha = 1;
+  }
+
+  /* ---------- hero sky ---------- */
+  var sky = document.getElementById("sky"), sg = sky.getContext("2d");
+  var dpr = Math.min(2, window.devicePixelRatio||1), W=0, H=0, stars=[], parts=[], shots=[], words=[], skyVisible=true, last=0;
+  function resize(){
+    W = sky.clientWidth; H = sky.clientHeight;
+    sky.width = W*dpr; sky.height = H*dpr; sg.setTransform(dpr,0,0,dpr,0,0);
+    stars = [];
+    var n = Math.round(W*H/5000);
+    for (var i=0;i<n;i++) stars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.4+.2,p:Math.random()*6.28});
+  }
+  function fire(tx,ty){
+    var pal = palettes[Math.floor(Math.random()*palettes.length)];
+    shots.push({x0:W*.08,y0:H*.9,x1:tx,y1:ty,t:0,pal:pal,trail:[]});
+  }
+  function drawSling(){
+    var x = W*.08, y = H*.9;
+    sg.strokeStyle = "#ffd23f"; sg.lineWidth = 4; sg.lineCap = "round";
+    sg.beginPath(); sg.moveTo(x,y+40); sg.lineTo(x,y+10); sg.moveTo(x,y+10); sg.lineTo(x-14,y-14); sg.moveTo(x,y+10); sg.lineTo(x+14,y-14); sg.stroke();
+  }
+  function frame(now){
+    if (!skyVisible){ requestAnimationFrame(frame); return; }
+    var t = now/1000;
+    sg.clearRect(0,0,W,H);
+    for (var i=0;i<stars.length;i++){ var s=stars[i]; sg.globalAlpha = .35+.65*Math.abs(Math.sin(t*.8+s.p)); sg.fillStyle="#fff"; sg.fillRect(s.x,s.y,s.r,s.r); }
+    sg.globalAlpha = 1;
+    drawSling();
+    if (now-last > 2600){ last = now; fire(W*(.45+Math.random()*.5), H*(.12+Math.random()*.4)); }
+    for (var j=shots.length-1;j>=0;j--){
+      var sh = shots[j]; sh.t += .014;
+      var u = sh.t, x = sh.x0+(sh.x1-sh.x0)*u, y = sh.y0+(sh.y1-sh.y0)*u - Math.sin(u*Math.PI)*H*.25;
+      sh.trail.push({x:x,y:y}); if (sh.trail.length>18) sh.trail.shift();
+      for (var k=0;k<sh.trail.length;k++){ var tp=sh.trail[k]; sg.globalAlpha=k/sh.trail.length*.8; sg.fillStyle=sh.pal[0]; sg.beginPath(); sg.arc(tp.x,tp.y,2+k*.25,0,6.28); sg.fill(); }
+      sg.globalAlpha=1; sg.fillStyle="#fff"; sg.beginPath(); sg.arc(x,y,5,0,6.28); sg.fill();
+      if (u>=1){
+        shots.splice(j,1); burst(parts,x,y,sh.pal.concat(["#fff"]),60,4.2);
+        words.push({x:x,y:y,w:WORDS[Math.floor(Math.random()*WORDS.length)],life:1,c:sh.pal[0]});
+      }
+    }
+    stepParts(sg,parts,.04);
+    sg.direction = "rtl"; sg.textAlign = "center";
+    for (var m=words.length-1;m>=0;m--){
+      var wd = words[m]; wd.life -= .012; wd.y -= .4;
+      if (wd.life<=0){ words.splice(m,1); continue; }
+      var sc = 1+(1-wd.life)*.4;
+      sg.globalAlpha = Math.min(1,wd.life*2);
+      sg.font = "900 "+Math.round(30*sc)+"px "+getComputedStyle(document.body).fontFamily;
+      sg.lineWidth = 6; sg.strokeStyle = "#1b1030"; sg.strokeText(wd.w,wd.x,wd.y-22);
+      sg.fillStyle = wd.c; sg.fillText(wd.w,wd.x,wd.y-22);
+    }
+    sg.globalAlpha = 1; sg.direction = "ltr";
+    requestAnimationFrame(frame);
+  }
+  resize();
+  window.addEventListener("resize", resize);
+  if (reduce){
+    for (var z=0;z<stars.length;z++){ var st=stars[z]; sg.fillStyle="#fff"; sg.globalAlpha=.7; sg.fillRect(st.x,st.y,st.r,st.r); }
+    sg.globalAlpha=1; drawSling();
+  } else {
+    if ("IntersectionObserver" in window) new IntersectionObserver(function(es){ skyVisible = es[0].isIntersecting; }).observe(sky);
+    sky.addEventListener("pointerdown", function(e){ var r = sky.getBoundingClientRect(); fire(e.clientX-r.left, e.clientY-r.top); });
+    requestAnimationFrame(frame);
+  }
+
+  /* ---------- finale overlay ---------- */
+  var fx = document.getElementById("fx"), fg = fx.getContext("2d"), fparts = [], fwords = [], running = false;
+  function fxResize(){ fx.width = innerWidth*dpr; fx.height = innerHeight*dpr; fg.setTransform(dpr,0,0,dpr,0,0); }
+  fxResize(); window.addEventListener("resize", fxResize);
+  function fxLoop(){
+    fg.clearRect(0,0,innerWidth,innerHeight);
+    stepParts(fg,fparts,.05);
+    fg.direction="rtl"; fg.textAlign="center";
+    for (var i=fwords.length-1;i>=0;i--){
+      var w = fwords[i]; w.life -= .01; if (w.life<=0){ fwords.splice(i,1); continue; }
+      fg.globalAlpha = Math.min(1,w.life*2); fg.font = "900 "+Math.round(54*(1.4-w.life*.4))+"px "+getComputedStyle(document.body).fontFamily;
+      fg.lineWidth = 8; fg.strokeStyle="#1b1030"; fg.strokeText(w.w,w.x,w.y); fg.fillStyle=w.c; fg.fillText(w.w,w.x,w.y);
+    }
+    fg.globalAlpha=1; fg.direction="ltr";
+    if (fparts.length || fwords.length) requestAnimationFrame(fxLoop); else running = false;
+  }
+  document.getElementById("breakSilence").addEventListener("click", function(e){
+    play("finale");
+    if (reduce) return;
+    var cx = innerWidth/2, cy = innerHeight/2, seq = ["קומבו x3!","בום!","שלאק!","קוקוריקו!"];
+    palettes.forEach(function(p,i){
+      setTimeout(function(){ burst(fparts, innerWidth*(.15+Math.random()*.7), innerHeight*(.15+Math.random()*.5), p.concat(["#fff"]), 70, 5); }, i*90);
+    });
+    seq.forEach(function(w,i){ setTimeout(function(){ fwords.push({w:w,x:cx+(i%2?1:-1)*innerWidth*.18*(i?1:0),y:cy-80+i*55,life:1,c:palettes[i*2][0]}); }, 150+i*160); });
+    setTimeout(function(){ burst(fparts,cx,cy,["#ffd23f","#ff4fa3","#45e0ff","#fff"],220,9); }, 700);
+    if (!running){ running = true; requestAnimationFrame(fxLoop); }
+  });
+})();
+</script>
+</body>
+</html>

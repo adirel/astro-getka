@@ -7,24 +7,19 @@ import { Effects, flyCoins } from "./effects";
 import { blinkLength, drawFace, moodPriority, themeIdleFor, visibleMoods } from "./faces";
 import type { FaceLook, Persona, StarMood, ThemeIdle } from "./faces";
 import { Astronaut, drawSlingshot } from "./hero";
+import { activeHoliday } from "./holidays";
+import type { HolidayId } from "./holidays";
+import { closePreview, openPreview } from "./preview";
 import { SpaceField, THEMES, gameBackdrop, spaceBackdrop, themeForLevel } from "./scenery";
 import type { Theme } from "./scenery";
+import { creak, isMuted, play, setMuted, unlockAudio, vibrate } from "./sfx";
 import { BURST_DURATION, createBurst, drawBurst } from "./shatter";
 import type { Burst } from "./shatter";
+import { HOLIDAY_WEAPONS, WEAPONS, WEAPON_STYLE, getWeapon, isShopWeapon } from "./weapons";
+import type { Weapon, WeaponId } from "./weapons";
 
-type WeaponId = "rock" | "chicken" | "fridge" | "car" | "arrow" | "arrowPlus" | "patriot" | "flipflop";
 type Screen = "menu" | "about" | "scores" | "intro" | "game" | "summary";
 type RunResult = "clear" | "timeout" | "destroyed";
-
-interface Weapon {
-  id: WeaponId;
-  name: string;
-  emoji: string;
-  damage: number;
-  price: number;
-  blastRadius: number;
-  blastRatio: number;
-}
 
 interface ScoreEntry {
   name: string;
@@ -71,7 +66,22 @@ interface Star {
   protecting: Star | null;
   protectTimer: number;
   sheltered: boolean;
+  // Runtime-only status effects and event roles; never saved.
+  frozen: number;
+  stunned: number;
+  wet: number;
+  burnTicks: number;
+  burnTimer: number;
+  burnDamage: number;
+  burnShot: number;
+  boss: boolean;
+  plates: number;
+  golden: boolean;
+  goldenTimer: number;
 }
+
+/** "main" is the fired weapon; the rest are children from specials and never spawn children. */
+type ProjectileKind = "main" | "pebble" | "egg" | "mini" | "seed";
 
 interface Projectile {
   x: number;
@@ -83,6 +93,25 @@ interface Projectile {
   life: number;
   trail: { x: number; y: number }[];
   grazed: Set<Star>;
+  kind: ProjectileKind;
+  /** Shot id shared by a fired weapon and its children, for combos and accuracy. */
+  shot: number;
+  age: number;
+  specialDone: boolean;
+  /** The fired weapon's direct damage; children derive their damage from it. */
+  base: number;
+  damage: number;
+  blast: number;
+  peak: number;
+  gravity: number;
+  bounces: number;
+  ignore: Set<Star>;
+  target: Star | null;
+  returning: boolean;
+  popAtEnd: boolean;
+  landed: boolean;
+  dead: boolean;
+  emoji: string;
 }
 
 interface Missile {
@@ -93,16 +122,33 @@ interface Missile {
   radius: number;
 }
 
-const WEAPONS: Weapon[] = [
-  { id: "rock", name: "אבן", emoji: "🪨", damage: 3, price: 0, blastRadius: 28, blastRatio: .25 },
-  { id: "chicken", name: "תרנגול", emoji: "🐓", damage: 10, price: 30, blastRadius: 38, blastRatio: .30 },
-  { id: "fridge", name: "מקרר", emoji: "🧊", damage: 20, price: 150, blastRadius: 48, blastRatio: .34 },
-  { id: "car", name: "אוטו", emoji: "🚗", damage: 30, price: 400, blastRadius: 58, blastRatio: .38 },
-  { id: "arrow", name: "טיל חץ", emoji: "🚀", damage: 100, price: 1500, blastRadius: 70, blastRatio: .40 },
-  { id: "arrowPlus", name: "חץ משודרג", emoji: "🛰️", damage: 150, price: 3000, blastRadius: 82, blastRatio: .44 },
-  { id: "patriot", name: "פטריוט", emoji: "💥", damage: 200, price: 5000, blastRadius: 94, blastRatio: .48 },
-  { id: "flipflop", name: "כפכף", emoji: "🩴", damage: 300, price: 8000, blastRadius: 108, blastRatio: .50 },
-];
+interface Track {
+  x1: number;
+  y1: number;
+  x2: number;
+  y2: number;
+  age: number;
+  damage: number;
+  shot: number;
+  touched: Set<Star>;
+}
+
+interface Meteor {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  size: number;
+  sprite: number;
+}
+
+interface Tally {
+  earned: number;
+  destroyed: number;
+  chargeBonus: number;
+  goldenBonus: number;
+  bonusCoins: number;
+}
 
 const COLORS = ["#ff8b89", "#8be3ff", "#d9a1ff", "#ffe185", "#94f0c5", "#ffae6e"];
 const STORAGE = { scores: "astro-getka.scores.v1", save: "astro-getka.save.v1" };
@@ -148,6 +194,20 @@ let gameCanvas: HTMLCanvasElement | null = null;
 let gameContext: CanvasRenderingContext2D | null = null;
 let gameCanvasBox: HTMLElement | null = null;
 let installPrompt: BeforeInstallPromptEvent | null = null;
+let tracks: Track[] = [];
+let meteors: Meteor[] = [];
+let meteorStartAt = -1;
+let meteorTime = 0;
+let meteorSpawn = 0;
+let hitstop = 0;
+let slowmo = 0;
+let zoom = 0;
+let nextShot = 0;
+let holiday: HolidayId | null = null;
+const shotKills = new Map<number, number>();
+const shotsLanded = new Set<number>();
+/** Shot id for event damage (meteors, burns from no shot) that never counts for combos or accuracy. */
+const EVENT_SHOT = -1;
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -168,8 +228,9 @@ function saveScores(entries: ScoreEntry[]): void {
   localStorage.setItem(STORAGE.scores, JSON.stringify(entries));
 }
 
-function getWeapon(id: WeaponId): Weapon {
-  return WEAPONS.find((weapon) => weapon.id === id)!;
+function canUse(id: WeaponId): boolean {
+  const weapon = getWeapon(id);
+  return weapon.id === id && (weapon.holiday ? weapon.holiday === holiday : owned.includes(id));
 }
 
 function escapeHtml(text: string): string {
@@ -199,6 +260,7 @@ function shell(content: string): void {
 
 function go(next: Screen): void {
   currentScreen = next;
+  closePreview();
   slingshotDrag = null;
   gameCanvas = null;
   gameContext = null;
@@ -282,46 +344,90 @@ function freshRun(name: string): void {
   startLevel();
 }
 
+function makeStar(x: number, y: number, hp: number, persona: Persona): Star {
+  return {
+    x,
+    y,
+    hp,
+    maxHp: hp,
+    radius: 16 + Math.random() * 7,
+    phase: Math.random() * Math.PI * 2,
+    depth: Math.max(0, Math.min(1, 1 - y + (Math.random() - 0.5) * 0.12)),
+    drift: (Math.random() - 0.5) * 0.025,
+    color: COLORS[Math.floor(Math.random() * COLORS.length)],
+    alive: true,
+    flash: 0,
+    mood: "neutral",
+    moodTimer: 0,
+    lookX: 0,
+    lookY: 0,
+    sweat: false,
+    persona,
+    partner: null,
+    blink: 0,
+    blinkTimer: 1 + Math.random() * 4,
+    nudgeX: 0,
+    nudgeY: 0,
+    protecting: null,
+    protectTimer: 0,
+    sheltered: false,
+    frozen: 0,
+    stunned: 0,
+    wet: 0,
+    burnTicks: 0,
+    burnTimer: 0,
+    burnDamage: 0,
+    burnShot: EVENT_SHOT,
+    boss: false,
+    plates: 0,
+    golden: false,
+    goldenTimer: 0,
+  };
+}
+
 function startLevel(): void {
   const count = 5 + Math.floor(Math.random() * 6);
   stars = Array.from({ length: count }, (_, index): Star => {
     const roll = 1 + Math.floor(Math.random() * 10);
-    const hp = level * roll;
     const y = 0.12 + Math.random() * 0.36;
     const persona: Persona = roll <= 3 ? "baby" : roll >= 8 ? "elder" : "normal";
-    return {
-      x: 0.1 + ((index + 0.5) / count) * 0.8,
-      y,
-      hp,
-      maxHp: hp,
-      radius: 16 + Math.random() * 7,
-      phase: Math.random() * Math.PI * 2,
-      depth: Math.max(0, Math.min(1, 1 - y + (Math.random() - 0.5) * 0.12)),
-      drift: (Math.random() - 0.5) * 0.025,
-      color: COLORS[Math.floor(Math.random() * COLORS.length)],
-      alive: true,
-      flash: 0,
-      mood: "neutral",
-      moodTimer: 0,
-      lookX: 0,
-      lookY: 0,
-      sweat: false,
-      persona,
-      partner: null,
-      blink: 0,
-      blinkTimer: 1 + Math.random() * 4,
-      nudgeX: 0,
-      nudgeY: 0,
-      protecting: null,
-      protectTimer: 0,
-      sheltered: false,
-    };
+    return makeStar(0.1 + ((index + 0.5) / count) * 0.8, y, level * roll, persona);
   });
   if (count >= 6) {
     const first = Math.floor(Math.random() * (count - 1));
     stars[first].partner = stars[first + 1];
     stars[first + 1].partner = stars[first];
   }
+  const announcements: string[] = [];
+  if (level % 5 === 0) {
+    const boss = stars[Math.floor(Math.random() * count)];
+    boss.boss = true;
+    boss.hp = boss.maxHp = boss.maxHp * 3;
+    boss.radius *= 1.6;
+    boss.plates = 3;
+    announcements.push("כוכב בוס! שברו לו את השריון 🛡️");
+  }
+  if (level >= 3 && Math.random() < 0.25) {
+    const golden = makeStar(0.5, 0.16, level * 2, "normal");
+    golden.golden = true;
+    golden.goldenTimer = 8;
+    golden.radius = 13;
+    golden.color = "#ffd34d";
+    golden.drift = (Math.random() < 0.5 ? -1 : 1) * 0.3;
+    golden.depth = 0.85;
+    stars.push(golden);
+    announcements.push("כוכב זהב! תפסו אותו מהר ✨");
+  }
+  meteorStartAt = level >= 3 && Math.random() < 0.2 ? 15 + Math.random() * 20 : -1;
+  meteorTime = 0;
+  meteors = [];
+  tracks = [];
+  hitstop = 0;
+  slowmo = 0;
+  zoom = 0;
+  shotKills.clear();
+  shotsLanded.clear();
+  holiday = activeHoliday();
   chargingStar = null;
   chargeTimer = 0;
   lastNearMissToastAt = 0;
@@ -337,6 +443,7 @@ function startLevel(): void {
   stageElapsed = 0;
   lastMissileAt = performance.now();
   go("game");
+  if (announcements.length) showToast(announcements.join(" · "));
 }
 
 function loadSavedGame(): void {
@@ -350,8 +457,13 @@ function loadSavedGame(): void {
   score = saved.score;
   coins = saved.coins;
   health = saved.health;
-  owned = saved.owned;
-  upgrades = saved.upgrades;
+  // Unknown weapon ids (e.g. from a newer build) are dropped; holiday weapons are never owned.
+  owned = Array.isArray(saved.owned) ? saved.owned.filter(isShopWeapon) : [];
+  if (!owned.includes("rock")) owned.unshift("rock");
+  upgrades = {};
+  for (const [id, count] of Object.entries(saved.upgrades ?? {})) {
+    if (isShopWeapon(id) && typeof count === "number") upgrades[id] = count;
+  }
   activeWeapon = owned.includes(saved.activeWeapon) ? saved.activeWeapon : "rock";
   startLevel();
 }
@@ -366,9 +478,15 @@ function hudValues(): Record<string, string> {
   };
 }
 
+function muteLabel(): string {
+  return `${isMuted() ? "🔇" : "🔊"} צליל`;
+}
+
 function renderGameScreen(): void {
   const values = hudValues();
-  const alive = stars.filter((star) => star.alive).length;
+  const alive = stars.filter((star) => star.alive && !star.golden).length;
+  if (!canUse(activeWeapon)) activeWeapon = "rock";
+  const barWeapons: Weapon[] = [...WEAPONS, ...HOLIDAY_WEAPONS.filter((weapon) => weapon.holiday === holiday)];
   shell(`
     <div class="game-wrap">
       <div class="hud">
@@ -379,13 +497,16 @@ function renderGameScreen(): void {
         <div class="hud-item hud-health"><span class="hud-icon">❤️</span><small>חיים</small><strong data-hud="health">${values.health}</strong></div>
       </div>
       <div class="game-canvas-wrap"><canvas id="game-canvas" aria-label="משחק רוגטקת חלל"></canvas></div>
-      <div class="weapon-bar">${WEAPONS.map((weapon) => {
+      <div class="weapon-bar">${barWeapons.map((weapon) => {
         const selected = weapon.id === activeWeapon;
-        const unlocked = owned.includes(weapon.id);
+        const unlocked = canUse(weapon.id);
         const { direct: damage } = impactStats(weapon, upgrades[weapon.id] ?? 0);
-        return `<button class="weapon ${selected ? "active" : ""} ${unlocked ? "" : "locked"}" data-weapon="${weapon.id}" ${unlocked ? "" : "disabled"}><span class="emoji">${weapon.emoji}</span>${weapon.name}<br>${unlocked ? `💥 ${damage}` : "🔒"}</button>`;
+        return `<button class="weapon ${selected ? "active" : ""} ${unlocked ? "" : "locked"} ${weapon.holiday ? "holiday" : ""}" data-weapon="${weapon.id}" ${unlocked ? "" : "disabled"}><span class="emoji">${weapon.emoji}</span>${weapon.name}<br>${unlocked ? `💥 ${damage}${weapon.holiday ? " · חג" : ""}` : "🔒"}</button>`;
       }).join("")}</div>
-      <p class="hint">מותחים את האבן לאחור ומשחררים כדי לשגר · כוכבים: ${alive}</p>
+      <div class="game-footer">
+        <p class="hint">מותחים את האבן לאחור ומשחררים כדי לשגר · נגיעה בשמיים מפעילה כוח מיוחד · כוכבים: ${alive}</p>
+        <button class="mute-btn" data-action="mute" aria-pressed="${isMuted()}">${muteLabel()}</button>
+      </div>
     </div>
   `);
   gameCanvas = document.querySelector<HTMLCanvasElement>("#game-canvas");
@@ -430,11 +551,19 @@ function onPointerDown(event: PointerEvent): void {
   if (point.y > anchor.y - 44 && point.y < anchor.y + 120) {
     slingshotDrag = point;
     gameCanvas.setPointerCapture(event.pointerId);
+  } else {
+    const pending = projectiles.find((projectile) =>
+      projectile.kind === "main" && !projectile.dead && !projectile.specialDone && WEAPON_STYLE[projectile.weapon].tap,
+    );
+    if (pending) tapSpecial(pending);
   }
 }
 
 function onPointerMove(event: PointerEvent): void {
-  if (slingshotDrag) slingshotDrag = pointerPosition(event);
+  if (!slingshotDrag) return;
+  slingshotDrag = pointerPosition(event);
+  const anchor = slingAnchor();
+  creak(Math.min(130, Math.hypot(anchor.x - slingshotDrag.x, anchor.y - slingshotDrag.y)) / 130);
 }
 
 function onPointerUp(event: PointerEvent): void {
@@ -450,19 +579,144 @@ function onPointerUp(event: PointerEvent): void {
   const normalized = Math.hypot(dx, dy) || 1;
   dx /= normalized;
   dy /= normalized;
-  const radius = activeWeapon === "rock" ? 9 : 12;
+  const weapon = getWeapon(activeWeapon);
+  const { direct, radius: blast, peak } = impactStats(weapon, upgrades[weapon.id] ?? 0);
   projectiles.push({
     x: anchor.x,
     y: anchor.y - 13,
     vx: dx * power,
     vy: dy * power,
-    radius,
+    radius: activeWeapon === "rock" ? 9 : 12,
     weapon: activeWeapon,
     life: 3,
     trail: [],
     grazed: new Set(),
+    kind: "main",
+    shot: nextShot++,
+    age: 0,
+    specialDone: false,
+    base: direct,
+    damage: direct,
+    blast,
+    peak,
+    gravity: 0,
+    bounces: activeWeapon === "duck" ? 4 : 0,
+    ignore: new Set(),
+    target: null,
+    returning: false,
+    popAtEnd: false,
+    landed: false,
+    dead: false,
+    emoji: weapon.emoji,
   });
   shotsFired += 1;
+  play(WEAPON_STYLE[activeWeapon].launch);
+  vibrate(8);
+}
+
+/** Spawns a child projectile; children inherit the shot id and never trigger specials. */
+function spawnChild(parent: Projectile, kind: ProjectileKind, x: number, y: number, vx: number, vy: number, share: number, extra: Partial<Projectile> = {}): void {
+  const damage = Math.max(1, Math.round(parent.base * share));
+  projectiles.push({
+    x,
+    y,
+    vx,
+    vy,
+    radius: 6,
+    weapon: parent.weapon,
+    life: 2.2,
+    trail: [],
+    grazed: new Set(),
+    kind,
+    shot: parent.shot,
+    age: 0,
+    specialDone: true,
+    base: parent.base,
+    damage,
+    blast: Math.max(16, parent.blast * 0.45),
+    peak: damage * 0.35,
+    gravity: 0,
+    bounces: 0,
+    ignore: new Set(parent.ignore),
+    target: null,
+    returning: false,
+    popAtEnd: false,
+    landed: false,
+    dead: false,
+    emoji: parent.emoji,
+    ...extra,
+  });
+}
+
+function splitPebbles(parent: Projectile, midair: boolean): void {
+  const heading = Math.atan2(parent.vy, parent.vx);
+  const speed = Math.hypot(parent.vx, parent.vy) * 0.85;
+  for (const spread of [-1, 0, 1]) {
+    const angle = midair ? heading + spread * 0.28 : -Math.PI / 2 + spread * 0.75;
+    const velocity = midair ? speed : 300;
+    spawnChild(parent, "pebble", parent.x, parent.y, Math.cos(angle) * velocity, Math.sin(angle) * velocity, 0.3, { gravity: midair ? 120 : 320, bounces: 1, life: 2.2, radius: 5 });
+  }
+  effects.shapedDebris(parent.x, parent.y, 6, 90, "pebble", WEAPON_STYLE.rock.palette);
+}
+
+function layEgg(parent: Projectile, midair: boolean): void {
+  spawnChild(parent, "egg", parent.x, parent.y + 6, midair ? parent.vx * 0.25 : 0, 60, 0.4, { gravity: 420, popAtEnd: true, life: 0.6, emoji: "🥚", radius: 7 });
+  play("bawk", { pitch: 1.3, volume: 0.6 });
+}
+
+function scatterSeeds(parent: Projectile, midair: boolean): void {
+  for (let i = 0; i < 6; i += 1) {
+    const angle = -Math.PI / 2 + (i / 5 - 0.5) * 2.2;
+    const speed = 170 + Math.random() * 110;
+    const vx = Math.cos(angle) * speed + (midair ? parent.vx * 0.35 : 0);
+    const vy = Math.sin(angle) * speed + (midair ? parent.vy * 0.35 : 0);
+    spawnChild(parent, "seed", parent.x, parent.y, vx, vy, 0.25, { gravity: 380, life: 2.5, radius: 4, emoji: "" });
+  }
+}
+
+function launchMinis(parent: Projectile): void {
+  const { width, height } = resizeGameCanvas();
+  const targets = stars
+    .filter((star) => star.alive && !parent.ignore.has(star))
+    .map((star) => {
+      const position = starPosition(star, width, height);
+      return { star, distance: Math.hypot(position.x - parent.x, position.y - parent.y) };
+    })
+    .sort((a, b) => a.distance - b.distance)
+    .map(({ star }) => star);
+  const heading = Math.atan2(parent.vy, parent.vx);
+  [-0.55, 0, 0.55].forEach((spread, index) => {
+    const angle = heading + spread;
+    spawnChild(parent, "mini", parent.x, parent.y, Math.cos(angle) * 360, Math.sin(angle) * 360, 0.4, {
+      target: targets.length ? targets[index % targets.length] : null,
+      life: 2.5,
+      radius: 6,
+      emoji: "🚀",
+    });
+  });
+  effects.sparks(parent.x, parent.y, 12, WEAPON_STYLE.arrowPlus.palette[0], 220);
+  play("beeps", { pitch: 1.5, volume: 0.7 });
+}
+
+/** W6: a tap during flight fires the special of the earliest pending projectile early. */
+function tapSpecial(projectile: Projectile): void {
+  projectile.specialDone = true;
+  const style = WEAPON_STYLE[projectile.weapon];
+  if (style.special === "pebbles") {
+    splitPebbles(projectile, true);
+    projectile.dead = true;
+    play("crumble", { pitch: 1.4, volume: 0.6 });
+  } else if (style.special === "egg") {
+    layEgg(projectile, true);
+  } else if (style.special === "seeds") {
+    scatterSeeds(projectile, true);
+    effects.burst(projectile.x, projectile.y, 30, style.burst, style.palette);
+    projectile.dead = true;
+    play("splat", { pitch: 1.2, volume: 0.7 });
+  } else if (style.special === "homing") {
+    launchMinis(projectile);
+    projectile.dead = true;
+  }
 }
 
 function depthScale(depth: number): number {
@@ -631,6 +885,8 @@ function wantedLook(star: Star, idle: ThemeIdle): FaceLook {
   if (star.flash > 0) consider("hurt");
   if (star === chargingStar) consider("charging");
   if (star.hp / star.maxHp < 0.3) consider("scared");
+  if (star.stunned > 0) consider("dizzy");
+  if (star.frozen > 0) consider("frozen");
   // Theme idle comes and goes per star, so neighbours take turns instead of all acting at once.
   if (look === "neutral" && idle && Math.sin(star.phase * 0.8) > 0.55) look = "theme";
   return look;
@@ -647,14 +903,14 @@ function nearMiss(star: Star): void {
 
 function updateProtectors(dt: number, width: number, height: number, anchor: { x: number; y: number }): void {
   for (const ward of stars) {
-    if (!ward.alive || ward.sheltered || ward.hp / ward.maxHp >= 0.3) continue;
+    if (!ward.alive || ward.golden || ward.sheltered || ward.hp / ward.maxHp >= 0.3) continue;
     ward.sheltered = true;
     const wardPosition = starPosition(ward, width, height);
     const wardSize = ward.radius * depthScale(ward.depth);
     let protector: Star | null = null;
     let closest = width * 0.4;
     for (const star of stars) {
-      if (!star.alive || star === ward || star.protecting || star.radius * depthScale(star.depth) <= wardSize) continue;
+      if (!star.alive || star === ward || star.golden || star.frozen > 0 || star.protecting || star.radius * depthScale(star.depth) <= wardSize) continue;
       const position = starPosition(star, width, height);
       const distance = Math.hypot(position.x - wardPosition.x, position.y - wardPosition.y);
       if (distance < closest) {
@@ -675,6 +931,7 @@ function updateProtectors(dt: number, width: number, height: number, anchor: { x
       star.protecting = null;
       continue;
     }
+    if (star.frozen > 0) continue;
     const wardPosition = starPosition(ward, width, height);
     const dx = anchor.x - wardPosition.x;
     const dy = anchor.y - wardPosition.y;
@@ -686,47 +943,258 @@ function updateProtectors(dt: number, width: number, height: number, anchor: { x
   }
 }
 
-function resolveImpact(projectile: Projectile, weapon: Weapon, directTarget: Star | undefined, width: number, height: number): void {
-  const { direct, radius, peak } = impactStats(weapon, upgrades[weapon.id] ?? 0);
-  bursts.push(createBurst(projectile.x, projectile.y, radius, projectile.radius * 2.7, weapon.emoji));
-  effects.explosion(projectile.x, projectile.y, radius);
-  gameField.shockwave(projectile.x, projectile.y, radius * 2.4, 160);
+function newTally(): Tally {
+  return { earned: 0, destroyed: 0, chargeBonus: 0, goldenBonus: 0, bonusCoins: 0 };
+}
+
+function flyCoinsFrom(position: { x: number; y: number }, count: number): void {
   const box = gameCanvas?.getBoundingClientRect();
-  const coinBadge = document.querySelector<HTMLElement>('[data-hud="coins"]');
+  if (box) flyCoins(box.left + position.x, box.top + position.y, document.querySelector<HTMLElement>('[data-hud="coins"]'), count);
+}
+
+/** Impact feel scaled by weapon power tier: vibration always, motion only without reduced-motion. */
+function juice(tier: number): void {
+  vibrate(tier >= 3 ? tier * 15 : tier * 8);
+  if (prefersReducedMotion()) return;
+  effects.addShake(tier * 2.4);
+  zoom = Math.max(zoom, tier * 0.012);
+  if (tier >= 3) hitstop = Math.max(hitstop, tier * 0.03);
+}
+
+function ignite(star: Star, source: Projectile): void {
+  star.burnTicks = 3;
+  star.burnTimer = 0.5;
+  star.burnDamage = Math.max(1, Math.round(source.base * 0.1));
+  star.burnShot = source.shot;
+}
+
+/** Applies damage with element combos, boss plates, kill rewards, kill notes and combo callouts. */
+function hurtStar(star: Star, amount: number, shot: number, tally: Tally, position: { x: number; y: number }, direct = false): void {
+  if (!star.alive) return;
+  let damage = Math.max(1, Math.round(amount));
+  const top = position.y - star.radius * depthScale(star.depth) - 16;
+  if (star.frozen > 0) {
+    damage = Math.round(damage * 1.5);
+    star.frozen = 0;
+    play("shatter");
+    effects.shapedDebris(position.x, position.y, 8, 120, "cube", WEAPON_STYLE.fridge.palette);
+    effects.text(position.x, top - 18, "ניפוץ!", "#bfeaff", 18);
+  }
+  star.hp = Math.max(0, star.hp - damage);
+  star.flash = 1;
+  if (shot >= 0 && !shotsLanded.has(shot)) {
+    shotsLanded.add(shot);
+    accuracyHits += 1;
+  }
+  effects.text(position.x, top, `-${damage}`, direct ? "#ffe07a" : "#ffb3c7", direct ? 20 : 15);
+  while (star.boss && star.plates > 0 && star.hp <= star.maxHp * star.plates * 0.25) {
+    star.plates -= 1;
+    const reward = level * 3;
+    tally.bonusCoins += reward;
+    play("plate");
+    effects.shapedDebris(position.x, position.y, 8, 150, "bolt", ["#c9d3e6", "#7d8aa6"]);
+    effects.text(position.x + 26, top + 6, `+${reward}🪙`, "#ffd26b", 16);
+    flyCoinsFrom(position, 2);
+  }
+  if (star.hp > 0) return;
+  star.alive = false;
+  tally.earned += star.maxHp;
+  tally.destroyed += 1;
+  if (star === chargingStar) {
+    tally.chargeBonus += level * 2;
+    chargingStar = null;
+    lastMissileAt = performance.now();
+  }
+  if (star.golden) {
+    tally.goldenBonus += level * 5;
+    play("golden");
+  }
+  effects.explosion(position.x, position.y, star.radius * 2.4, star.color);
+  effects.firework(position.x, position.y, star.radius, star.color);
+  effects.text(position.x, position.y + 10, `+${star.maxHp * 10}`, "#7af2d1", 18);
+  flyCoinsFrom(position, Math.min(6, Math.max(2, Math.ceil(star.maxHp / 8))));
+  const kills = shot >= 0 ? (shotKills.get(shot) ?? 0) + 1 : 1;
+  if (shot >= 0) shotKills.set(shot, kills);
+  play("kill", { step: kills - 1 });
+  if (kills >= 2) {
+    effects.text(position.x, position.y - 36, `קומבו x${kills}!`, "#ffd35c", 24);
+    play("combo");
+  }
+  if (!clearing && !star.golden && !prefersReducedMotion() && stars.every((other) => !other.alive || other.golden)) slowmo = 0.8;
+}
+
+function settleTally(tally: Tally): void {
+  const bonus = tally.chargeBonus + tally.goldenBonus;
+  if (!tally.destroyed && !tally.bonusCoins) return;
+  score += tally.earned * 10;
+  coins += tally.earned + bonus + tally.bonusCoins;
+  renderHud();
+  if (!tally.destroyed) return;
+  astronaut.feel("cheer", 1.3);
+  const message = `${tally.destroyed === 1 ? "כוכב התפוצץ!" : `${tally.destroyed} כוכבים התפוצצו!`} +${tally.earned * 10} נק׳ · +${tally.earned} מטבעות`;
+  if (tally.goldenBonus) showToast(`כוכב זהב! +${tally.goldenBonus} מטבעות בונוס · ${message}`);
+  else showToast(tally.chargeBonus ? `עצרת אותו בזמן! +${tally.chargeBonus} מטבעות בונוס · ${message}` : message);
+}
+
+function chainLightning(projectile: Projectile, directTarget: Star | undefined, tally: Tally, width: number, height: number): void {
+  const color = WEAPON_STYLE.lightning.palette[1];
+  const struck = new Set<Star>(directTarget ? [directTarget] : []);
+  // Element combo: wet stars conduct, doubling the chain.
+  let limit = directTarget && directTarget.wet > 0 ? 8 : 4;
+  let origin = directTarget ? starPosition(directTarget, width, height) : { x: projectile.x, y: projectile.y };
+  for (let link = 0; link < limit; link += 1) {
+    let next: Star | null = null;
+    let nextPosition = origin;
+    let best = 160;
+    for (const star of stars) {
+      if (!star.alive || struck.has(star)) continue;
+      const position = starPosition(star, width, height);
+      const distance = Math.hypot(position.x - origin.x, position.y - origin.y);
+      if (distance < best) {
+        best = distance;
+        next = star;
+        nextPosition = position;
+      }
+    }
+    if (!next) break;
+    struck.add(next);
+    if (next.wet > 0) limit = 8;
+    effects.bolt(origin.x, origin.y, nextPosition.x, nextPosition.y, color, 0.35);
+    play("zap", { pitch: 1 + link * 0.08, volume: 0.45 });
+    hurtStar(next, projectile.base * 0.7, projectile.shot, tally, nextPosition);
+    origin = nextPosition;
+  }
+  if (limit === 8) effects.text(projectile.x, projectile.y - 56, "שרשרת כפולה!", "#9fd0ff", 20);
+}
+
+function freezeAround(x: number, y: number, radius: number, width: number, height: number): void {
+  const seconds = themeForLevel(level).name === "ice" ? 2.5 : 1.5;
+  for (const star of stars) {
+    if (!star.alive) continue;
+    const position = starPosition(star, width, height);
+    if (Math.hypot(position.x - x, position.y - y) < radius) star.frozen = seconds;
+  }
+  effects.ring(x, y, radius, "#bfeaff", 0.6, 5);
+}
+
+function spinDreidel(projectile: Projectile, tally: Tally, width: number, height: number): void {
+  const faces = [
+    { letter: "נ", label: "נס — הקפאה!" },
+    { letter: "ג", label: "גימל — כולם!" },
+    { letter: "ה", label: "הא — פיצוץ כפול!" },
+    { letter: "ש", label: "שין — מטבעות!" },
+  ];
+  const face = faces[Math.floor(Math.random() * faces.length)];
+  effects.text(projectile.x, projectile.y - 58, `${face.letter} · ${face.label}`, "#ffd35c", 24);
+  if (face.letter === "נ") freezeAround(projectile.x, projectile.y, projectile.blast * 1.5, width, height);
+  if (face.letter === "ג" || face.letter === "ה") {
+    const reach = projectile.blast * 2;
+    if (face.letter === "ה") effects.weaponHit(projectile.x, projectile.y, reach, WEAPON_STYLE.dreidel);
+    for (const star of stars) {
+      if (!star.alive) continue;
+      const position = starPosition(star, width, height);
+      const damage = face.letter === "ג"
+        ? projectile.base * 0.5
+        : splashDamage(Math.hypot(position.x - projectile.x, position.y - projectile.y), reach, projectile.peak);
+      if (damage) hurtStar(star, damage, projectile.shot, tally, position);
+    }
+  }
+  if (face.letter === "ש") {
+    tally.bonusCoins += level * 2;
+    play("coin");
+    flyCoinsFrom(projectile, 3);
+  }
+}
+
+/** The once-per-shot signature special of a fired weapon (W5). */
+function runSpecial(projectile: Projectile, directTarget: Star | undefined, tally: Tally, width: number, height: number): void {
+  const style = WEAPON_STYLE[projectile.weapon];
+  if (directTarget) projectile.ignore.add(directTarget);
+  switch (style.special) {
+    case "pebbles":
+      splitPebbles(projectile, false);
+      break;
+    case "egg":
+      effects.shapedDebris(projectile.x, projectile.y, 12, 110, "feather", style.palette);
+      layEgg(projectile, false);
+      break;
+    case "freeze":
+      freezeAround(projectile.x, projectile.y, projectile.blast, width, height);
+      break;
+    case "skid": {
+      const direction = projectile.vx >= 0 ? 1 : -1;
+      const x2 = Math.max(10, Math.min(width - 10, projectile.x + direction * 120));
+      tracks.push({ x1: projectile.x, y1: projectile.y, x2, y2: projectile.y + 12, age: 0, damage: Math.max(1, Math.round(projectile.base * 0.1)), shot: projectile.shot, touched: new Set() });
+      play("rev", { pitch: 1.7, volume: 0.5 });
+      break;
+    }
+    case "shockwave":
+      effects.ring(projectile.x, projectile.y, projectile.blast * 1.8, style.palette[0], 0.6, 6);
+      for (let i = 0; i < 8; i += 1) effects.trail(projectile.x + (Math.random() - 0.5) * 10, projectile.y - i * 12, "smoke", style.palette, 0, 0);
+      break;
+    case "homing":
+      launchMinis(projectile);
+      break;
+    case "seeds":
+      scatterSeeds(projectile, false);
+      break;
+    case "chain":
+      chainLightning(projectile, directTarget, tally, width, height);
+      break;
+    case "dreidel":
+      spinDreidel(projectile, tally, width, height);
+      break;
+    case "gragger":
+      for (const star of stars) if (star.alive) star.stunned = 1.5;
+      effects.ring(projectile.x, projectile.y, width * 0.7, style.palette[0], 0.8, 8);
+      effects.ring(projectile.x, projectile.y, width * 0.45, style.palette[1], 0.6, 5);
+      break;
+    default:
+      break;
+  }
+}
+
+function resolveImpact(projectile: Projectile, directTarget: Star | undefined, width: number, height: number): void {
+  const weapon = getWeapon(projectile.weapon);
+  const style = WEAPON_STYLE[projectile.weapon];
+  const child = projectile.kind !== "main";
+  const radius = projectile.blast;
+  projectile.landed = true;
+  if (!child) bursts.push(createBurst(projectile.x, projectile.y, radius, projectile.radius * 2.7, weapon.emoji));
+  effects.weaponHit(projectile.x, projectile.y, radius, style, child);
+  gameField.shockwave(projectile.x, projectile.y, radius * 2.4, 160);
+  play(style.impact, child ? { pitch: 1.35, volume: 0.45 } : {});
+  if (child) vibrate(5);
+  else {
+    effects.text(projectile.x, projectile.y - radius * 0.6 - 10, style.word, style.palette[0], 24 + style.tier * 3);
+    juice(style.tier);
+  }
   const calm = prefersReducedMotion();
+  const tally = newTally();
   const hitStars = new Set<Star>();
   const deaths: { x: number; y: number }[] = [];
-  let damaged = false;
-  let earned = 0;
-  let destroyed = 0;
-  let chargeKill = false;
   for (const star of stars) {
     if (!star.alive) continue;
     const position = starPosition(star, width, height);
     const distance = Math.hypot(projectile.x - position.x, projectile.y - position.y);
-    const damage = star === directTarget ? direct : splashDamage(distance, radius, peak);
+    const damage = star === directTarget ? projectile.damage : splashDamage(distance, radius, projectile.peak);
     if (!damage) continue;
-    damaged = true;
     hitStars.add(star);
-    star.hp = Math.max(0, star.hp - damage);
-    star.flash = 1;
-    const top = position.y - star.radius * depthScale(star.depth) - 16;
-    effects.text(position.x, top, `-${damage}`, star === directTarget ? "#ffe07a" : "#ffb3c7", star === directTarget ? 20 : 15);
-    if (star.hp === 0) {
-      star.alive = false;
-      earned += star.maxHp;
-      destroyed += 1;
+    hurtStar(star, damage, projectile.shot, tally, position, star === directTarget);
+    if (!star.alive) {
       deaths.push(position);
-      if (star === chargingStar) {
-        chargeKill = true;
-        chargingStar = null;
-        lastMissileAt = performance.now();
-      }
-      effects.explosion(position.x, position.y, star.radius * 2.4, star.color);
-      effects.text(position.x, position.y + 10, `+${star.maxHp * 10}`, "#7af2d1", 18);
-      if (box) flyCoins(box.left + position.x, box.top + position.y, coinBadge, Math.min(6, Math.max(2, Math.ceil(star.maxHp / 8))));
+      continue;
     }
+    if (style.special === "boomerang") star.stunned = 2;
+    if (style.special === "seeds") star.wet = 4;
+    if (style.special === "bonfire") ignite(star, projectile);
   }
+  if (!child && !projectile.specialDone) {
+    projectile.specialDone = true;
+    runSpecial(projectile, directTarget, tally, width, height);
+  }
+  const strong = !child && style.special === "shockwave";
+  const reach = strong ? radius * 1.5 : radius;
   for (const star of stars) {
     if (!star.alive) continue;
     const position = starPosition(star, width, height);
@@ -737,22 +1205,61 @@ function resolveImpact(projectile: Projectile, weapon: Weapon, directTarget: Sta
     const dx = position.x - projectile.x;
     const dy = position.y - projectile.y;
     const distance = Math.hypot(dx, dy);
-    if (calm || distance >= radius) continue;
+    if (calm || distance >= reach || star.frozen > 0) continue;
     const speed = Math.hypot(projectile.vx, projectile.vy) || 1;
     const [nx, ny] = distance > 1 ? [dx / distance, dy / distance] : [projectile.vx / speed, projectile.vy / speed];
-    const push = 170 * (1 - distance / radius);
+    const push = (strong ? 340 : 170) * (1 - distance / reach);
     star.nudgeX += (nx * push) / width;
     star.nudgeY += (ny * push) / height;
   }
-  if (damaged) accuracyHits += 1;
-  if (destroyed) {
-    const bonus = chargeKill ? level * 2 : 0;
-    score += earned * 10;
-    coins += earned + bonus;
-    astronaut.feel("cheer", 1.3);
-    renderHud();
-    const message = `${destroyed === 1 ? "כוכב התפוצץ!" : `${destroyed} כוכבים התפוצצו!`} +${earned * 10} נק׳ · +${earned} מטבעות`;
-    showToast(bonus ? `עצרת אותו בזמן! +${bonus} מטבעות בונוס · ${message}` : message);
+  settleTally(tally);
+}
+
+/** Resolves a contact hit, then lets the duck bounce on or the flip-flop boomerang back. */
+function landHit(projectile: Projectile, directTarget: Star | undefined, width: number, height: number, anchor: { x: number; y: number }): void {
+  resolveImpact(projectile, directTarget, width, height);
+  projectile.dead = true;
+  if (projectile.kind !== "main" || !directTarget) return;
+  const special = WEAPON_STYLE[projectile.weapon].special;
+  if (special === "bounce" && projectile.bounces > 0) {
+    projectile.ignore.add(directTarget);
+    const from = starPosition(directTarget, width, height);
+    let next: { x: number; y: number } | null = null;
+    let best = Infinity;
+    for (const star of stars) {
+      if (!star.alive || projectile.ignore.has(star)) continue;
+      const position = starPosition(star, width, height);
+      const distance = Math.hypot(position.x - from.x, position.y - from.y);
+      if (distance < best) {
+        best = distance;
+        next = position;
+      }
+    }
+    if (!next) return;
+    const dx = next.x - projectile.x;
+    const dy = next.y - projectile.y;
+    const length = Math.hypot(dx, dy) || 1;
+    projectile.vx = (dx / length) * 470;
+    projectile.vy = (dy / length) * 470;
+    projectile.damage = Math.max(1, Math.round(projectile.base * 0.6));
+    projectile.peak = projectile.damage * 0.36;
+    projectile.bounces -= 1;
+    projectile.life = 2;
+    projectile.dead = false;
+    play("squeak", { pitch: 1 + (4 - projectile.bounces) * 0.12 });
+  } else if (special === "boomerang" && !projectile.returning) {
+    projectile.returning = true;
+    projectile.ignore.add(directTarget);
+    projectile.damage = Math.max(1, Math.round(projectile.base * 0.5));
+    projectile.peak *= 0.5;
+    projectile.life = 3;
+    const dx = anchor.x - projectile.x;
+    const dy = anchor.y - projectile.y;
+    const length = Math.hypot(dx, dy) || 1;
+    projectile.vx = (dx / length) * 520;
+    projectile.vy = (dy / length) * 520;
+    projectile.dead = false;
+    play("swish", { pitch: 0.8 });
   }
 }
 
@@ -786,11 +1293,40 @@ function drawStarBadge(ctx: CanvasRenderingContext2D, star: Star, x: number, y: 
   ctx.fillText(label, x, labelY);
 }
 
+function segmentDistance(px: number, py: number, x1: number, y1: number, x2: number, y2: number): number {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+  const lengthSq = dx * dx + dy * dy || 1;
+  const t = Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / lengthSq));
+  return Math.hypot(px - (x1 + dx * t), py - (y1 + dy * t));
+}
+
+function steer(projectile: Projectile, x: number, y: number, speed: number, rate: number): void {
+  const dx = x - projectile.x;
+  const dy = y - projectile.y;
+  const length = Math.hypot(dx, dy) || 1;
+  const blend = Math.min(1, rate);
+  projectile.vx += ((dx / length) * speed - projectile.vx) * blend;
+  projectile.vy += ((dy / length) * speed - projectile.vy) * blend;
+}
+
 function drawGame(dt: number): void {
   if (!gameCanvas || !gameContext || !gameCanvasBox) return;
   const ctx = gameContext;
   const { width, height } = resizeGameCanvas();
   if (!width || !height) return;
+  const calm = prefersReducedMotion();
+  if (calm) {
+    hitstop = 0;
+    slowmo = 0;
+    zoom = 0;
+  }
+  // Hitstop freezes and slow motion slows the game clock; timers below run on real time.
+  const timeScale = hitstop > 0 ? 0 : slowmo > 0 ? 0.3 : 1;
+  hitstop = Math.max(0, hitstop - dt);
+  slowmo = Math.max(0, slowmo - dt);
+  zoom *= Math.exp(-dt * 9);
+  dt *= timeScale;
   if (!clearing) stageElapsed += dt;
   const now = performance.now();
   const anchor = { x: width / 2, y: height * 0.79 };
@@ -802,15 +1338,22 @@ function drawGame(dt: number): void {
   const shake = effects.shakeOffset();
   ctx.save();
   ctx.translate(shake.x, shake.y);
+  if (zoom > 0.001) {
+    const cx = width / 2;
+    const cy = height * 0.4;
+    ctx.translate(cx, cy);
+    ctx.scale(1 + zoom, 1 + zoom);
+    ctx.translate(-cx, -cy);
+  }
   gameField.resize(width, groundTop);
   gameField.update(dt);
   gameField.draw(ctx, theme.ember);
 
-  const calm = prefersReducedMotion();
   const idle = themeIdleFor(theme.name);
-  if (chargingStar && !chargingStar.alive) chargingStar = null;
+  if (chargingStar && (!chargingStar.alive || chargingStar.frozen > 0 || chargingStar.stunned > 0)) chargingStar = null;
   if (level >= 6 && !clearing && !chargingStar && now - lastMissileAt > MISSILE_INTERVAL - CHARGE_TIME * 1000) {
-    const candidates = stars.filter((star) => star.alive);
+    // Frozen, stunned and golden stars never fire; another star is picked instead.
+    const candidates = stars.filter((star) => star.alive && !star.golden && star.frozen <= 0 && star.stunned <= 0);
     if (candidates.length) {
       chargingStar = candidates[Math.floor(Math.random() * candidates.length)];
       chargeTimer = CHARGE_TIME;
@@ -826,6 +1369,22 @@ function drawGame(dt: number): void {
       missiles.push({ x: sx, y: sy, vx: (dx / length) * 125, vy: (dy / length) * 125, radius: 7 });
       lastMissileAt = now;
       chargingStar = null;
+    }
+  }
+
+  if (meteorStartAt >= 0 && !clearing && stageElapsed >= meteorStartAt) {
+    meteorStartAt = -1;
+    meteorTime = 6;
+    meteorSpawn = 0;
+    showToast("מטר מטאורים! ☄️");
+    play("meteor");
+  }
+  if (meteorTime > 0 && !clearing) {
+    meteorTime -= dt;
+    meteorSpawn -= dt;
+    if (meteorSpawn <= 0) {
+      meteorSpawn = 0.4;
+      meteors.push({ x: width * (0.05 + Math.random() * 0.9), y: -20, vx: (Math.random() - 0.5) * 90, vy: 240 + Math.random() * 80, size: 12 + Math.random() * 8, sprite: Math.floor(Math.random() * 3) });
     }
   }
 
@@ -845,7 +1404,11 @@ function drawGame(dt: number): void {
   const living = stars.filter((star) => star.alive);
   const shown = visibleMoods(living.map((star) => wantedLook(star, idle)));
   living.forEach((star, index) => {
-    star.phase += dt;
+    const still = star.frozen > 0;
+    star.frozen = Math.max(0, star.frozen - dt);
+    star.stunned = Math.max(0, star.stunned - dt);
+    star.wet = Math.max(0, star.wet - dt);
+    if (!still) star.phase += dt;
     star.flash = Math.max(0, star.flash - dt * 4);
     star.moodTimer = Math.max(0, star.moodTimer - dt);
     if (star.moodTimer === 0) star.mood = "neutral";
@@ -855,8 +1418,21 @@ function drawGame(dt: number): void {
       star.blink = blinkLength(star.persona);
       star.blinkTimer = (star.persona === "elder" ? 3.5 : 2) + Math.random() * 3.5;
     }
-    star.x += (star.drift + star.nudgeX) * dt;
-    star.y += star.nudgeY * dt;
+    if (star.golden) {
+      star.goldenTimer -= dt;
+      if (star.goldenTimer <= 0 && !clearing) {
+        star.alive = false;
+        const position = starPosition(star, width, height);
+        effects.sparks(position.x, position.y, 18, "#ffd34d", 220);
+        showToast("כוכב הזהב ברח! 💨");
+        return;
+      }
+      if (!still) star.y = 0.16 + Math.sin(star.phase * 2.6) * 0.07;
+    }
+    if (!still) {
+      star.x += (star.drift + star.nudgeX) * dt;
+      star.y += star.nudgeY * dt;
+    }
     const decay = Math.exp(-dt * 8);
     star.nudgeX *= decay;
     star.nudgeY *= decay;
@@ -865,6 +1441,20 @@ function drawGame(dt: number): void {
     star.x = Math.max(0.04, Math.min(0.96, star.x));
     star.y = Math.max(0.06, Math.min(0.6, star.y));
     const { x, y } = starPosition(star, width, height);
+    if (star.burnTicks > 0) {
+      star.burnTimer -= dt;
+      if (Math.random() < dt * 18) effects.trail(x + (Math.random() - 0.5) * star.radius, y, "embers", WEAPON_STYLE.bonfire.palette, 0, 0);
+      if (star.burnTimer <= 0) {
+        star.burnTimer = 0.5;
+        star.burnTicks -= 1;
+        const tally = newTally();
+        // Element combo: burning stars take more damage on the lava theme.
+        hurtStar(star, star.burnDamage * (theme.name === "lava" ? 1.5 : 1), star.burnShot, tally, { x, y });
+        settleTally(tally);
+        if (!star.alive) return;
+      }
+    }
+    if (star.wet > 0 && Math.random() < dt * 5) effects.trail(x, y + star.radius * 0.4, "bubbles", ["#9fdcff", "#4aa8ff"], 0, 0);
     const scale = depthScale(star.depth);
     const look = shown[index];
     const swell = star === chargingStar ? 1 + 0.1 * Math.min(1, 1 - chargeTimer / CHARGE_TIME) : 1;
@@ -876,6 +1466,7 @@ function drawGame(dt: number): void {
       if (look === "scared") offsetX = Math.sin(star.phase * 55) * 1.3 * scale;
       if (look === "theme" && idle === "shiver") offsetX = Math.sin(star.phase * 70) * 0.9 * scale;
       if (look === "theme" && idle === "giddy") offsetY = -Math.abs(Math.sin(star.phase * 7)) * 3 * scale;
+      if (look === "dizzy") offsetX = Math.sin(now / 90) * 1.6 * scale;
     }
     let target: { x: number; y: number } | null = null;
     if (look === "glance") target = { x: star.lookX, y: star.lookY };
@@ -904,7 +1495,29 @@ function drawGame(dt: number): void {
     ctx.beginPath();
     ctx.ellipse(x + 3 * scale, y + star.radius * scale * 0.72, star.radius * scale * 0.9, star.radius * scale * 0.24, 0, 0, Math.PI * 2);
     ctx.fill();
+    if (star.golden) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      const glow = radius * (3 + Math.sin(now / 120) * 0.4);
+      ctx.drawImage(glowSprite("#ffd34d"), x - glow, y - glow, glow * 2, glow * 2);
+      ctx.restore();
+    }
     drawStar(ctx, x + offsetX, y + offsetY, radius, star.color, star.phase, squash);
+    if (star.boss) {
+      ctx.save();
+      ctx.lineCap = "round";
+      for (let plate = 0; plate < star.plates; plate += 1) {
+        const start = star.phase * 0.4 + (plate * Math.PI * 2) / 3;
+        for (const [width2, color] of [[radius * 0.34, "#3b4257"], [radius * 0.22, "#b8c3da"]] as const) {
+          ctx.lineWidth = width2;
+          ctx.strokeStyle = color;
+          ctx.beginPath();
+          ctx.arc(x + offsetX, y + offsetY, radius * 1.08, start, start + 1.1);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(x + offsetX, y + offsetY);
     ctx.scale(squash, 2 - squash);
@@ -921,35 +1534,150 @@ function drawGame(dt: number): void {
       simple: radius < 13,
     });
     ctx.restore();
+    if (star.stunned > 0) {
+      ctx.save();
+      ctx.font = `${Math.round(10 * scale)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#ffe185";
+      for (let i = 0; i < 3; i += 1) {
+        const angle = now / 260 + (i * Math.PI * 2) / 3;
+        ctx.fillText("✦", x + Math.cos(angle) * radius * 0.9, y - radius * 1.05 + Math.sin(angle) * radius * 0.25);
+      }
+      ctx.restore();
+    }
     drawStarBadge(ctx, star, x, y, scale);
   });
 
-  for (let i = projectiles.length - 1; i >= 0; i -= 1) {
-    const projectile = projectiles[i];
+  tracks = tracks.filter((track) => {
+    track.age += dt;
+    if (track.age >= 2) return false;
+    const grow = Math.min(1, track.age / 0.35);
+    const hx = track.x1 + (track.x2 - track.x1) * grow;
+    const hy = track.y1 + (track.y2 - track.y1) * grow;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, (2 - track.age) / 0.5) * 0.7;
+    ctx.strokeStyle = "#2a1a1a";
+    ctx.lineCap = "round";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(track.x1, track.y1);
+    ctx.lineTo(hx, hy);
+    ctx.stroke();
+    ctx.restore();
+    if (Math.random() < 0.8) {
+      const t = Math.random() * grow;
+      effects.trail(track.x1 + (track.x2 - track.x1) * t, track.y1 + (track.y2 - track.y1) * t, "embers", WEAPON_STYLE.car.palette, 0, 0);
+    }
+    if (grow < 1) {
+      ctx.save();
+      ctx.translate(hx, hy);
+      ctx.scale(track.x2 < track.x1 ? 1 : -1, 1);
+      ctx.font = "22px sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(WEAPONS.find((weapon) => weapon.id === "car")!.emoji, 0, 0);
+      ctx.restore();
+    }
+    for (const star of stars) {
+      if (!star.alive || track.touched.has(star)) continue;
+      const position = starPosition(star, width, height);
+      if (segmentDistance(position.x, position.y, track.x1, track.y1, hx, hy) < star.radius * depthScale(star.depth) + 8) {
+        track.touched.add(star);
+        star.burnTicks = 3;
+        star.burnTimer = 0.5;
+        star.burnDamage = track.damage;
+        star.burnShot = track.shot;
+        effects.text(position.x, position.y - star.radius - 22, "🔥", "#ffb347", 18);
+      }
+    }
+    return true;
+  });
+
+  for (const projectile of [...projectiles]) {
+    if (projectile.dead) continue;
+    const style = WEAPON_STYLE[projectile.weapon];
+    projectile.age += dt;
+    projectile.life -= dt;
+    if (projectile.kind === "mini") {
+      if (!projectile.target?.alive) projectile.target = stars.find((star) => star.alive && !projectile.ignore.has(star)) ?? stars.find((star) => star.alive) ?? null;
+      if (projectile.target) {
+        const position = starPosition(projectile.target, width, height);
+        steer(projectile, position.x, position.y, 420, dt * 5);
+      }
+    }
+    if (projectile.weapon === "patriot" && projectile.kind === "main") {
+      let nearest: Missile | null = null;
+      let best = 90;
+      for (const missile of missiles) {
+        const distance = Math.hypot(missile.x - projectile.x, missile.y - projectile.y);
+        if (distance < best) {
+          best = distance;
+          nearest = missile;
+        }
+      }
+      if (nearest) steer(projectile, nearest.x, nearest.y, Math.hypot(projectile.vx, projectile.vy), dt * 7);
+    }
+    if (projectile.returning) steer(projectile, anchor.x, anchor.y, 520, dt * 4);
+    projectile.vy += projectile.gravity * dt;
     projectile.x += projectile.vx * dt;
     projectile.y += projectile.vy * dt;
-    projectile.life -= dt;
+    if (projectile.kind === "pebble" && projectile.bounces > 0) {
+      let bounced = false;
+      if (projectile.x < 6 || projectile.x > width - 6) {
+        projectile.vx *= -0.8;
+        projectile.x = Math.max(6, Math.min(width - 6, projectile.x));
+        bounced = true;
+      } else if (projectile.y < 6) {
+        projectile.vy = Math.abs(projectile.vy) * 0.8;
+        bounced = true;
+      } else if (projectile.y > groundTop) {
+        projectile.vy = -Math.abs(projectile.vy) * 0.7;
+        projectile.y = groundTop;
+        bounced = true;
+      }
+      if (bounced) {
+        projectile.bounces -= 1;
+        play("tok", { pitch: 1.6, volume: 0.4 });
+      }
+    }
+    if (projectile.kind === "main" && !projectile.specialDone && style.special === "homing" && projectile.age >= 0.4) {
+      projectile.specialDone = true;
+      launchMinis(projectile);
+      projectile.dead = true;
+      continue;
+    }
     projectile.trail.push({ x: projectile.x, y: projectile.y });
     if (projectile.trail.length > 12) projectile.trail.shift();
-    const weapon = getWeapon(projectile.weapon);
+    if (dt > 0 && Math.random() < (projectile.kind === "main" ? 0.9 : 0.35)) effects.trail(projectile.x, projectile.y, style.trail, style.palette, projectile.vx, projectile.vy);
     const projectileScale = depthScale(depthAtY(projectile.y, height));
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
-    const trailGlow = glowSprite(theme.ember);
+    const trailGlow = glowSprite(style.palette[1]);
     projectile.trail.forEach((point, index) => {
       const t = (index + 1) / projectile.trail.length;
       const size = projectile.radius * projectileScale * (0.5 + t * 1.1);
-      ctx.globalAlpha = t * 0.55;
+      ctx.globalAlpha = t * 0.45;
       ctx.drawImage(trailGlow, point.x - size, point.y - size, size * 2, size * 2);
     });
     ctx.restore();
     ctx.save();
     ctx.translate(projectile.x, projectile.y);
-    ctx.rotate(Math.atan2(projectile.vy, projectile.vx));
-    ctx.font = `${projectile.radius * 2 * projectileScale}px sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(weapon.emoji, 0, 0);
+    ctx.rotate(Math.atan2(projectile.vy, projectile.vx) + (projectile.weapon === "dreidel" ? projectile.age * 18 : 0));
+    if (projectile.kind === "seed") {
+      ctx.fillStyle = "#2a1a14";
+      ctx.strokeStyle = "#ffffffaa";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, projectile.radius, projectile.radius * 0.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      ctx.font = `${projectile.radius * 2 * projectileScale}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(projectile.emoji, 0, 0);
+    }
     ctx.restore();
     const hitRadius = projectile.radius * projectileScale;
     const broken = gameField.strike(projectile.x, projectile.y, hitRadius, projectile.vx, projectile.vy);
@@ -959,7 +1687,7 @@ function drawGame(dt: number): void {
       effects.addShake(2.5);
     }
     const directTarget = stars.find((star) => {
-      if (!star.alive) return false;
+      if (!star.alive || projectile.ignore.has(star)) return false;
       const { x, y } = starPosition(star, width, height);
       return Math.hypot(projectile.x - x, projectile.y - y) < star.radius * depthScale(star.depth) + hitRadius;
     });
@@ -967,15 +1695,21 @@ function drawGame(dt: number): void {
       Math.hypot(projectile.x - missile.x, projectile.y - missile.y) < hitRadius + missile.radius + 4,
     );
     const hit = Boolean(directTarget) || intercepted !== -1;
-    if (hit) {
-      if (intercepted !== -1) {
-        missiles.splice(intercepted, 1);
-        showToast("יירוט מוצלח! ✨");
-      }
-      resolveImpact(projectile, weapon, directTarget, width, height);
+    if (intercepted !== -1) {
+      const [missile] = missiles.splice(intercepted, 1);
+      play("intercept");
+      effects.text(missile.x, missile.y - 20, "יירוט!", "#9fe8ff", 22);
+      showToast("יירוט מוצלח! ✨");
     }
-    const outOfPlay = projectile.life <= 0 || projectile.x < -30 || projectile.x > width + 30 || projectile.y < -30 || projectile.y > height + 30;
-    if (!hit && !outOfPlay) {
+    if (hit) landHit(projectile, directTarget, width, height, anchor);
+    else if (projectile.popAtEnd && (projectile.life <= 0 || projectile.y > groundTop)) {
+      resolveImpact(projectile, undefined, width, height);
+      projectile.dead = true;
+    }
+    if (projectile.returning && !projectile.dead && Math.hypot(projectile.x - anchor.x, projectile.y - anchor.y) < 30) projectile.dead = true;
+    const outOfPlay = projectile.life <= 0 || projectile.x < -30 || projectile.x > width + 30 || projectile.y < -30 || projectile.y > height + 30
+      || (projectile.gravity > 0 && projectile.y > groundTop + 6);
+    if (!hit && !outOfPlay && !projectile.dead && projectile.kind === "main") {
       for (const star of stars) {
         if (!star.alive) continue;
         const { x, y } = starPosition(star, width, height);
@@ -984,17 +1718,69 @@ function drawGame(dt: number): void {
         else if (projectile.grazed.delete(star)) nearMiss(star);
       }
     }
-    if (hit || outOfPlay) {
-      projectiles.splice(i, 1);
-      if (!hit && !clearing) astronaut.feel("sad", 1.1);
+    if (!projectile.dead && outOfPlay) {
+      projectile.dead = true;
+      if (projectile.kind === "main" && !projectile.landed && !clearing) {
+        astronaut.feel("sad", 1.1);
+        play("miss");
+      }
     }
   }
+  projectiles = projectiles.filter((projectile) => !projectile.dead);
 
-  if (!clearing && stars.every((star) => !star.alive)) {
+  const rocks = asteroidSprites();
+  meteors = meteors.filter((meteor) => {
+    meteor.x += meteor.vx * dt;
+    meteor.y += meteor.vy * dt;
+    ctx.save();
+    ctx.globalCompositeOperation = "lighter";
+    const glow = meteor.size * 1.6;
+    ctx.globalAlpha = 0.7;
+    ctx.drawImage(glowSprite("#ff8a4c"), meteor.x - glow, meteor.y - glow * 1.6, glow * 2, glow * 2.4);
+    ctx.restore();
+    ctx.save();
+    ctx.translate(meteor.x, meteor.y);
+    ctx.rotate(now / 300);
+    ctx.drawImage(rocks[meteor.sprite % rocks.length], -meteor.size / 2, -meteor.size / 2, meteor.size, meteor.size);
+    ctx.restore();
+    if (dt > 0 && Math.random() < 0.6) effects.trail(meteor.x, meteor.y, "embers", ["#ffd27a", "#ff5a1f"], meteor.vx, meteor.vy);
+    const struck = stars.find((star) => {
+      if (!star.alive) return false;
+      const position = starPosition(star, width, height);
+      return Math.hypot(position.x - meteor.x, position.y - meteor.y) < star.radius * depthScale(star.depth) + meteor.size * 0.5;
+    });
+    if (struck) {
+      const position = starPosition(struck, width, height);
+      effects.explosion(meteor.x, meteor.y, 26);
+      play("meteor", { pitch: 1.3, volume: 0.6 });
+      const tally = newTally();
+      hurtStar(struck, level * 2, EVENT_SHOT, tally, position);
+      settleTally(tally);
+      return false;
+    }
+    if (meteor.y > groundTop) {
+      effects.debris(meteor.x, groundTop, 8, 80);
+      return false;
+    }
+    return true;
+  });
+
+  if (!clearing && stars.every((star) => !star.alive || star.golden)) {
     clearing = true;
     slingshotDrag = null;
     projectiles = [];
     missiles = [];
+    meteors = [];
+    tracks = [];
+    meteorTime = 0;
+    for (const star of stars) {
+      if (!star.alive) continue;
+      // A golden star never blocks the level; it flies away.
+      star.alive = false;
+      const position = starPosition(star, width, height);
+      effects.sparks(position.x, position.y, 18, "#ffd34d", 220);
+    }
+    play("clear");
   }
 
   for (let i = missiles.length - 1; i >= 0; i -= 1) {
@@ -1064,7 +1850,7 @@ function drawGame(dt: number): void {
   ctx.restore();
 
   if (clearing) {
-    if (!bursts.length && !effects.busy) finishLevel("clear");
+    if (!bursts.length && !effects.busy && slowmo <= 0) finishLevel("clear");
     return;
   }
   if (health <= 0) {
@@ -1121,7 +1907,7 @@ function renderSummary(): void {
     const upgradeButton = unlocked
       ? `<button class="buy" data-action="upgrade" data-id="${weapon.id}" ${coins < cost ? "disabled" : ""}>שדרוג ${cost}🪙</button>`
       : `<button class="buy" data-action="buy" data-id="${weapon.id}" ${coins < weapon.price ? "disabled" : ""}>${weapon.price}🪙</button>`;
-    return `<div class="shop-item"><span class="shop-icon">${weapon.emoji}</span><span class="shop-desc">${weapon.name}<small>נזק ${direct}${unlocked ? ` · שדרוגים ${upgradeCount}` : ""}<br>נזק היקפי עד ${Math.round(peak)} · רדיוס ${radius}</small></span>${weapon.id === "rock" ? `<button class="buy" data-action="upgrade" data-id="rock" ${coins < cost ? "disabled" : ""}>${cost}🪙</button>` : upgradeButton}</div>`;
+    return `<div class="shop-item"><span class="shop-icon">${weapon.emoji}</span><span class="shop-desc">${weapon.name}<small>נזק ${direct}${unlocked ? ` · שדרוגים ${upgradeCount}` : ""}<br>נזק היקפי עד ${Math.round(peak)} · רדיוס ${radius}</small></span><span class="shop-actions"><button class="buy preview-btn" data-action="preview" data-id="${weapon.id}" aria-label="הדגמה של ${weapon.name}">הדגמה</button>${weapon.id === "rock" ? `<button class="buy" data-action="upgrade" data-id="rock" ${coins < cost ? "disabled" : ""}>${cost}🪙</button>` : upgradeButton}</span></div>`;
   }).join("");
 
   shell(`
@@ -1206,7 +1992,7 @@ screen.addEventListener("click", (event) => {
   const target = event.target as HTMLElement;
   const actionButton = target.closest<HTMLButtonElement>("[data-action]");
   const weaponButton = target.closest<HTMLButtonElement>("[data-weapon]");
-  if (weaponButton && owned.includes(weaponButton.dataset.weapon as WeaponId)) {
+  if (weaponButton && canUse(weaponButton.dataset.weapon as WeaponId)) {
     activeWeapon = weaponButton.dataset.weapon as WeaponId;
     renderGameScreen();
     return;
@@ -1225,6 +2011,13 @@ screen.addEventListener("click", (event) => {
   else if (action === "buy") purchaseWeapon(actionButton.dataset.id as WeaponId);
   else if (action === "upgrade") buyUpgrade(actionButton.dataset.id as WeaponId);
   else if (action === "potion") buyPotion();
+  else if (action === "preview") openPreview(getWeapon(actionButton.dataset.id as WeaponId), CANVAS_FONT);
+  else if (action === "mute") {
+    setMuted(!isMuted());
+    actionButton.textContent = muteLabel();
+    actionButton.setAttribute("aria-pressed", String(isMuted()));
+    if (!isMuted()) play("toggle");
+  }
   else if (action === "save") saveProgress();
   else if (action === "install" && installPrompt) {
     void installPrompt.prompt().then(() => installPrompt?.userChoice).then((choice) => {
@@ -1255,7 +2048,10 @@ function frame(now: number): void {
   requestAnimationFrame(frame);
 }
 
-const INTERACTIVE_UI = "button, input, a, label, select, textarea, #game-canvas, .hud, .weapon-bar";
+const INTERACTIVE_UI = "button, input, a, label, select, textarea, #game-canvas, .hud, .weapon-bar, .preview-overlay";
+
+// Browsers only allow audio to start after a user gesture.
+window.addEventListener("pointerdown", unlockAudio, { capture: true, passive: true });
 
 window.addEventListener("pointermove", (event) => {
   if (event.pointerType === "mouse") backgroundField.shockwave(event.clientX, event.clientY, 110, 10);
