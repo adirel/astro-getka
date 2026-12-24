@@ -1,7 +1,7 @@
 import "@fontsource/varela-round/hebrew-400.css";
 import "@fontsource/varela-round/latin-400.css";
 import "./style.css";
-import { asteroidSprites, glowSprite, pixelRatio, prefersReducedMotion } from "./art";
+import { asteroidSprites, EMOJI_SPRITE_SCALE, emojiSprite, glowSprite, pixelRatio, prefersReducedMotion } from "./art";
 import { impactStats, splashDamage } from "./blast";
 import { Effects, flyCoins } from "./effects";
 import { blinkLength, drawFace, moodPriority, themeIdleFor, visibleMoods } from "./faces";
@@ -459,9 +459,9 @@ function stageLimit(): number {
   return bossFight ? 120 : 60;
 }
 
-/** Builds the single boss planet of a bonus level (every 10th level). */
+/** Builds the single boss planet of a bonus level (every 3rd level). */
 function startBossFight(): void {
-  const index = level / 10 - 1;
+  const index = level / 3 - 1;
   const id = ROSTER[index % ROSTER.length];
   const tier = index;
   const boss = makeStar(0.5, 0.2, Math.round(level * 40 * (1 + 0.1 * tier)), "elder");
@@ -494,7 +494,7 @@ function startLevel(): void {
   jumpHeight = 0;
   lastTrophy = null;
   giftResult = null;
-  if (level % 10 === 0) {
+  if (level % 3 === 0) {
     startBossFight();
     const boss = BOSSES[bossFight!.id];
     announcements.push(`שלב בונוס! ${boss.name} ${boss.verbs.arrives} ${boss.emoji}`);
@@ -644,10 +644,17 @@ function renderGameScreen(): void {
   }
 }
 
+// Measuring the box forces layout, so it is measured once per animation frame.
+let canvasSizeCache: { canvas: HTMLCanvasElement; width: number; height: number } | null = null;
+
 function resizeGameCanvas(): { width: number; height: number } {
   if (!gameCanvas || !gameCanvasBox || !gameContext) return { width: 0, height: 0 };
-  const rect = gameCanvasBox.getBoundingClientRect();
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (canvasSizeCache?.canvas === gameCanvas) {
+    gameContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return { width: canvasSizeCache.width, height: canvasSizeCache.height };
+  }
+  const rect = gameCanvasBox.getBoundingClientRect();
   const width = Math.max(1, rect.width);
   const height = Math.max(1, rect.height);
   if (gameCanvas.width !== Math.round(width * dpr) || gameCanvas.height !== Math.round(height * dpr)) {
@@ -655,6 +662,7 @@ function resizeGameCanvas(): { width: number; height: number } {
     gameCanvas.height = Math.round(height * dpr);
   }
   gameContext.setTransform(dpr, 0, 0, dpr, 0, 0);
+  canvasSizeCache = { canvas: gameCanvas, width, height };
   return { width, height };
 }
 
@@ -1851,6 +1859,9 @@ function drawGame(dt: number): void {
     return true;
   });
 
+  const inFlight = projectiles.reduce((count, projectile) => count + (projectile.dead ? 0 : 1), 0);
+  const trailStride = inFlight >= 6 ? 2 : 1;
+  const trailChance = effects.load > 0.5 ? 1 - (effects.load - 0.5) * 1.4 : 1;
   for (const projectile of [...projectiles]) {
     if (projectile.dead) continue;
     const style = WEAPON_STYLE[projectile.weapon];
@@ -1919,17 +1930,20 @@ function drawGame(dt: number): void {
     }
     projectile.trail.push({ x: projectile.x, y: projectile.y });
     if (projectile.trail.length > 12) projectile.trail.shift();
-    if (dt > 0 && Math.random() < (projectile.kind === "main" ? 0.9 : 0.35)) effects.trail(projectile.x, projectile.y, style.trail, style.palette, projectile.vx, projectile.vy);
+    if (dt > 0 && Math.random() < (projectile.kind === "main" ? 0.9 : 0.35) * trailChance) effects.trail(projectile.x, projectile.y, style.trail, style.palette, projectile.vx, projectile.vy);
     const projectileScale = depthScale(depthAtY(projectile.y, height));
     ctx.save();
     ctx.globalCompositeOperation = "lighter";
     const trailGlow = glowSprite(style.palette[1]);
-    projectile.trail.forEach((point, index) => {
-      const t = (index + 1) / projectile.trail.length;
+    const trailLength = projectile.trail.length;
+    // Count from the head so the brightest point is always drawn when thinning.
+    for (let index = trailLength - 1; index >= 0; index -= trailStride) {
+      const point = projectile.trail[index];
+      const t = (index + 1) / trailLength;
       const size = projectile.radius * projectileScale * (0.5 + t * 1.1);
       ctx.globalAlpha = t * 0.45;
       ctx.drawImage(trailGlow, point.x - size, point.y - size, size * 2, size * 2);
-    });
+    }
     ctx.restore();
     ctx.save();
     ctx.translate(projectile.x, projectile.y);
@@ -1943,10 +1957,8 @@ function drawGame(dt: number): void {
       ctx.fill();
       ctx.stroke();
     } else {
-      ctx.font = `${projectile.radius * 2 * projectileScale}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(projectile.emoji, 0, 0);
+      const size = projectile.radius * 2 * projectileScale * EMOJI_SPRITE_SCALE;
+      ctx.drawImage(emojiSprite(projectile.emoji), -size / 2, -size / 2, size, size);
     }
     ctx.restore();
     const hitRadius = projectile.radius * projectileScale;
@@ -2088,10 +2100,8 @@ function drawGame(dt: number): void {
     ctx.translate(missile.x, missile.y);
     if (missile.look) {
       ctx.rotate(now / 160);
-      ctx.font = `${Math.round(20 * missileScale)}px sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(missile.look, 0, 0);
+      const size = Math.round(20 * missileScale) * EMOJI_SPRITE_SCALE;
+      ctx.drawImage(emojiSprite(missile.look), -size / 2, -size / 2, size, size);
       ctx.restore();
     } else {
     ctx.rotate(Math.atan2(missile.vy, missile.vx));
@@ -2616,6 +2626,7 @@ screen.addEventListener("keydown", (event) => {
 function frame(now: number): void {
   const dt = lastFrame ? Math.min((now - lastFrame) / 1000, 0.05) : 0;
   lastFrame = now;
+  canvasSizeCache = null;
   drawBackground(dt);
   if (currentScreen === "game" && now - lastRenderAt > 180) {
     renderHud();

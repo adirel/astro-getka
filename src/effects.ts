@@ -47,6 +47,17 @@ export class Effects {
     return this.particles.some((particle) => particle.kind === "fire" || particle.kind === "flash");
   }
 
+  /** Particle load, 0 (empty) to 1 (at the cap). */
+  get load(): number {
+    return Math.min(1, this.particles.length / MAX_PARTICLES);
+  }
+
+  /** Spawn count under load: unchanged below 0.6, then shrinks but stays visible. */
+  private scaled(n: number): number {
+    const load = this.load;
+    return load < 0.6 ? n : Math.min(n, Math.max(2, Math.round(n * (1 - load))));
+  }
+
   clear(): void {
     this.particles = [];
     this.texts = [];
@@ -85,23 +96,39 @@ export class Effects {
   burst(x: number, y: number, radius: number, shape: BurstShape, palette: [string, string]): void {
     const [light, main] = palette;
     const speed = 160 + radius * 3;
+    // Under load keep fewer rays, spread evenly. Colours follow the kept-ray order so both palette colours survive;
+    // at full count `pick(m) === m`, so nothing changes below load 0.6.
+    const pick = (m: number, total: number, kept: number) => Math.floor((m * total) / kept);
     this.add({ kind: "glow", x, y, life: 0.35, size: radius * 0.7, grow: 0.6, color: main });
     if (shape === "ring") {
       this.ring(x, y, radius * 1.15, light, 0.45, 4);
-      for (let i = 0; i < 16; i += 1) this.ray(x, y, (i / 16) * Math.PI * 2, speed, i % 2 ? light : main);
+      const kept = this.scaled(16);
+      for (let m = 0; m < kept; m += 1) this.ray(x, y, (pick(m, 16, kept) / 16) * Math.PI * 2, speed, m % 2 ? light : main);
     } else if (shape === "starburst") {
       const turn = Math.random() * Math.PI;
-      for (let i = 0; i < 8; i += 1) {
+      // Thin whole spokes and keep every ray length on each kept spoke.
+      const spokes = Math.max(2, Math.round(this.scaled(24) / 3));
+      for (let m = 0; m < spokes; m += 1) {
+        const i = pick(m, 8, spokes);
         for (let j = 0; j < 3; j += 1) this.ray(x, y, turn + (i / 8) * Math.PI * 2, speed * (0.55 + j * 0.3), j === 2 ? light : main, j * 0.02, 2.6);
       }
     } else if (shape === "cross") {
       const turn = Math.random() < 0.5 ? 0 : Math.PI / 4;
+      // Keep all four arms; thin the rays along each arm, always keeping the shortest and the longest.
+      const perArm = Math.max(2, Math.round(this.scaled(16) / 4));
       for (let i = 0; i < 4; i += 1) {
-        for (let j = 0; j < 4; j += 1) this.ray(x, y, turn + (i / 4) * Math.PI * 2, speed * (0.4 + j * 0.25), j % 2 ? light : main, j * 0.015, 3);
+        for (let m = 0; m < perArm; m += 1) {
+          const j = Math.round((m * 3) / (perArm - 1));
+          this.ray(x, y, turn + (i / 4) * Math.PI * 2, speed * (0.4 + j * 0.25), j % 2 ? light : main, j * 0.015, 3);
+        }
       }
       this.ring(x, y, radius * 0.6, main, 0.3, 3);
     } else {
-      for (let i = 0; i < 20; i += 1) this.ray(x, y, i * 0.7, speed * (0.35 + i * 0.04), i % 2 ? light : main, i * 0.012, 2.4);
+      const kept = this.scaled(20);
+      for (let m = 0; m < kept; m += 1) {
+        const i = pick(m, 20, kept);
+        this.ray(x, y, i * 0.7, speed * (0.35 + i * 0.04), m % 2 ? light : main, i * 0.012, 2.4);
+      }
     }
   }
 
@@ -118,6 +145,7 @@ export class Effects {
   /** Weapon debris: pebbles, feathers, ice cubes, bolts or seeds. */
   shapedDebris(x: number, y: number, count: number, spread: number, shape: DebrisShape, palette: [string, string]): void {
     const floaty = shape === "feather";
+    count = this.scaled(count);
     for (let i = 0; i < count; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const velocity = spread * (0.4 + Math.random()) * (floaty ? 0.7 : 1);
@@ -140,6 +168,8 @@ export class Effects {
 
   /** One trail puff behind a flying weapon. */
   trail(x: number, y: number, kind: TrailKind, palette: [string, string], vx: number, vy: number): void {
+    const load = this.load;
+    if (load > 0.5 && Math.random() < (load - 0.5) * 1.6) return;
     const [light, main] = palette;
     const jitter = (amount: number) => (Math.random() - 0.5) * amount;
     switch (kind) {
@@ -189,7 +219,8 @@ export class Effects {
 
   /** Chain of fire puffs with sparks and smoke; `tint` adds a colored glow (e.g. a star's color). */
   explosion(x: number, y: number, radius: number, tint?: string): void {
-    const puffs = Math.max(6, Math.min(22, Math.round(radius / 5)));
+    const puffs = this.scaled(Math.max(6, Math.min(22, Math.round(radius / 5))));
+    const sparkCount = this.scaled(Math.max(8, Math.min(36, Math.round(radius / 3))));
     this.add({ kind: "flash", x, y, life: 0.22, size: radius * 0.9 });
     for (let i = 0; i < puffs; i += 1) {
       const angle = Math.random() * Math.PI * 2;
@@ -222,11 +253,12 @@ export class Effects {
         grow: 1.2,
       });
     }
-    this.sparks(x, y, Math.max(8, Math.min(36, Math.round(radius / 3))), tint ?? "#ffd27a", 180 + radius * 2.2);
+    this.sparks(x, y, sparkCount, tint ?? "#ffd27a", 180 + radius * 2.2, false);
     this.addShake(Math.min(9, radius / 10));
   }
 
-  sparks(x: number, y: number, count: number, color: string, speed: number): void {
+  sparks(x: number, y: number, count: number, color: string, speed: number, scale = true): void {
+    if (scale) count = this.scaled(count);
     for (let i = 0; i < count; i += 1) {
       const angle = Math.random() * Math.PI * 2;
       const velocity = speed * (0.4 + Math.random() * 0.8);
@@ -269,13 +301,17 @@ export class Effects {
 
   update(dt: number): void {
     this.shake = Math.max(0, this.shake - dt * 30);
-    this.particles = this.particles.filter((particle) => {
+    const particles = this.particles;
+    let kept = 0;
+    for (let i = 0; i < particles.length; i += 1) {
+      const particle = particles[i];
       if (particle.delay > 0) {
         particle.delay -= dt;
-        return true;
+        particles[kept++] = particle;
+        continue;
       }
       particle.age += dt;
-      if (particle.age >= particle.life) return false;
+      if (particle.age >= particle.life) continue;
       const drag = particle.kind === "spark" ? 3.2 : particle.kind === "debris" ? 1.2 : particle.kind === "shape" ? (particle.shape === "feather" ? 2.6 : 0.8) : 2;
       particle.vx -= particle.vx * Math.min(1, drag * dt);
       particle.vy -= particle.vy * Math.min(1, drag * dt);
@@ -283,8 +319,9 @@ export class Effects {
       particle.x += particle.vx * dt;
       particle.y += particle.vy * dt;
       particle.angle += particle.spin * dt;
-      return true;
-    });
+      particles[kept++] = particle;
+    }
+    particles.length = kept;
     this.texts = this.texts.filter((text) => {
       text.age += dt;
       text.y -= dt * 38;

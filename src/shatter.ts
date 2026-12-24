@@ -1,3 +1,5 @@
+import { emojiSprite } from "./art";
+
 interface Shard {
   edge: [number, number, number, number];
   angle: number;
@@ -16,21 +18,10 @@ export interface Burst {
 }
 
 export const BURST_DURATION = 0.55;
-const SPRITE_SIZE = 64;
-const sprites = new Map<string, HTMLCanvasElement>();
 
 export function createBurst(x: number, y: number, radius: number, size: number, emoji: string): Burst {
-  let sprite = sprites.get(emoji);
-  if (!sprite) {
-    sprite = document.createElement("canvas");
-    sprite.width = sprite.height = SPRITE_SIZE;
-    const ctx = sprite.getContext("2d")!;
-    ctx.font = "48px sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(emoji, SPRITE_SIZE / 2, SPRITE_SIZE / 2);
-    sprites.set(emoji, sprite);
-  }
+  // Same glyph-to-canvas ratio (0.75) as the old private 48px-on-64px sprite.
+  const sprite = emojiSprite(emoji);
 
   const spread = Math.max(28, radius * 0.65);
   const edges = Array.from({ length: 8 }, (_, i) => {

@@ -63,6 +63,28 @@ export function glowSprite(color: string): HTMLCanvasElement {
   return sprite;
 }
 
+const EMOJI_FONT = 96;
+const EMOJI_CANVAS = 128;
+/** Multiply an emoji's font px size by this to get the `drawImage` size of its sprite. */
+export const EMOJI_SPRITE_SCALE = EMOJI_CANVAS / EMOJI_FONT;
+const emojis = new Map<string, HTMLCanvasElement>();
+
+/** An emoji rendered once into a cached canvas, centered like `fillText` with middle/center alignment. */
+export function emojiSprite(emoji: string): HTMLCanvasElement {
+  let sprite = emojis.get(emoji);
+  if (!sprite) {
+    sprite = document.createElement("canvas");
+    sprite.width = sprite.height = EMOJI_CANVAS;
+    const ctx = sprite.getContext("2d")!;
+    ctx.font = `${EMOJI_FONT}px sans-serif`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(emoji, EMOJI_CANVAS / 2, EMOJI_CANVAS / 2);
+    emojis.set(emoji, sprite);
+  }
+  return sprite;
+}
+
 const ASTEROID_SIZE = 128;
 let asteroids: HTMLCanvasElement[] | null = null;
 
